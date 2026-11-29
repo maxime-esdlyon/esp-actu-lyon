@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-11-25T10:02:42.038Z",
+ "generatedAt": "2026-11-29T23:12:41.809Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -26,10 +26,10 @@
  ],
  "items": [
   {
-   "id": "h-2026-11-23",
-   "title": "Horoscope de la semaine du 23 au 29 novembre",
-   "chapo": "Mercure est rétrograde, ton export aussi.",
-   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 23 novembre au dimanche 29 novembre.",
+   "id": "h-2026-11-30",
+   "title": "Horoscope de la semaine du 30 novembre au 6 décembre",
+   "chapo": "Le brief de la semaine, version astrale.",
+   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 30 novembre au dimanche 6 décembre.",
    "cat": "horoscope",
    "prio": "Normale",
    "format": "",
@@ -40,11 +40,11 @@
    "fit": false,
    "image": "",
    "gallery": [],
-   "pub": "2026-11-23",
-   "exp": "2026-11-29",
+   "pub": "2026-11-30",
+   "exp": "2026-12-06",
    "evt": "",
    "order": "",
-   "text": "Bélier : L’école et l’entreprise veulent un rendu. Offre-toi un vrai déjeuner.\nTaureau : Ton tournage déborde de deux heures. Filme des plans de coupe en plus.\nGémeaux : Ta story fait 12 vues, dont ta mère. Débranche à 19 h.\nCancer : Ton fichier Figma a 47 versions. Sauvegarde avant d’exporter.\nLion : Ton manager vient de découvrir Canva. Pense utilisateur, pas ego.\nVierge : Ta to-do list a sa propre to-do list. Bois de l’eau, pas que du café.\nBalance : Ton testeur clique partout sauf là. Fais un moodboard pour respirer.\nScorpion : Un brief tombe le vendredi à 18 h. Cite un KPI, ça rassure.\nSagittaire : L’algo LinkedIn te sourit enfin. Mets-le dans ton portfolio.\nCapricorne : Ta reco stratégique fait l’unanimité. Reformule, ça passe mieux.\nVerseau : Ta prez a 30 slides de trop. Coupe ton micro avant de soupirer.\nPoissons : On te demande « un truc qui buzze ». Bloque une heure sans notifs."
+   "text": "Bélier : Ton export Premiere plante à 99 %. Renomme tes calques, sois un héros.\nTaureau : La réunion aurait pu être un mail. Coupe la notif LinkedIn.\nGémeaux : Ton testeur clique partout sauf là. Cite un KPI, ça rassure.\nCancer : Tu as dit « ASAP » à voix haute. Célèbre ton premier like.\nLion : Ton client découvre le mode sombre. Fais semblant, puis apprends vite.\nVierge : Ta story fait 12 vues, dont ta mère. Ton lit est aussi un livrable.\nBalance : Le client veut le logo plus gros. Écris le brief que tu aurais voulu.\nScorpion : Ton fichier s’appelle « final_final_v3 ». Offre-toi un vrai déjeuner.\nSagittaire : Ton reel cartonne, chez ton oncle. Garde une trace écrite.\nCapricorne : Ton persona existe : il est à la cafèt. Mets ton statut sur « en tournage ».\nVerseau : On te dit « c’est pour hier ». Dis « on itère », ça fait pro.\nPoissons : Ctrl+Z est devenu ton meilleur ami. Archive le dossier « divers »."
   }
  ],
  "tempsForts": []
