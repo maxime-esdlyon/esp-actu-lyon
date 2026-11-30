@@ -126,7 +126,7 @@ main{padding-bottom:80px;min-height:70vh}
 @media(max-width:1000px){.rowc{grid-template-columns:72px minmax(0,1fr)}.rowc .dates,.rowc .acts{grid-column:2;justify-content:flex-start}}
 
 /* Colonnes (kanban) */
-.board{display:grid;grid-template-columns:repeat(7,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:20px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(var(--n,5),minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:20px;align-items:start}
 .col{background:var(--soft);border-radius:22px;min-height:240px;padding:6px}
 .col.over{outline:2px dashed var(--ink);outline-offset:-5px}
 .col header{padding:12px 12px 8px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
@@ -306,7 +306,8 @@ const initials = n => String(n || '?').split(/[\s.@_-]+/).filter(Boolean).slice(
 function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = 'toast', bad ? 6000 : 3000); }
 
 /* ---------- Référentiels (identiques à l'onglet « Listes » du Sheet) ---------- */
-const STATUTS = ['Brouillon', 'À traiter', 'Sélectionné', 'En préparation', 'À valider', 'Programmé', 'Publié'];
+// « Sélectionné » et « En préparation » ne sont plus utilisés : un contenu encore à l'un de ces statuts apparaît dans « À traiter ».
+const STATUTS = ['Brouillon', 'À traiter', 'À valider', 'Programmé', 'Publié'];
 const ST_COL = { 'Brouillon': '#d8d4c8', 'À traiter': '#B494DC', 'Sélectionné': '#d9c9ee', 'En préparation': '#F0EB1E', 'À valider': '#B16800', 'Programmé': '#0E0E0E', 'Publié': '#D20014' };
 const PRIOS = ['Basse', 'Normale', 'Haute', 'Urgente'];
 const SUPPORTS = ['NEWS', 'TV', 'NEWS + TV'];
@@ -662,7 +663,7 @@ function vDash() {
   const its = S.db.items.filter(i => !yes(i.archive));
   const by = st => its.filter(i => stOf(i.statut) === st);
   const live = its.filter(i => isTV(i) && onScreenNow(i));
-  const toCheck = by('À valider').concat(by('En préparation')).slice(0, 8);
+  const toCheck = by('À valider').slice(0, 8);
   const props = its.filter(i => /proposition/i.test(i.mots_cles || '') && stOf(i.statut) === 'À traiter').slice(0, 6);
   const t = today();
   const tfs = S.db.tempsForts.filter(x => (x.date_fin || x.date_debut) >= t).sort((a, b) => a.date_debut.localeCompare(b.date_debut)).slice(0, 5);
@@ -674,7 +675,7 @@ function vDash() {
     <div class="stats">${STATUTS.map(s => `<button class="stat" data-st="${h(s)}"><b>${by(s).length}</b><span><i class="sdot" style="background:${ST_COL[s]}"></i>${h(s)}</span></button>`).join('')}</div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
-        <section class="panel"><h2 class="disp" style="font-size:22px">À relire et valider</h2><p class="small muted">Contenus « À valider » et « En préparation ».</p>
+        <section class="panel"><h2 class="disp" style="font-size:22px">À relire et valider</h2><p class="small muted">Contenus « À valider ».</p>
           ${toCheck.length ? `<ul class="list" style="margin-top:10px">${toCheck.map(li).join('')}</ul>` : '<p class="muted" style="margin-top:10px">Rien en attente. 🎉</p>'}</section>
         ${props.length ? `<section class="panel l"><h2 class="disp" style="font-size:22px">Propositions de la veille</h2><p class="small muted">Vérifier la source, les dates et le lien avant de sélectionner.</p><ul class="list" style="margin-top:10px">${props.map(li).join('')}</ul></section>` : ''}
       </div>
@@ -725,12 +726,13 @@ function vContents() {
       ${S.contentsMode === 'list' ? `<select class="inp" id="f-st"><option value="">Tous statuts</option>${STATUTS.map(s => `<option ${f.st === s ? 'selected' : ''}>${s}</option>`).join('')}</select>` : ''}
       <select class="inp" id="f-sup"><option value="">Tous supports</option><option value="tv" ${f.sup === 'tv' ? 'selected' : ''}>Écran TV</option><option value="news" ${f.sup === 'news' ? 'selected' : ''}>Magazine NEWS</option></select>
       <label class="small"><input type="checkbox" id="f-mine" ${f.mine ? 'checked' : ''}> Mes contenus</label>
-      <label class="small"><input type="checkbox" id="f-arch" ${f.arch ? 'checked' : ''}> Archives</label>
+      ${S.contentsMode === 'list' ? `<label class="small"><input type="checkbox" id="f-arch" ${f.arch ? 'checked' : ''}> Archives</label>` : `<button type="button" class="btn sm alt" id="f-archcol" aria-pressed="${f.arch}">${f.arch ? 'Masquer l’archive' : 'Archive'}</button>`}
     </div>
     <div id="c-body"></div></div>`;
   bindCommon();
   $$('[data-m]').forEach(b => b.onclick = () => { S.contentsMode = b.dataset.m; if (S.contentsMode === 'cols') S.filters.st = ''; vContents(); });
-  const upd = () => { f.q = $('#f-q').value; f.cat = $('#f-cat').value; f.st = $('#f-st') ? $('#f-st').value : ''; f.sup = $('#f-sup').value; f.mine = $('#f-mine').checked; f.arch = $('#f-arch').checked; contentsBody(); };
+  const upd = () => { f.q = $('#f-q').value; f.cat = $('#f-cat').value; f.st = $('#f-st') ? $('#f-st').value : ''; f.sup = $('#f-sup').value; f.mine = $('#f-mine').checked; if ($('#f-arch')) f.arch = $('#f-arch').checked; contentsBody(); };
+  if ($('#f-archcol')) $('#f-archcol').onclick = () => { f.arch = !f.arch; vContents(); };
   $('#f-q').addEventListener('input', upd); $$('.toolbar select,.toolbar input[type=checkbox]').forEach(x => x.addEventListener('change', upd));
   contentsBody();
 }
@@ -745,17 +747,23 @@ function contentsBody() {
         <div class="acts"><button class="btn sm alt" data-dup="${h(it.id)}">Dupliquer</button><button class="btn sm alt" data-arc="${h(it.id)}">${yes(it.archive) ? 'Désarchiver' : 'Archiver'}</button></div>
       </div>`).join('')}</div>` : `<div class="empty"><p>${S.db.items.length ? 'Aucun contenu ne correspond à ces filtres.' : 'La base est vide : crée un premier contenu.'}</p></div>`);
   } else {
-    el.innerHTML = `<div class="board">${STATUTS.map(st => { const l = rows.filter(i => stOf(i.statut) === st); return `
-      <section class="col" data-col="${h(st)}"><header><span><i class="sdot" style="background:${ST_COL[st]}"></i>${h(st)}</span><span>${l.length}</span></header>
+    // Colonne « Archive » : visible seulement quand on clique sur « Archive » (contenus archivés à la main ou expirés).
+    const cols = STATUTS.concat(S.filters.arch ? ['Archive'] : []);
+    el.innerHTML = `<div class="board" style="--n:${cols.length}">${cols.map(st => { const l = st === 'Archive' ? rows.filter(i => yes(i.archive)) : rows.filter(i => !yes(i.archive) && stOf(i.statut) === st); return `
+      <section class="col" data-col="${h(st)}"><header><span><i class="sdot" style="background:${ST_COL[st] || '#bdb9ad'}"></i>${h(st)}</span><span>${l.length}</span></header>
       <div class="cards">${l.map(it => `<article class="card" draggable="true" data-id="${h(it.id)}">${thumb(it, 300)}<h3 data-open="${h(it.id)}">${h(it.titre || '(sans titre)')}</h3>
         <div class="meta">${chipCat(it)}${it.date_publication ? `<span class="small muted">${fmtD(it.date_publication)}</span>` : ''}${it.responsable ? `<span class="av" title="${h(it.responsable)}">${h(initials(it.responsable))}</span>` : ''}${badges(it)}</div></article>`).join('')}</div></section>`; }).join('')}</div>
-      <p class="small muted">Glisse une carte dans une autre colonne pour changer son statut.</p>`;
+      <p class="small muted">Glisse une carte dans une autre colonne pour changer son statut${S.filters.arch ? ', dans « Archive » pour l’archiver, ou hors de « Archive » pour la ressortir' : ''}. Les contenus expirés sont archivés automatiquement.</p>`;
     dnd($$('.card', el), $$('.col', el), async (id, col) => {
-      const it = itemById(id); if (!it || stOf(it.statut) === col.dataset.col) return;
-      const prevSt = it.statut; it.statut = col.dataset.col; contentsBody();
+      const it = itemById(id); if (!it) return;
+      const toArc = col.dataset.col === 'Archive', wasArc = yes(it.archive);
+      if (toArc ? wasArc : (!wasArc && stOf(it.statut) === col.dataset.col)) return;
+      const prevSt = it.statut, prevArc = it.archive;
+      if (toArc) it.archive = 'OUI'; else { it.archive = 'NON'; it.statut = col.dataset.col; }
+      contentsBody();
       const r = await save('items', Object.assign({}, it), { expected: it.modifie_le });
-      if (!r.ok) { it.statut = prevSt; contentsBody(); if (r.conflict) toast('Ce contenu vient d’être modifié par ' + (r.current.modifie_par || 'un·e collègue') + ' : actualise.', true); }
-      else { renderNav(); toast('« ' + it.titre + ' » → ' + col.dataset.col); }
+      if (!r.ok) { it.statut = prevSt; it.archive = prevArc; contentsBody(); if (r.conflict) toast('Ce contenu vient d’être modifié par ' + (r.current.modifie_par || 'un·e collègue') + ' : actualise.', true); }
+      else { renderNav(); toast('« ' + it.titre + ' » → ' + (toArc ? 'archivé' : col.dataset.col)); }
     });
   }
   bindCommon(el);
@@ -809,6 +817,7 @@ function openItem(id, preset) {
   const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : '';
   const locked = isContrib() && !isNew && !['Brouillon', 'À traiter'].includes(stOf(v.statut));
   const stList = isContrib() ? ['Brouillon', 'À traiter'] : STATUTS;
+  if (v.statut && !STATUTS.includes(v.statut) && !locked) v.statut = stOf(v.statut);
   const coms = () => S.db.comments.filter(c => c.contenu_id === v.id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const m = modal(`
     <p class="kicker">${isNew ? 'Nouveau contenu' : 'Fiche contenu'}${base && base.modifie_par ? ` · modifié par ${h(base.modifie_par)} le ${h(fmtDT(base.modifie_le))}` : ''}</p>
@@ -851,7 +860,7 @@ function openItem(id, preset) {
       </fieldset>
       <fieldset><legend>Notes internes</legend><textarea id="i-notes" class="inp" rows="3" placeholder="Jamais affichées à l’écran">${h(v.notes_internes)}</textarea></fieldset>
       <div id="i-conflict"></div>
-      <div class="foot"><div>${locked ? '' : '<button class="btn" type="submit">Enregistrer</button>'}<button class="btn alt" type="button" id="i-prev">Aperçu TV</button></div>
+      <div class="foot"><div>${locked ? '' : '<button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" id="i-draft" title="Contenu pas fini : statut Brouillon, rien n’est affiché à l’écran">Enregistrer en brouillon</button>'}<button class="btn alt" type="button" id="i-prev">Aperçu TV</button></div>
         <div>${isNew ? '' : `<button class="btn alt" type="button" id="i-dup">Dupliquer</button><button class="btn alt ed-only" type="button" id="i-arc">${yes(v.archive) ? 'Désarchiver' : 'Archiver'}</button><button class="btn dgr ed-only" type="button" id="i-del">Supprimer</button>`}</div></div>
     </form>
     ${isNew ? '' : `<section style="margin-top:26px"><h3 class="disp" style="font-size:20px">Commentaires</h3><ul class="coms" id="i-coms"></ul>
@@ -897,18 +906,22 @@ function openItem(id, preset) {
     if (['Programmé', 'Publié'].includes(o.statut) && isTV(o) && !o.date_expiration) return null; // simple conseil, pas bloquant
     return null;
   };
-  const doSave = async force => {
-    const o = collect(), err = check(o); if (err) return toast(err, true);
+  const doSave = async (force, draft) => {
+    const o = collect();
+    if (draft) { o.statut = 'Brouillon'; if (!o.titre) o.titre = 'Sans titre'; }
+    const err = draft ? (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication ? 'La date d’expiration est avant la date de publication.' : null) : check(o);
+    if (err) return toast(err, true);
     const r = await save('items', o, { expected, force });
     if (r.conflict) {
       $('#i-conflict', el).innerHTML = `<div class="conflict"><b>Ce contenu a été modifié par ${h(r.current.modifie_par || 'un·e collègue')} (${h(fmtDT(r.current.modifie_le))}) pendant que tu l’éditais.</b><span class="small">Recharge pour voir sa version (tes saisies seront perdues), ou écrase-la avec la tienne.</span><div style="display:flex;gap:8px"><button type="button" class="btn sm alt" id="cf-reload">Recharger sa version</button><button type="button" class="btn sm dgr" id="cf-force">Écraser avec ma version</button></div></div>`;
       $('#cf-reload').onclick = async () => { m.close(); await loadAll(true); openItem(o.id); };
-      $('#cf-force').onclick = () => doSave(true);
+      $('#cf-force').onclick = () => doSave(true, draft);
       return;
     }
-    if (r.ok) { m.close(); toast(isNew ? 'Contenu créé.' : 'Contenu enregistré.'); render(); }
+    if (r.ok) { m.close(); toast(draft ? 'Brouillon enregistré.' : isNew ? 'Contenu créé.' : 'Contenu enregistré.'); render(); }
   };
   $('#iform', el).onsubmit = e => { e.preventDefault(); doSave(false); };
+  if ($('#i-draft', el)) $('#i-draft', el).onclick = () => doSave(false, true);
   $('#i-prev', el).onclick = () => previewModal(collect());
   if (!isNew) {
     $('#i-dup', el).onclick = () => { m.close(); duplicate(v.id); };
