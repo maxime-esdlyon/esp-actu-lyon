@@ -37,7 +37,7 @@ h1,h2,h3,p{margin:0}
 
 /* ---------- Diapositives ---------- */
 .slides{position:absolute;left:0;top:96px;width:1920px;height:984px;transition:height .4s}
-.stage.has-ticker .slides{height:904px}
+.stage.has-ticker .slides{height:932px}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
 .slide.in{opacity:1}
 .bento{position:absolute;inset:0;padding:28px;display:grid;gap:28px}
@@ -195,14 +195,14 @@ body.mouse .ctl{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 
 /* Bandeau défilant des Flash Info actifs (en bas de l'écran, tant qu'ils sont actifs) */
-.ticker{position:absolute;left:0;bottom:0;width:1920px;height:80px;display:flex;align-items:stretch;background:var(--ink);color:var(--paper);border-top:4px solid var(--ink);z-index:6;overflow:hidden}
+.ticker{position:absolute;left:0;bottom:0;width:1920px;height:52px;display:flex;align-items:stretch;background:var(--ink);color:var(--paper);z-index:6;overflow:hidden}
 .ticker[hidden]{display:none}
-.ticker .tl{flex:none;display:flex;align-items:center;gap:16px;padding:0 30px;background:var(--red);color:#fff;font-family:var(--f-display);font-weight:700;font-size:34px;letter-spacing:.08em;text-transform:uppercase;z-index:1}
-.ticker .tl i{width:18px;height:18px;border-radius:50%;background:var(--yellow);animation:pulse 1s infinite}
+.ticker .tl{flex:none;display:flex;align-items:center;gap:16px;padding:0 22px;background:var(--red);color:#fff;font-family:var(--f-display);font-weight:700;font-size:24px;letter-spacing:.08em;text-transform:uppercase;z-index:1}
+.ticker .tl i{width:12px;height:12px;border-radius:50%;background:var(--yellow);animation:pulse 1s infinite}
 .ticker.imp .tl{background:var(--ocre)}
 .ticker.info .tl{background:var(--yellow);color:var(--ink)}.ticker.info .tl i{background:var(--red)}
 .ticker .tr{flex:1;overflow:hidden;display:flex;align-items:center;position:relative}
-.ticker .tr div{white-space:nowrap;padding-left:100%;font-family:var(--f-display);font-weight:500;font-size:36px;letter-spacing:.03em;animation:tick var(--tdur,30s) linear infinite}
+.ticker .tr div{white-space:nowrap;padding-left:100%;font-family:var(--f-display);font-weight:500;font-size:27px;letter-spacing:.03em;animation:tick var(--tdur,30s) linear infinite}
 .ticker .tr b{font-weight:700;text-transform:uppercase;color:var(--yellow)}
 .ticker .tr .sep{display:inline-block;margin:0 40px;color:var(--yellow)}
 @keyframes tick{to{transform:translateX(-100%)}}

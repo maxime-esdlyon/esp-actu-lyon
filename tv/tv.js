@@ -383,13 +383,15 @@ function updateTicker() {
   el.hidden = false; $('#stage').classList.add('has-ticker');
 }
 function checkFlash() {
+  // Les flashs s'affichent uniquement dans le bandeau défilant (plus de plein écran).
   updateTicker();
-  // Un nouveau flash (jamais montré) interrompt immédiatement la boucle
+  return;
   if (flashOn) return;
   const f = activeFlashes().find(x => !shownOnce[x.id]);
   if (f) showFlash(f);
 }
 function maybeFlash() {
+  return false; // plus de passage en plein écran : voir updateTicker()
   if (flashOn) return true;
   const list = activeFlashes();
   for (const f of list) {
@@ -464,7 +466,7 @@ if (PREVIEW) {
     if (m.date !== undefined) simDate = m.date || '';
     $('#prevtag').textContent = 'Aperçu' + (simDate ? ' · ' + fmtDay(simDate) : '');
     shownOnce = {}; slidesSinceFlash = {};
-    if (m.goto === 'flash') { const f = activeFlashes()[0] || FLASHES[0]; if (f) { showFlash(f); return; } }
+    if (m.goto === 'flash') { tickerSig = ''; updateTicker(); }
     rebuild(true);
   });
   if (window.parent !== window) window.parent.postMessage({ type: 'esp-tv-ready' }, '*');
