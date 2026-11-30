@@ -75,12 +75,12 @@ Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, no
 ## 6. Flash Info
 
 1. Flash Info → **+ Nouveau flash** : titre (40 caractères), message (160 caractères).
-2. Niveau : **Urgent** (revient entre chaque écran), **Important** (tous les 3), **Info** (tous les 5). Le plus urgent passe en premier.
-3. Durée à chaque passage, puis départ : **Immédiat**, **Programmé** (début et fin) ou **Brouillon**.
+2. Niveau : **Urgent** (étiquette rouge), **Important** (ocre) ou **Info** (jaune). Le plus urgent passe en premier.
+3. Départ : **Immédiat**, **Programmé** (début et fin) ou **Brouillon**.
 4. L'écran relit les flashs toutes les 30 secondes : compte jusqu'à une minute.
 5. **Arrêter** retire le flash tout de suite ; **Diffuser maintenant** le relance.
 
-En plus de ces passages en plein écran, tant qu'un flash est actif, son titre et son message défilent en continu dans un bandeau en bas de l'écran.
+Tant qu'un flash est actif, son titre et son message défilent en continu dans un bandeau fin en bas de l'écran. Il n'interrompt plus les contenus.
 
 ## 7. Publier
 
