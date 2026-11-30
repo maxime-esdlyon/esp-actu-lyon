@@ -36,7 +36,9 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 
 ## 3. Le circuit d'un contenu
 
-Brouillon → À traiter → Sélectionné → En préparation → À valider → **Programmé** → **Publié**
+Brouillon → À traiter → À valider → **Programmé** → **Publié**
+
+Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée sont archivés automatiquement.
 
 Seuls les contenus **Programmé** ou **Publié** passent à l'écran, entre leur date de publication et leur date d'expiration. Un contenu « Programmé » passe seul en « Publié » le jour venu.
 
@@ -54,6 +56,7 @@ Seuls les contenus **Programmé** ou **Publié** passent à l'écran, entre leur
 - **Galerie** : ajoute photos et vidéos (MP4/WebM, 20 Mo max., sans le son), avec une légende chacune (projet, nom, promo). Elles défilent : 5 s par photo, une vidéo jusqu'à sa fin. Ordre réglable avec ▲▼.
 - **Notes internes** et **commentaires** : jamais affichés à l'écran.
 - **Aperçu TV** : montre le contenu tel qu'il apparaîtra, sans le publier.
+- **Enregistrer en brouillon** : pour un contenu pas fini. Il passe au statut Brouillon (titre « Sans titre » s'il est vide) et n'apparaît pas à l'écran.
 
 Archiver retire un contenu de l'écran en le gardant ; Supprimer est définitif.
 
@@ -61,7 +64,13 @@ Archiver retire un contenu de l'écran en le gardant ; Supprimer est définitif.
 
 ## 5. Horoscope
 
-Catégorie Horoscope, une ligne par signe dans la description : `Bélier : texte`. Il faut au moins six signes. Il s'affiche avec les temps forts de la semaine.
+L'horoscope de la semaine se crée tout seul chaque lundi, à la première publication automatique (toutes les 10 minutes) : statut Programmé, du lundi au dimanche, titre « Horoscope · 30 nov au 6 déc », signé « Horoscope automatique ». Style « ce qui va se passer cette semaine » : un petit événement de la vie de stage ou d'alternance, puis une chute positive, environ 55 caractères par signe. Les phrases viennent d'une banque, combinées différemment chaque semaine. La veille du lundi propose aussi un horoscope dans le même style, en « À traiter » : tu peux l'utiliser à la place (archive alors l'automatique).
+
+- Pour le retoucher : ouvre-le dans Contenus et modifie la description.
+- Pour ne pas l'afficher une semaine : **Archiver**. Une suppression le ferait recréer.
+- Pour en écrire un à la main : catégorie Horoscope, une ligne par signe dans la description (`Bélier : texte`), au moins six signes. Vise 55 caractères par signe, positif et taquin. S'il est Programmé pour la semaine, le script n'en crée pas d'autre.
+
+Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, nom, texte). Les temps forts gardent leur écran à part.
 
 ## 6. Flash Info
 
@@ -75,7 +84,7 @@ Catégorie Horoscope, une ligne par signe dans la description : `Bélier : texte
 
 - **Automatique** : toutes les 10 minutes, si quelque chose a changé.
 - **Manuel** : bouton « Publier sur l'écran » (Accueil ou Diffusion TV).
-- L'écran se met à jour sous 5 minutes. La barre grise indique la dernière publication.
+- L'écran se met à jour en une minute environ après la publication. La barre grise indique la dernière publication.
 
 ## 8. En cas de problème
 
