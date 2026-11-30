@@ -276,7 +276,8 @@ function vHoro(s) {
 }
 /* Réduit le texte d'une carte s'il déborde (textes plus longs que prévu). */
 function fitTarot(el) {
-  const run = () => el.querySelectorAll('.tc p').forEach(p => { let f = 25; p.style.fontSize = ''; while (p.scrollHeight > p.clientHeight + 1 && f > 17) { f -= 1; p.style.fontSize = f + 'px'; } });
+  // Même taille de texte sur les 12 cartes : la plus grande qui tient partout.
+  const run = () => { const ps = [...el.querySelectorAll('.tc p')]; let f = 25; const over = () => ps.some(p => p.scrollHeight > p.clientHeight + 1); ps.forEach(p => p.style.fontSize = f + 'px'); while (over() && f > 17) { f -= 1; ps.forEach(p => p.style.fontSize = f + 'px'); } };
   run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
 }
 function vIdle() {
