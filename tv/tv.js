@@ -305,6 +305,7 @@ function renderProg(dur) {
   $('#prog').innerHTML = deck.length > 1 ? Array.from({ length: n }, (_, k) => `<i class="${k < cur ? 'done' : k === cur ? 'cur' : ''}" style="--dur:${dur}s"></i>`).join('') : '';
 }
 function show(i) {
+  updateTicker();
   clearTimeout(timer); if (galStop) { galStop(); galStop = null; }
   if (!deck.length) deck = buildDeck();
   idx = (i + deck.length) % deck.length;
@@ -364,7 +365,25 @@ function activeFlashes() {
     return (!a || a <= n) && (!b || b > n);
   }).sort((x, y) => (LVL[norm(x.level)] ?? 2) - (LVL[norm(y.level)] ?? 2) || String(y.start).localeCompare(String(x.start)));
 }
+/* Bandeau défilant : tous les flashs actifs, en continu, en bas de l'écran. */
+let tickerSig = '';
+function updateTicker() {
+  const el = $('#ticker'); if (!el) return;
+  const list = activeFlashes();
+  const sig = list.map(f => f.id + '|' + f.title + '|' + f.message + '|' + f.level).join('§');
+  if (sig === tickerSig) return;
+  tickerSig = sig;
+  if (!list.length) { el.hidden = true; el.innerHTML = ''; $('#stage').classList.remove('has-ticker'); return; }
+  const lv = norm(list[0].level);
+  el.className = 'ticker ' + (lv === 'urgent' ? '' : lv === 'important' ? 'imp' : 'info');
+  const txt = list.map(f => `<b>${esc(f.title)}</b>${f.message ? ' — ' + esc(f.message) : ''}`).join('<span class="sep">◆</span>');
+  const chars = list.reduce((n, f) => n + String(f.title).length + String(f.message || '').length + 6, 0);
+  el.style.setProperty('--tdur', Math.max(18, Math.round(chars / 7)) + 's'); // ≈ 7 caractères par seconde, lisible de loin
+  el.innerHTML = `<div class="tl"><i></i>Flash info</div><div class="tr"><div>${txt}</div></div>`;
+  el.hidden = false; $('#stage').classList.add('has-ticker');
+}
 function checkFlash() {
+  updateTicker();
   // Un nouveau flash (jamais montré) interrompt immédiatement la boucle
   if (flashOn) return;
   const f = activeFlashes().find(x => !shownOnce[x.id]);
