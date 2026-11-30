@@ -18,7 +18,7 @@ Outil (GitHub Pages) ── connexion Google ──► jeton d'identité
                                          ├─► Drive « Images Actu Lyon » : photos et vidéos
                                          └─► GitHub : data/content.json, data/flash.json, media/* (bouton ou auto toutes les 10 min)
                                                          │
-                                  Écran TV (GitHub Pages) ◄┘  relit les flashs toutes les 30 s, le reste toutes les 5 min
+                                  Écran TV (GitHub Pages) ◄┘  relit les flashs toutes les 30 s, le reste toutes les minutes
 ```
 
 Les personnes autorisées n'ont besoin d'aucun accès au Sheet. C'est le script qui écrit, au nom de son ou sa propriétaire. L'écran applique lui-même les dates de publication et d'expiration, ainsi que l'horaire des flashs. Un contenu programmé pour lundi apparaît donc lundi sans nouvelle publication.
@@ -133,7 +133,7 @@ Réglages de l'écran :
    - Copier l'URL, qui se termine par `/exec`.
 
 > Si « Tout le monde » n'apparaît pas, l'administration Google de l'école bloque ce type de partage. Il faut le demander au service informatique, ou déployer le script depuis un autre compte.
-> Après une modification de `Code.gs`, faire *Gérer les déploiements → Modifier → Nouvelle version* pour garder la même URL.
+> Après une modification de `Code.gs`, faire *Gérer les déploiements → Modifier → Nouvelle version* pour garder la même URL. Le déclencheur `autoPublish` suit aussi la version déployée : sans nouvelle version, il garde l'ancien code.
 
 ### 4. Relier l'outil
 
@@ -162,7 +162,15 @@ Réglages de l'écran :
 - dans l'ordre de l'édition en cours, sinon par priorité ;
 - les temps forts marqués « Afficher sur l'écran TV ».
 
-À chaque publication, un contenu « Programmé » dont la date est arrivée passe en « Publié ».
+À chaque publication, un contenu « Programmé » dont la date est arrivée passe en « Publié », et un contenu dont la date d'expiration est passée est archivé (`archiveExpired_`).
+
+**Horoscope automatique.** À chaque publication, `ensureWeeklyHoroscope_()` crée l'horoscope de la semaine s'il n'y en a pas déjà un Programmé ou Publié :
+- id `h-AAAA-MM-JJ` (le lundi) ;
+- du lundi au dimanche ;
+- titre « Horoscope · 30 nov au 6 déc » ;
+- 12 lignes « Signe : texte » tirées de `HORO_LIGNES` (≈ 55 caractères, `{j}` = un jour de la semaine) : en 4 semaines chaque ligne sort une fois.
+
+Archiver l'horoscope l'enlève de l'écran ; le supprimer le fait recréer. `testHoroscope()` le crée et publie depuis l'éditeur.
 
 **Écrans générés :**
 - info seule, ou 2 à 3 infos groupées ;
@@ -170,7 +178,7 @@ Réglages de l'écran :
 - galerie photos et vidéos avec légendes ;
 - agenda de la semaine ;
 - temps forts (3 semaines) ;
-- horoscope, avec les temps forts de la semaine.
+- horoscope : écran dédié, 12 cartes de tarot (dessins dans `tv/horo-art.js`, maquette « Tarot 3 »).
 
 **Flash Info** (`data/flash.json`) : ils passent en priorité. Un nouveau flash interrompt la boucle. Il revient ensuite, jusqu'à sa fin :
 - entre chaque écran (Urgent) ;
