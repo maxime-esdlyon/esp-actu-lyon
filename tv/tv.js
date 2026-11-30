@@ -1,5 +1,5 @@
 /* ESP. Actu Lyon — moteur de l'écran TV
-   - lit data/content.json (toutes les 5 min) et data/flash.json (toutes les 30 s)
+   - lit data/content.json (toutes les minutes) et data/flash.json (toutes les 30 s)
    - applique lui-même les dates de publication / d'expiration et l'horaire des flashs,
      donc un contenu programmé apparaît à l'heure même sans nouvelle publication
    - mode aperçu (?preview) : reçoit les données de l'outil interne par postMessage
@@ -8,7 +8,7 @@
 'use strict';
 const CFG = Object.assign({
   content: '../data/content.json', flash: '../data/flash.json',
-  contentEveryMs: 300000, flashEveryMs: 30000, weatherEveryMs: 900000,
+  contentEveryMs: 60000, flashEveryMs: 30000, weatherEveryMs: 900000,
   slideSeconds: 12, galleryPhotoSeconds: 5, galleryVideoMaxSeconds: 90,
   lat: 45.7578, lon: 4.832, nightlyReloadHour: 4
 }, window.TV_CONFIG || {});
@@ -101,7 +101,7 @@ function horoParse(it) {
   String(it.text || '').split(/\r?\n/).forEach(l => {
     const m = l.match(/^\s*([^:：]+?)\s*[:：]\s*(.+)$/); if (!m) return;
     const i = SIGNS.findIndex(s => norm(s[0]) === norm(m[1]));
-    if (i >= 0) out[i] = { n: SIGNS[i][0], g: SIGNS[i][1], t: m[2].trim() };
+    if (i >= 0) out[i] = { i: i, n: SIGNS[i][0], g: SIGNS[i][1], t: m[2].trim() };
   });
   const list = out.filter(Boolean);
   return list.length >= 6 ? list : null;
@@ -139,7 +139,7 @@ function buildDeck() {
   const soon = tfBetween(t, addDays(t, 21)).slice(0, 4);
   if (soon.length) out.splice(Math.min(4, out.length), 0, { k: 'tf', tfs: soon });
 
-  if (horo) out.push({ k: 'horo', it: horo, signs: horoParse(horo), tfs: tfBetween(mon, sun).slice(0, 3) });
+  if (horo) out.push({ k: 'horo', it: horo, signs: horoParse(horo) });
   if (!out.length) out.push({ k: 'idle' });
   return out;
 }
@@ -260,14 +260,24 @@ function vTf(s) {
     <div class="tfgrid n${s.tfs.length}">${s.tfs.map(tfTile).join('')}</div>
   </div>`;
 }
+/* Horoscope : écran dédié, 12 cartes de tarot (dessins dans horo-art.js) */
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const MONTHS_C = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
+function horoDates(mon) {
+  const a = new Date(mon + 'T12:00:00'), b = new Date(addDays(mon, 6) + 'T12:00:00');
+  const d = x => x.getDate() === 1 ? '1er' : String(x.getDate());
+  return d(a) + (a.getMonth() === b.getMonth() ? '' : ' ' + MONTHS_C[a.getMonth()]) + ' au ' + d(b) + ' ' + MONTHS_C[b.getMonth()];
+}
 function vHoro(s) {
   const mon = monday(today());
-  const signs = s.signs.map(x => `<div class="sg"><i>${x.g}</i><div><b>${esc(x.n)}</b><span>${esc(x.t)}</span></div></div>`).join('');
-  const tfs = s.tfs.length ? `<div class="tfcol"><div class="tile head" style="background:${PALETTE.ink};color:${PALETTE.paper}"><span class="tag">Cette semaine</span><h2>Temps forts</h2></div>${s.tfs.slice(0, 2).map(tfTile).join('')}</div>` : '';
-  return `<div class="bento horo ${tfs ? 'withtf' : ''}">
-    <div class="tile hh" style="background:${PALETTE.lav}"><div class="hhead"><span class="tag">Horoscope</span><h2>Semaine du ${esc(fmtRange(mon, addDays(mon, 6)))}</h2></div><div class="signs">${signs}</div></div>
-    ${tfs}
-  </div>`;
+  const art = window.HORO_ART || { rot: [], svg: [] };
+  const cards = s.signs.map(x => `<div class="tc" style="transform:rotate(${art.rot[x.i] || 0}deg)">${art.svg[x.i] || ''}<b>${esc(x.n)}</b><p>${esc(x.t)}</p></div>`).join('');
+  return `<div class="bento tarot"><h2 class="th">Horoscope · ${esc(horoDates(mon))}</h2><div class="deck">${cards}</div></div>`;
+}
+/* Réduit le texte d'une carte s'il déborde (textes plus longs que prévu). */
+function fitTarot(el) {
+  const run = () => el.querySelectorAll('.tc p').forEach(p => { let f = 25; p.style.fontSize = ''; while (p.scrollHeight > p.clientHeight + 1 && f > 17) { f -= 1; p.style.fontSize = f + 'px'; } });
+  run(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
 }
 function vIdle() {
   const n = now();
@@ -284,7 +294,7 @@ function rebuild(restart) {
 }
 function durationOf(s) {
   if (s.k === 'gal') return null; // la galerie avance seule
-  if (s.k === 'horo') return CFG.slideSeconds * 1.6;
+  if (s.k === 'horo') return CFG.slideSeconds * 2;
   if (s.k === 'multi' || s.k === 'agenda') return CFG.slideSeconds * 1.25;
   return CFG.slideSeconds;
 }
@@ -301,6 +311,7 @@ function show(i) {
   const el = front === 'A' ? $('#slideB') : $('#slideA'), old = front === 'A' ? $('#slideA') : $('#slideB');
   front = front === 'A' ? 'B' : 'A';
   el.innerHTML = (VIEWS[s.k] || vIdle)(s, idx);
+  if (s.k === 'horo') fitTarot(el);
   void el.offsetWidth; // force le calcul pour que le fondu s'applique
   el.classList.add('in'); old.classList.remove('in');
   setTimeout(() => { if (!old.classList.contains('in')) { old.querySelectorAll('video').forEach(v => v.pause()); old.innerHTML = ''; } }, 900);

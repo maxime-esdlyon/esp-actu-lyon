@@ -152,25 +152,14 @@ h1,h2,h3,p{margin:0}
 .tf h3{font-size:76px}
 .tf .rg{font-family:var(--f-display);font-weight:500;font-size:40px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 
-/* Horoscope */
-.bento.horo{grid-template-columns:1fr}
-.bento.horo.withtf{grid-template-columns:1.75fr 1fr}
-.horo .hh{padding:30px 34px;gap:18px;display:grid;grid-template-rows:auto minmax(0,1fr)}
-.horo .hhead{display:flex;align-items:center;gap:28px}
-.horo .hhead h2{font-size:56px;white-space:nowrap}
-.horo .signs{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);gap:14px;min-height:0}
-.withtf .signs{grid-template-columns:repeat(3,1fr)}
-.horo .sg{background:#fff;border-radius:28px;padding:14px 18px;display:flex;gap:16px;align-items:center;min-height:0;overflow:hidden}
-.horo .sg i{font-style:normal;flex:none;width:60px;height:60px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:34px;line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols','DejaVu Sans',sans-serif}
-.horo .sg b{display:block;font-family:var(--f-display);text-transform:uppercase;font-size:26px;letter-spacing:.05em}
-.horo .sg span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-family:var(--f-serif);font-size:21px;line-height:1.25}
-.horo .tfcol{display:grid;grid-auto-rows:minmax(0,1fr);gap:28px;min-height:0}
-.horo .tfcol .head{padding:30px 38px;gap:10px;justify-content:center}
-.horo .tfcol .head h2{font-size:64px}
-.horo .tfcol .tf h3{font-size:46px}
-.horo .tfcol .tf .rg{font-size:30px}
-.horo .tfcol .tf{padding:28px 36px}
-.horo .tfcol .tf .when{font-size:22px;padding:4px 16px 0}
+/* Horoscope : 12 cartes de tarot (maquette « Tarot 3 ») */
+.bento.tarot{position:absolute;inset:0;padding:14px 66px 50px;background:#fff;display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px}
+.tarot .th{margin:0;text-align:center;font-family:var(--f-display);font-weight:600;font-size:46px;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.tarot .deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:34px 30px;min-height:0}
+.tarot .tc{background:#FFFBEA;border:4px solid var(--ink);border-radius:24px;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;min-height:0;box-shadow:0 24px 36px rgba(14,14,14,.24),0 6px 12px rgba(14,14,14,.2),inset 0 0 0 3px #fff}
+.tarot .tc svg.art{display:block;width:100%;height:auto;flex:none;border:4px solid var(--ink);border-radius:15px}
+.tarot .tc b{flex:none;background:#FFFBEA;border:4px solid var(--ink);border-radius:9px;text-align:center;font-family:var(--f-display);font-weight:600;font-size:30px;letter-spacing:.05em;text-transform:uppercase;padding:3px 0 0;white-space:nowrap;line-height:1.25}
+.tarot .tc p{flex:1;min-height:0;margin:0;overflow:hidden;font-family:var(--f-serif);font-weight:700;font-size:25px;line-height:1.25;text-align:center;padding:0 3px}
 
 /* Écran d'attente */
 .bento.idle{grid-template-columns:1fr}

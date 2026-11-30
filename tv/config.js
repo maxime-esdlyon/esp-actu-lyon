@@ -5,7 +5,7 @@ window.TV_CONFIG = {
   flash: '../data/flash.json',
 
   // Rafraîchissements
-  contentEveryMs: 5 * 60 * 1000,   // contenus : toutes les 5 minutes
+  contentEveryMs: 60 * 1000,       // contenus : toutes les minutes
   flashEveryMs: 30 * 1000,         // flashs : toutes les 30 secondes
   weatherEveryMs: 15 * 60 * 1000,  // météo : toutes les 15 minutes
 
