@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-11-30T10:32:47.065Z",
- "generatedBy": "Publication automatique",
+ "generatedAt": "2026-11-30T10:38:01.363Z",
+ "generatedBy": "Marine Bouquet",
  "categories": [
   {
    "id": "culture",
@@ -36,9 +36,9 @@
    "qr": false,
    "link": "https://www.sony.fr/presscentre/lancement-du-concours-sony-future-filmmaker-awards-2027",
    "qrLabel": "",
-   "filter": true,
+   "filter": false,
    "fit": false,
-   "image": "",
+   "image": "../media/1zrlPpJvSRhnITaqYO-QBaPq-Mj95wGH-.jpg",
    "gallery": [],
    "pub": "2026-11-23",
    "exp": "2026-12-16",
