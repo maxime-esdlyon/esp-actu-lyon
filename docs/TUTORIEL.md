@@ -80,6 +80,8 @@ Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, no
 4. L'écran relit les flashs toutes les 30 secondes : compte jusqu'à une minute.
 5. **Arrêter** retire le flash tout de suite ; **Diffuser maintenant** le relance.
 
+En plus de ces passages en plein écran, tant qu'un flash est actif, son titre et son message défilent en continu dans un bandeau en bas de l'écran.
+
 ## 7. Publier
 
 - **Automatique** : toutes les 10 minutes, si quelque chose a changé.
