@@ -159,7 +159,8 @@ Réglages de l'écran :
 
 **Ce que publie l'écran** (`data/content.json`) :
 - les contenus au statut **Programmé** ou **Publié**, support **TV** ou **NEWS + TV**, non archivés et non expirés ;
-- dans l'ordre de l'édition en cours, sinon par priorité ;
+- dans l'ordre de l'édition en cours, sinon selon la colonne `ordre` des contenus (réglée par ▲ ▼ dans « Écrans de la boucle »), puis par priorité et date ;
+- regroupés par écran selon la colonne `groupe_tv` (même clé = même écran, 3 infos au plus) ;
 - les temps forts marqués « Afficher sur l'écran TV ».
 
 À chaque publication, un contenu « Programmé » dont la date est arrivée passe en « Publié », et un contenu dont la date d'expiration est passée est archivé (`archiveExpired_`).
@@ -174,18 +175,24 @@ Réglages de l'écran :
 
 Archiver l'horoscope l'enlève de l'écran ; le supprimer le fait recréer. `testHoroscope()` le crée et publie depuis l'éditeur.
 
+**Colonnes ajoutées à `Contenus`.** `groupe_tv` (infos réunies sur un écran), `blocs` (mini-contenus, JSON `[{t, x, img, l}]` : titre, texte, image Drive, lien ; 2 ou 3 blocs) et `ordre` (position dans la boucle). L'onglet `Catégories` a une colonne `description`, affichée sous chaque catégorie dans la fiche.
+
+**Générer un contenu depuis un lien.** La route `suggest` (`apiSuggest_`) lit la page avec `UrlFetchApp` : balises Open Graph, description, données d'événement schema.org (JSON-LD), dates écrites en français (« du 5 au 8 décembre 2026 »). Elle renvoie titre, accroche, résumé, description, source, catégorie devinée et dates, et copie l'image de partage dans « Images Actu Lyon ». Gratuit, sans IA ; 40 générations par heure et par personne.
+
+**Magazine de la semaine.** Construit dans le navigateur (onglet Éditions) à partir des contenus Programmés ou Publiés de la semaine : page magazine imprimable en PDF et newsletter en HTML (tableaux et styles en ligne pour Outlook et Gmail). Les photos utilisent leur copie publique sur GitHub Pages : `load` renvoie pour cela la table `media` (drive_id → chemin, `mediaIndex_`).
+
 **Écrans générés :**
-- info seule, ou 2 à 3 infos groupées ;
+- info seule, ou 2 à 3 infos réunies ;
+- mini-contenus : titre en haut sans cadre, 2 ou 3 blocs côte à côte avec photo, nom, phrase et QR code ;
 - photo plein écran, recadrée ou entière ;
 - galerie photos et vidéos avec légendes ;
 - agenda de la semaine ;
 - temps forts (3 semaines) ;
 - horoscope : écran dédié, 12 cartes de tarot (dessins dans `tv/horo-art.js`, maquette « Tarot 3 »).
 
-**Flash Info** (`data/flash.json`) : ils passent en priorité. Un nouveau flash interrompt la boucle. Il revient ensuite, jusqu'à sa fin :
-- entre chaque écran (Urgent) ;
-- tous les 3 écrans (Important) ;
-- tous les 5 écrans (Info).
+**Flash Info** (`data/flash.json`) : tant qu'un flash est actif, il défile dans un bandeau fin en bas de l'écran (environ 5,5 caractères par seconde), sans interrompre la boucle. Le plus urgent passe en premier.
+
+**En-tête de l'écran** : logo, slogan « Votre média de veille créative du campus ESP de Lyon » (dans `tv/index.html`, classe `tagline`), barre de progression, date, heure et météo.
 
 ## Développement
 
