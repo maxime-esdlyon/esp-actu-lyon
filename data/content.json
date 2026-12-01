@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T08:32:43.938Z",
+ "generatedAt": "2026-12-01T08:42:56.207Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -54,7 +54,7 @@
    "cat": "evenements",
    "prio": "Normale",
    "format": "",
-   "qr": true,
+   "qr": false,
    "link": "https://www.lyon.fr/node/952681",
    "qrLabel": "",
    "filter": false,
@@ -97,7 +97,7 @@
    "cat": "evenements",
    "prio": "Normale",
    "format": "",
-   "qr": false,
+   "qr": true,
    "link": "https://www.gl-lyonevents.com/en/la-sucriere/robert-doisneau-instants-donnes",
    "qrLabel": "",
    "filter": false,
