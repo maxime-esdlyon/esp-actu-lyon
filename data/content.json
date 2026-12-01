@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T13:43:00.078Z",
- "generatedBy": "Publication automatique",
+ "generatedAt": "2026-12-01T14:42:03.810Z",
+ "generatedBy": "Marine Bouquet",
  "categories": [
   {
    "id": "culture",
@@ -173,6 +173,47 @@
    ],
    "pub": "2026-12-01",
    "exp": "2026-12-15",
+   "evt": "",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "c-mx4sj5k1h90z",
+   "title": "Films sur la santé mentale",
+   "chapo": "La compétition des M2 commence la semaine prochaine ! Au programme : 3 films à découvrir autour du thème de la santé mentale.",
+   "resume": "",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/19vuVCjHugvLxUNlL-rIj8DNT2c758KSi.jpg",
+   "gallery": [],
+   "blocks": [
+    {
+     "title": "Happiness Therapy (2012)",
+     "text": "Un homme qui sort d'un établissement psychiatrique tente de reconstruire sa vie. Bipolarité, relations humaines et recon",
+     "image": "../media/1mY2BZy2-dn9YWTgjCAKRhuCKW3fClwio.jpg",
+     "link": ""
+    },
+    {
+     "title": "Le monde de Charlie (2012)",
+     "text": "Dépression, traumatisme, solitude, amitié et adolescence. Un film très humain.",
+     "image": "../media/1k9KNGHrYsOTkkbGNSaAbYabmjMPee-O5.jpg",
+     "link": ""
+    },
+    {
+     "title": "Un homme d'exception (2001)",
+     "text": "Un mathématicien confronté à la schizophrénie. Intéressant pour réfléchir à la perception de la réalité.",
+     "image": "../media/1t6fiXlrLlS5oqVRUVBqM6VpXT96rRn1C.jpg",
+     "link": ""
+    }
+   ],
+   "pub": "2027-01-04",
+   "exp": "2027-01-10",
    "evt": "",
    "order": "",
    "group": ""
