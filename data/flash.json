@@ -1,15 +1,5 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T16:02:41.078Z",
- "flashes": [
-  {
-   "id": "f-exemple-studio",
-   "title": "Travaux au studio vidéo",
-   "message": "Le studio vidéo est fermé pour travaux cette semaine. Pour vos tournages, rapprochez-vous de l'accueil.",
-   "level": "Important",
-   "duration": 30,
-   "start": "2026-11-30T16:28:00",
-   "end": "2026-12-01T17:28:00"
-  }
- ]
+ "generatedAt": "2026-12-01T16:32:37.967Z",
+ "flashes": []
 }
