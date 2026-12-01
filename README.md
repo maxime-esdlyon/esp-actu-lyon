@@ -164,6 +164,8 @@ Réglages de l'écran :
 
 À chaque publication, un contenu « Programmé » dont la date est arrivée passe en « Publié », et un contenu dont la date d'expiration est passée est archivé (`archiveExpired_`).
 
+**Images des propositions.** À chaque publication, `addProposalImages_()` regarde les contenus sans image dont les notes internes contiennent le lien d'une photo Unsplash (`https://unsplash.com/photos/<id>`, écrit par la veille du lundi). Il la télécharge en 1600 px par le lien de téléchargement public d'Unsplash (gratuit, sans clé), la range dans « Images Actu Lyon », la relie au contenu et ajoute le crédit du photographe aux notes. Une photo payante ou introuvable est ignorée, et chaque contenu n'est essayé qu'une fois (propriété `IMG_TRIED`).
+
 **Horoscope automatique.** À chaque publication, `ensureWeeklyHoroscope_()` crée l'horoscope de la semaine s'il n'y en a pas déjà un Programmé ou Publié :
 - id `h-AAAA-MM-JJ` (le lundi) ;
 - du lundi au dimanche ;
