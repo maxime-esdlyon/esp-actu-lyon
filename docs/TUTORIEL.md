@@ -30,9 +30,9 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 | **Contenus** | Vue **Colonnes** (glisser une carte pour changer son statut) ou **Liste** (recherche et filtres) |
 | **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; « À placer » = contenus sans date |
 | **Temps forts** | Jurys, partiels, événements ; « Afficher sur l'écran TV » oui/non |
-| **Éditions** | Ordre de passage de la semaine, glisser-déposer |
+| **Éditions** | Ordre de passage de la semaine (glisser-déposer) et **Magazine de la semaine** (PDF, newsletter) |
 | **Flash Info** | Messages prioritaires, immédiats ou programmés |
-| **Diffusion TV** | Aperçu exact de l'écran (avec date simulée), publication, réglages |
+| **Diffusion TV** | Aperçu exact de l'écran (avec date simulée), **Écrans de la boucle** (ordre ▲ ▼, infos réunies), publication, accès, réglages |
 
 ## 3. Le circuit d'un contenu
 
@@ -44,16 +44,24 @@ Seuls les contenus **Programmé** ou **Publié** passent à l'écran, entre leur
 
 ## 4. Remplir la fiche d'un contenu
 
+**Raccourci : générer depuis un lien.** En haut de la fiche, colle le lien d'un événement, d'un article ou d'un concours (et un titre si tu veux), puis « Générer le contenu ». L'outil lit la page et préremplit le titre, l'accroche, le résumé, la description, la source, le lien et son QR code, la catégorie, les dates de l'événement quand la page les donne, et la photo de partage de la page (copiée dans Drive). Les champs déjà remplis ne sont pas écrasés. Relis toujours avant d'enregistrer : raccourcis l'accroche si besoin, et remplace la photo si ce n'est pas un visuel qu'on peut reprendre. Instagram, LinkedIn et les pages privées ne se laissent pas lire : on remplit alors la fiche à la main.
+
 - **Titre** court (70 caractères conseillés) et **accroche** d'une phrase : c'est ce qui s'affiche, lu de loin.
-- **Catégorie**, **priorité**, **support** (NEWS, TV, NEWS + TV), **responsable**.
+- **Catégorie** (une phrase sous chacune rappelle ce qu'on y range) :
+  - *Campus* : la vie de l'école au quotidien (infos pratiques, travaux, nouveautés, réussites des étudiant·es et des équipes) ;
+  - *Événements* : ce qui a lieu à une date précise (soirées, conférences, ateliers, jurys, portes ouvertes, au campus ou à Lyon) ;
+  - *Culture créative* : l'inspiration et la veille (expos, festivals, concours, comptes à suivre, tendances design, pub, vidéo).
+  Ces phrases se modifient dans l'onglet « Catégories » du Google Sheet, colonne « description ».
+- **Priorité**, **support** (NEWS, TV, NEWS + TV), **responsable**.
 - **Programmation** : publication, expiration (toujours en mettre une pour un événement), date de l'événement (alimente l'agenda de la semaine).
 - **Écran TV**
-  - *Format* : Auto (seule si priorité haute, sinon groupée par 2 ou 3), Info seule, Groupée, Photo plein écran.
-  - *Filtre coloré ESP* : oui (photo teintée à la couleur de la catégorie) ou non (photo d'origine).
+  - *Format* : Normal (une info par écran ; pour en mettre 2 ou 3 ensemble, voir « Écrans de la boucle » plus bas) ou Photo plein écran.
+  - *Filtre coloré ESP* : non par défaut (couleurs d'origine) ou oui (photo teintée à la couleur de la catégorie).
   - *Cadrage* : recadrée (remplit le cadre) ou photo entière (non coupée, fond flou autour).
   - *Photo principale* : réduite automatiquement à 1600 px, rangée dans Drive. Sans photo, une illustration est générée.
 - **QR code & lien** : colle le lien (événement, projet, inscription), choisis « Oui » et un texte court sous le QR code.
 - **Galerie** : ajoute photos et vidéos (MP4/WebM, 20 Mo max., sans le son), avec une légende chacune (projet, nom, promo). Elles défilent : 5 s par photo, une vidéo jusqu'à sa fin. Ordre réglable avec ▲▼.
+- **Mini-contenus** : 2 ou 3 blocs dans le même contenu (titre, phrase courte, photo, lien facultatif), par exemple « 3 comptes Instagram pub à suivre ». À l'écran, le titre du contenu s'affiche en haut, sans cadre, et les blocs côte à côte, chacun avec son QR code s'il a un lien ; les noms sont alignés et de même taille. Ce contenu a toujours son propre écran. Un seul bloc rempli est refusé, et on choisit entre galerie et mini-contenus.
 - **Notes internes** et **commentaires** : jamais affichés à l'écran.
 - **Aperçu TV** : montre le contenu tel qu'il apparaîtra, sans le publier.
 - **Enregistrer en brouillon** : pour un contenu pas fini. Il passe au statut Brouillon (titre « Sans titre » s'il est vide) et n'apparaît pas à l'écran.
@@ -82,25 +90,23 @@ Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, no
 
 Tant qu'un flash est actif, son titre et son message défilent en continu dans un bandeau fin en bas de l'écran. Il n'interrompt plus les contenus.
 
-## 7. Publier
+## 7. Diffusion TV et publication
 
 **Écrans de la boucle** : dans Diffusion TV, sous l’aperçu, la liste montre l’ordre de passage des contenus, avec une miniature de chaque écran. Chaque info a son propre écran. Le menu « Réunir avec… » met deux écrans ensemble, même s’ils ne se suivent pas (trois infos au plus) : l’écran réuni passe à la place du premier des deux. Le ✕ devant un titre retire cette info d’un écran groupé ; « Tout séparer » remet chaque info sur son écran. Une galerie ou une photo plein écran garde toujours son écran. La télé suit à la prochaine publication.
 
 **Changer l'ordre de passage** : dans « Écrans de la boucle », ▲ et ▼ font passer un écran plus tôt ou plus tard. S'il y a une édition en cours (Programmée ou Publiée, dates couvrant le jour), l'ordre est enregistré dans l'édition ; sinon dans la colonne « ordre » des contenus. Dans ce cas les nouveaux contenus arrivent en fin de boucle, et « Revenir à l'ordre automatique » rétablit le classement par priorité puis par date.
 
-**Générer un contenu depuis un lien** : en haut de la fiche d'un contenu, colle le lien d'un événement, d'un article ou d'un concours (et un titre si tu veux), puis « Générer le contenu ». L'outil lit la page et préremplit le titre, l'accroche, le résumé, la description, la source, le lien et son QR code, la catégorie, les dates de l'événement quand la page les donne, et la photo de partage de la page (copiée dans Drive). Les champs déjà remplis ne sont pas écrasés. Relis toujours avant d'enregistrer : la photo est le visuel de communication de la page, à remplacer si besoin. Certains sites (réseaux sociaux, pages privées) ne se laissent pas lire : on remplit alors la fiche à la main.
-
-**Mini-contenus** : dans la fiche d'un contenu, la rubrique « Mini-contenus » accueille 2 ou 3 blocs (titre, phrase courte, photo, lien facultatif), par exemple « 3 comptes Instagram inspirants à suivre ». À l'écran, le titre et l'accroche du contenu passent en bandeau et les blocs s'affichent côte à côte, chacun avec son QR code s'il a un lien. Ce contenu a toujours son propre écran.
-
-**Catégories** : la fiche d'un contenu montre une phrase sous chaque catégorie. *Campus* : la vie de l'école au quotidien (infos pratiques, travaux, nouveautés, réussites). *Événements* : ce qui a lieu à une date précise (soirées, conférences, ateliers, jurys, portes ouvertes). *Culture créative* : l'inspiration et la veille (expos, festivals, concours, comptes à suivre). Ces phrases se modifient dans l'onglet « Catégories » du Google Sheet, colonne « description ».
-
-**Magazine de la semaine** : dans Éditions, le bouton « Magazine de la semaine » rassemble tout ce qui a été diffusé (statut Programmé ou Publié) pendant la semaine en cours ; le bouton « Magazine » d'une édition fait de même pour ses dates, dans son ordre, avec son texte éditorial et son contenu à la une. La page s'ouvre dans un nouvel onglet : « Télécharger en PDF » (choisir « Enregistrer au format PDF »), « Copier la newsletter » à coller dans un e-mail Outlook ou Gmail, ou « Télécharger la newsletter (.html) ». Les photos de la newsletter sont celles publiées pour l'écran, lisibles par tous les destinataires.
+**Publier** :
 
 - **Automatique** : toutes les 10 minutes, si quelque chose a changé.
 - **Manuel** : bouton « Publier sur l'écran » (Accueil ou Diffusion TV).
 - L'écran se met à jour en une minute environ après la publication. La barre grise indique la dernière publication.
 
-## 8. En cas de problème
+## 8. Magazine de la semaine
+
+Dans Éditions, le bouton « Magazine de la semaine » rassemble tout ce qui a été diffusé (statut Programmé ou Publié) pendant la semaine en cours ; le bouton « Magazine » d'une édition fait de même pour ses dates, dans son ordre, avec son texte éditorial et son contenu à la une. La page s'ouvre dans un nouvel onglet : « Télécharger en PDF » (choisir « Enregistrer au format PDF »), « Copier la newsletter » à coller dans un e-mail Outlook ou Gmail, ou « Télécharger la newsletter (.html) ». Les photos de la newsletter sont celles publiées pour l'écran, lisibles par tous les destinataires.
+
+## 9. En cas de problème
 
 | Symptôme | Que faire |
 |---|---|
