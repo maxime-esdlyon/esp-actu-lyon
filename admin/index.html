@@ -125,6 +125,31 @@ main{padding-bottom:80px;min-height:70vh}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:1000px){.rowc{grid-template-columns:72px minmax(0,1fr)}.rowc .dates,.rowc .acts{grid-column:2;justify-content:flex-start}}
 
+/* Écrans de la boucle (Diffusion TV) */
+.scr{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.scr li{display:grid;grid-template-columns:176px 92px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px}
+/* Miniature d'un écran (16:9), dans l'esprit de la mise en page TV */
+.mini{width:176px;aspect-ratio:16/9;background:#F1EEE4;border-radius:8px;padding:4px;display:grid;gap:3px;box-shadow:inset 0 0 0 1px rgba(14,14,14,.12);overflow:hidden}
+.mini.one{grid-template-columns:1.25fr 1fr}
+.mini.duo{grid-template-columns:1fr 1fr}
+.mini.multi{grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr}.mini.multi .mt:first-child{grid-row:span 2}
+.mini.solo{grid-template-columns:1fr}
+.mt{position:relative;border-radius:5px;overflow:hidden;background:var(--acc,#fff);min-height:0;display:flex;flex-direction:column}
+.mt .im{flex:1;min-height:0;position:relative;background:var(--acc)}
+.mt .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mt.duo-f .im img{filter:grayscale(1) contrast(1.1) brightness(1.3);mix-blend-mode:multiply}
+.mt b{display:block;font-family:var(--f-display);font-weight:600;font-size:7.5px;line-height:1.05;text-transform:uppercase;padding:3px 4px;background:#fff;color:var(--ink);overflow:hidden;max-height:3.4em}
+.mt.txt{background:#fff;justify-content:center}.mt.txt b{font-size:9px;max-height:none}
+.mt.ov b{position:absolute;left:3px;bottom:3px;right:3px;border-radius:3px}
+.mt .tag{position:absolute;right:3px;top:3px;background:#fff;border-radius:99px;font-size:7px;font-weight:700;padding:0 4px}
+.scr .n{font-family:var(--f-display);font-weight:600;font-size:15px;line-height:1.2}
+.scr .n small{font-family:var(--f-body);font-weight:500;font-size:12px;color:var(--mute)}
+.scr .ti{display:grid;gap:2px;font-weight:600;font-size:14px;min-width:0}
+.scr .ti span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr li.grp{background:color-mix(in srgb,var(--lav) 30%,var(--paper))}
+.scr .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){.scr li{grid-template-columns:176px minmax(0,1fr)}.scr .ti,.scr .ac{grid-column:1/-1}.scr .ac{justify-content:flex-start}}
+
 /* Colonnes (kanban) */
 .board{display:grid;grid-template-columns:repeat(var(--n,5),minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:20px;align-items:start}
 .col{background:var(--soft);border-radius:22px;min-height:240px;padding:6px}
@@ -353,10 +378,11 @@ function buildPublic(db, opt) {
       const o = {
         id: r.id, title: r.titre || '', chapo: r.accroche || '', resume: r.resume_court || '', cat: c,
         prio: r.priorite || 'Normale', format: fmt(r.format_tv), qr: Y(r.qr_tv) && !!r.lien_externe, link: r.lien_externe || '',
-        qrLabel: r.legende_qr || '', filter: N(r.filtre_photo) !== 'non', fit: Y(r.photo_entiere),
+        qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere),
         image: src(r.image_id, 'image'), gallery: gal(r.galerie),
         pub: only ? '' : (r.date_publication || ''), exp: only ? '' : (r.date_expiration || ''), evt: r.date_evenement || '',
-        order: (r.id in order) ? String(order[r.id]) : String(r.ordre || '')
+        order: (r.id in order) ? String(order[r.id]) : String(r.ordre || ''),
+        group: r.groupe_tv || ''
       };
       if (c === 'horoscope') o.text = r.description || '';
       return o;
@@ -367,7 +393,7 @@ function buildPublic(db, opt) {
     .map(f => ({ id: f.id, title: f.titre || '', message: f.message || '', level: f.niveau || 'Info', duration: parseInt(f.duree_secondes, 10) || 30, start: f.debut || '', end: f.fin || '' }));
   const stamp = new Date().toISOString();
   return {
-    content: { version: 1, generatedAt: stamp, generatedBy: opt.by || '', categories: cats, items, tempsForts },
+    content: { version: 1, generatedAt: stamp, generatedBy: opt.by || '', categories: cats, items, tempsForts, display: opt.display || {} },
     flash: { version: 1, generatedAt: stamp, flashes }
   };
 }
@@ -498,20 +524,21 @@ const Demo = {
   },
   async publish(what) {
     const d = this.db();
-    const pub = buildPublic(d, { by: S.me.name, mediaUrl: id => localStorage.getItem('espActu.media.' + id) || '' });
+    const pub = buildPublic(d, { by: S.me.name, mediaUrl: id => localStorage.getItem('espActu.media.' + id) || '', display: (d.settings || {}).display });
     if (what !== 'flash') download('content.json', pub.content);
     download('flash.json', pub.flash);
     d.settings = Object.assign({}, d.settings, { lastPublish: { at: isoMin(new Date()), by: S.me.name, ok: true, note: 'Mode démo : fichiers téléchargés, à déposer dans le dossier data/ du dépôt GitHub.' } });
     this.put(d); return { ok: true, lastPublish: d.settings.lastPublish, log: ['content.json et flash.json téléchargés.'] };
   },
-  async settings(s) { const d = this.db(); d.settings = Object.assign({}, d.settings, s); this.put(d); return { ok: true, settings: d.settings }; }
+  async settings(s) { const d = this.db(); d.settings = Object.assign({}, d.settings, s); this.put(d); return { ok: true, settings: d.settings }; },
+  async display(s) { const d = this.db(); d.settings = Object.assign({}, d.settings); d.settings.display = Object.assign({ perSlide: 3 }, d.settings.display, s); this.put(d); return { ok: true, display: d.settings.display }; }
 };
 function download(name, obj) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 const API = LIVE ? {
   load: () => remote('load'), rev: () => remote('rev'),
   save: (k, o, e) => remote('save', k, o, e || ''), remove: (k, id) => remote('remove', k, id),
   upload: f => remote('upload', f), publish: w => remote('publish', w || 'all'),
-  settings: s => remote('settings', s), history: (k, id) => remote('history', k, id),
+  settings: s => remote('settings', s), display: s => remote('display', s), history: (k, id) => remote('history', k, id),
   access: (op, email, role) => remote('access', op, email, role)
 } : Demo;
 
@@ -632,7 +659,7 @@ function render() {
 function thumb(it, size) {
   const c = catOf(it.categorie), g = parseGal(it.galerie);
   const img = it.image_id ? mediaSrc(it.image_id, size) : (g.find(x => x.k === 'i') ? mediaSrc(g.find(x => x.k === 'i').id, size) : '');
-  const duo = img && norm(it.filtre_photo) !== 'non';
+  const duo = img && yes(it.filtre_photo); // filtre seulement si demandé (couleurs d'origine par défaut)
   return `<div class="th ${duo ? 'duo' : ''}" style="--acc:${h(c.couleur)}">${img ? `<img src="${h(img)}" alt="" loading="lazy">` : `<span class="ph">${h((c.libelle || '').slice(0, 1))}</span>`}${g.length ? `<span class="gl">▦ ${g.length}</span>` : ''}</div>`;
 }
 const chipCat = it => { const c = catOf(it.categorie); return `<span class="chip"><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</span>`; };
@@ -810,7 +837,7 @@ function openItem(id, preset) {
   const isNew = !id;
   const base = id ? itemById(id) : null;
   if (id && !base) return toast('Contenu introuvable (supprimé ?).', true);
-  const v = Object.assign({ id: uid('c'), statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', categorie: (cats()[0] || {}).id, date_creation: today(), archive: 'NON', filtre_photo: 'OUI', photo_entiere: 'NON', qr_tv: 'NON', format_tv: '' }, base || {}, preset || {});
+  const v = Object.assign({ id: uid('c'), statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', categorie: (cats()[0] || {}).id, date_creation: today(), archive: 'NON', filtre_photo: 'NON', photo_entiere: 'NON', qr_tv: 'NON', format_tv: '' }, base || {}, preset || {});
   const expected = base ? base.modifie_le : '';
   let gal = parseGal(v.galerie);
   const team = S.db.team.map(p => p.nom).filter(Boolean);
@@ -842,8 +869,8 @@ function openItem(id, preset) {
         <div class="field"><label for="i-evt">Date de l’événement</label><input type="date" id="i-evt" class="inp" value="${h(v.date_evenement)}"><span class="hint">Pour l’agenda de la semaine.</span></div>
       </div><p class="hint small" style="margin-top:8px">L’écran affiche le contenu entre ces dates s’il est « Programmé » ou « Publié ». Pense à une date d’expiration pour un événement.</p></fieldset>
       <fieldset><legend>Écran TV</legend><div class="grid2">
-        <div class="field full"><span class="lab">Format sur l’écran</span>${radios('i-fmt', [['', 'Auto'], ['Seule', 'Info seule'], ['Groupée', 'Groupée'], ['Plein écran', 'Photo plein écran']], fmtv)}<span class="hint">Auto : seule si priorité haute, sinon groupée par 2 ou 3. Une galerie a toujours son propre écran.</span></div>
-        <div class="field"><span class="lab">Filtre coloré ESP sur la photo</span>${radios('i-fil', [['OUI', 'Oui'], ['NON', 'Non (photo d’origine)']], norm(v.filtre_photo) === 'non' ? 'NON' : 'OUI')}</div>
+        <div class="field full"><span class="lab">Format sur l’écran</span>${radios('i-fmt', [['', 'Normal'], ['Plein écran', 'Photo plein écran']], fmtv === 'Plein écran' ? 'Plein écran' : '')}<span class="hint">Normal : une info par écran. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… ». Une galerie a toujours son propre écran.</span></div>
+        <div class="field"><span class="lab">Filtre coloré ESP sur la photo</span>${radios('i-fil', [['NON', 'Non (couleurs d’origine)'], ['OUI', 'Oui']], yes(v.filtre_photo) ? 'OUI' : 'NON')}</div>
         <div class="field"><span class="lab">Cadrage</span>${radios('i-fit', [['NON', 'Recadrée (remplit le cadre)'], ['OUI', 'Photo entière']], yes(v.photo_entiere) ? 'OUI' : 'NON')}</div>
         <div class="field full"><span class="lab">Photo principale</span><div class="media-ed"><div id="i-img"></div><div style="display:grid;gap:6px"><label class="btn sm alt">Choisir une photo<input type="file" id="i-file" accept="image/*" hidden></label><button type="button" class="btn sm alt" id="i-noimg">Retirer</button><span class="hint">Réduite à 1600 px. Sans photo, une illustration aux couleurs de la catégorie est générée.</span></div></div></div>
       </div></fieldset>
@@ -1209,7 +1236,7 @@ function previewPayload(o) {
   o = o || {};
   const simDate = o.sim || S.prevDate || '';
   const now = simDate ? new Date(simDate + 'T' + pad(new Date().getHours()) + ':' + pad(new Date().getMinutes())) : new Date();
-  const pub = buildPublic(o.db || S.db, { now, mediaUrl: previewMedia, anyStatus: o.anyStatus, onlyIds: o.onlyIds });
+  const pub = buildPublic(o.db || S.db, { now, mediaUrl: previewMedia, anyStatus: o.anyStatus, onlyIds: o.onlyIds, display: S.settings.display });
   if (o.flashOnly) pub.flash.flashes = buildPublic({ flashes: [o.flashOnly] }, { now }).flash.flashes;
   return { type: 'esp-tv-preview', content: pub.content, flash: pub.flash, date: simDate, goto: o.flashOnly ? 'flash' : '' };
 }
@@ -1234,6 +1261,88 @@ function previewModal(item, o) {
   const db = o.db || (item ? Object.assign({}, S.db, { items: S.db.items.filter(x => x.id !== item.id).concat([item]) }) : S.db);
   mountTv($('#pv', m.el), () => previewPayload({ db, onlyIds: item ? [item.id] : o.onlyIds, anyStatus: true, sim: o.sim, flashOnly: o.flashOnly }));
 }
+/* Écrans de la boucle : même règle que l'écran TV (tv.js, buildDeck). Une info par écran,
+   sauf les contenus regroupés (colonne groupe_tv identique, 3 au plus). */
+function tvScreens(items, td) {
+  const PR = { urgente: 0, haute: 1, normale: 2, basse: 3 }, num = v => { const n = parseFloat(v); return isNaN(n) ? 9999 : n; };
+  const its = items.filter(it => norm(it.cat) !== 'horoscope' && (!it.pub || it.pub <= td) && (!it.exp || it.exp >= td))
+    .sort((a, b) => (num(a.order) - num(b.order)) || ((PR[norm(a.prio)] ?? 2) - (PR[norm(b.prio)] ?? 2)) || String(b.pub || '').localeCompare(String(a.pub || '')));
+  const groupable = it => !(it.gallery || []).length && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
+  const groups = {}; its.forEach(it => { if (it.group && groupable(it)) (groups[it.group] = groups[it.group] || []).push(it); });
+  const out = []; let buf = [];
+  const flush = () => { while (buf.length) out.push({ kind: 'old', its: buf.splice(0, 3) }); };
+  its.forEach(it => {
+    const fmt = norm(it.format);
+    if ((it.gallery || []).length) { flush(); out.push({ kind: 'gal', its: [it] }); return; }
+    if (fmt === 'plein' && it.image) { flush(); out.push({ kind: 'full', its: [it] }); return; }
+    const g = it.group && groupable(it) ? groups[it.group] : null;
+    if (g && g.length > 1) { if (g[0] === it) { flush(); out.push({ kind: 'grp', key: it.group, its: g.slice(0, 3) }); } return; }
+    if (fmt === 'groupe') { buf.push(it); return; }
+    flush(); out.push({ kind: fmt === 'seule' ? 'fixed' : 'one', its: [it] });
+  });
+  flush();
+  return out;
+}
+function bindScreens(tv) {
+  const box = $('#scr-box'); if (!box) return;
+  const td = S.prevDate || today();
+  const pub = buildPublic(S.db, { mediaUrl: previewMedia, now: new Date(td + 'T12:00') });
+  const scr = tvScreens(pub.content.items, td);
+  const canJoin = (a, b) => b && a !== b && ['one', 'grp', 'old'].includes(a.kind) && ['one', 'grp', 'old'].includes(b.kind) && a.its.length + b.its.length <= 3;
+  const short = t => { t = String(t || '(sans titre)'); return t.length > 38 ? t.slice(0, 37) + '…' : t; };
+  const joinMenu = (s, i) => { const opts = scr.map((b, j) => canJoin(s, b) ? `<option value="${j}">Écran ${j + 1} · ${h(short(b.its.map(x => x.title).join(' + ')))}</option>` : '').join(''); return opts ? `<select class="inp" data-join="${i}" aria-label="Réunir l’écran ${i + 1} avec un autre écran" style="padding:6px 10px;font-size:13px;max-width:260px"><option value="">Réunir avec…</option>${opts}</select>` : ''; };
+  const label = s => s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
+  // Miniature de l'écran : même découpage que la TV (1 info : texte + photo ; 2 : côte à côte ; 3 : une grande + deux petites).
+  const tile = (it, cls) => {
+    const r = S.db.items.find(x => x.id === it.id) || {}, c = catOf(r.categorie), g = parseGal(r.galerie);
+    const id = r.image_id || ((g.find(x => x.k === 'i') || {}).id) || '';
+    const img = id ? `<img src="${h(mediaSrc(id, 300))}" alt="" loading="lazy">` : '';
+    return `<span class="mt ${cls || ''} ${img && yes(r.filtre_photo) ? 'duo-f' : ''}" style="--acc:${h(c.couleur)}"><span class="im">${img}</span><b>${h(it.title || '')}</b>${g.length ? `<span class="tag">▦ ${g.length}</span>` : ''}</span>`;
+  };
+  const mini = s => {
+    const n = s.its.length;
+    if (s.kind === 'gal' || s.kind === 'full') return `<span class="mini solo" aria-hidden="true">${tile(s.its[0], 'ov')}</span>`;
+    if (n === 1) { const it = s.its[0]; return `<span class="mini one" aria-hidden="true"><span class="mt txt"><b>${h(it.title || '')}</b></span>${tile(it, 'ov').replace(/<b>.*?<\/b>/, '')}</span>`; }
+    return `<span class="mini ${n === 2 ? 'duo' : 'multi'}" aria-hidden="true">${s.its.map(it => tile(it)).join('')}</span>`;
+  };
+  box.innerHTML = `<h2 class="disp" style="font-size:20px">Écrans de la boucle</h2>
+    <p class="small muted" style="margin-top:6px">Ordre de passage des contenus ${S.prevDate ? 'à la date simulée' : 'aujourd’hui'} (l’agenda, les temps forts et l’horoscope s’ajoutent entre eux). Chaque info a son écran. « Réunir avec… » met deux écrans ensemble (3 infos au plus), à la place du premier des deux ; ✕ retire une info d’un écran groupé.</p>
+    ${scr.length ? `<ol class="scr">${scr.map((s, i) => `<li class="${s.its.length > 1 ? 'grp' : ''}">${mini(s)}<span class="n">Écran ${i + 1}<br><small>${label(s)}</small></span>
+      <span class="ti">${s.its.map(it => `<span title="${h(it.title)}">${s.its.length > 1 ? `<button type="button" class="ghost ed-only" data-out="${h(it.id)}" aria-label="Retirer « ${h(it.title)} » de cet écran" title="Retirer de cet écran" style="text-decoration:none;margin-right:4px">✕</button>` : ''}${h(it.title || '(sans titre)')}</span>`).join('')}</span>
+      <span class="ac ed-only">${joinMenu(s, i)}${s.its.length > 1 ? `<button class="btn sm alt" type="button" data-split="${i}">Tout séparer</button>` : ''}</span></li>`).join('')}</ol>`
+    : '<p class="muted" style="margin-top:10px">Aucun contenu à l’écran à cette date.</p>'}`;
+  const raw = id => S.db.items.find(x => x.id === id);
+  const apply = async (ids, val) => {
+    for (const id of ids) {
+      const r = raw(id); if (!r) continue;
+      const o = Object.assign({}, r, { groupe_tv: val });
+      if (!val && norm(r.format_tv).startsWith('group')) o.format_tv = '';
+      if (String(r.groupe_tv || '') === val && o.format_tv === r.format_tv) continue;
+      const res = await save('items', o, { expected: r.modifie_le });
+      if (!res.ok) { if (res.conflict) toast('« ' + (r.titre || id) + ' » vient d’être modifié par ' + (res.current.modifie_par || 'un·e collègue') + ' : actualise.', true); return false; }
+    }
+    return true;
+  };
+  $$('[data-join]', box).forEach(b => b.onchange = async () => {
+    if (b.value === '') return;
+    const i = +b.dataset.join, j = +b.value, a = scr[Math.min(i, j)], c = scr[Math.max(i, j)];
+    const key = a.key || c.key || ('g-' + a.its[0].id);
+    b.disabled = true;
+    if (await apply(a.its.concat(c.its).map(x => x.id), key)) toast('Écrans ' + (Math.min(i, j) + 1) + ' et ' + (Math.max(i, j) + 1) + ' réunis.' + (LIVE ? ' La télé suit à la prochaine publication.' : ''));
+    vDiffusion();
+  });
+  $$('[data-out]', box).forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    if (await apply([b.dataset.out], '')) toast('Info retirée : elle a maintenant son propre écran.');
+    vDiffusion();
+  });
+  $$('[data-split]', box).forEach(b => b.onclick = async () => {
+    const s = scr[+b.dataset.split];
+    b.disabled = true;
+    if (await apply(s.its.map(x => x.id), '')) toast('Écran séparé : une info par écran.');
+    vDiffusion();
+  });
+}
 function vDiffusion() {
   const lp = S.settings.lastPublish;
   const t = today();
@@ -1243,13 +1352,13 @@ function vDiffusion() {
     <div class="head"><div><p class="kicker">Écran du coworking</p><h1>Diffusion TV</h1></div>
       <div class="tools"><label class="small muted">Simuler la date <input type="date" class="inp" id="pv-date" style="width:auto" value="${h(S.prevDate)}"></label><button class="btn alt" id="pv-reload">Actualiser l’aperçu</button><button class="btn ed-only" id="pv-pub">Publier sur l’écran</button></div></div>
     <div class="diff">
-      <div><div class="tvframe" id="pv"></div><p class="small muted" style="margin-top:8px">Aperçu de ce qui sera publié : contenus « Programmé » et « Publié », support TV, non archivés, non expirés. ${live} à l’écran ${S.prevDate ? 'à cette date' : 'aujourd’hui'}${later ? `, ${later} programmé${later > 1 ? 's' : ''} plus tard` : ''}.</p></div>
+      <div><div class="tvframe" id="pv"></div><section class="panel" style="margin-top:16px" id="scr-box"></section><p class="small muted" style="margin-top:8px">Aperçu de ce qui sera publié : contenus « Programmé » et « Publié », support TV, non archivés, non expirés. ${live} à l’écran ${S.prevDate ? 'à cette date' : 'aujourd’hui'}${later ? `, ${later} programmé${later > 1 ? 's' : ''} plus tard` : ''}.</p></div>
       <aside style="display:grid;gap:16px">
         <section class="panel"><h2 class="disp" style="font-size:20px">Publication</h2>
           <dl class="kv" style="margin-top:10px"><dt>Dernière</dt><dd>${lp ? h(fmtDT(lp.at)) + (lp.by ? ' · ' + h(lp.by) : '') + (lp.ok ? ' ✓' : ' ✕') : '—'}</dd>${lp && lp.note ? `<dt>Note</dt><dd>${h(lp.note)}</dd>` : ''}${lp && lp.error ? `<dt>Erreur</dt><dd style="color:var(--red)">${h(lp.error)}</dd>` : ''}
           <dt>Auto</dt><dd>${LIVE ? (S.settings.autoPublish ? 'Toutes les 10 min si quelque chose a changé' : 'Désactivée') : 'Mode démo'}</dd></dl>
           <div id="pub-log"></div>
-          <p class="small muted" style="margin-top:10px">${LIVE ? 'La publication envoie content.json, flash.json et les nouveaux médias sur GitHub. L’écran les récupère sous 5 minutes (flashs : 30 s).' : 'Mode démo : « Publier » télécharge content.json et flash.json, à déposer dans le dossier data/ du dépôt.'}</p></section>
+          <p class="small muted" style="margin-top:10px">${LIVE ? 'La publication envoie content.json, flash.json et les nouveaux médias sur GitHub. L’écran les récupère en une minute environ (flashs : 30 s).' : 'Mode démo : « Publier » télécharge content.json et flash.json, à déposer dans le dossier data/ du dépôt.'}</p></section>
         ${S.settings.canAdmin ? `<section class="panel"><h2 class="disp" style="font-size:20px">Réglages</h2><form id="set" style="display:grid;gap:10px;margin-top:10px">
           <div class="field"><label for="s-tv">Adresse de l’écran TV</label><input class="inp" id="s-tv" value="${h(S.settings.tvUrl || '')}" placeholder="https://maxime-esdlyon.github.io/esp-actu-lyon/tv/"></div>
           ${LIVE ? `<div class="field"><label for="s-repo">Dépôt GitHub</label><input class="inp" id="s-repo" value="${h(S.settings.repo || '')}" placeholder="maxime-esdlyon/esp-actu-lyon"></div>
@@ -1269,6 +1378,7 @@ function vDiffusion() {
   $('#pv-date').onchange = e => { S.prevDate = e.target.value; tv && tv.send(); };
   $('#pv-reload').onclick = () => tv && tv.send();
   $('#pv-pub').onclick = () => publish('all');
+  bindScreens(tv);
   if ($('#set')) $('#set').onsubmit = async e => {
     e.preventDefault();
     const s = { tvUrl: $('#s-tv').value.trim() };
@@ -1316,7 +1426,7 @@ async function publish(what) {
    ===================================================================== */
 function demoSeed() {
   const t = today(), mon = mondayOf(t), s = n => addDays(t, n);
-  const it = (o) => Object.assign({ statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', archive: 'NON', date_creation: s(-3), filtre_photo: 'OUI', photo_entiere: 'NON', qr_tv: 'NON', modifie_le: isoMin(new Date()) + ':00', modifie_par: 'Démo' }, o);
+  const it = (o) => Object.assign({ statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', archive: 'NON', date_creation: s(-3), filtre_photo: 'NON', photo_entiere: 'NON', qr_tv: 'NON', modifie_le: isoMin(new Date()) + ':00', modifie_par: 'Démo' }, o);
   return {
     rev: 1,
     categories: [{ id: 'culture', libelle: 'Culture créative', couleur: '#B494DC' }, { id: 'evenements', libelle: 'Événements', couleur: '#D20014' }, { id: 'campus', libelle: 'Campus', couleur: '#F0EB1E' }, { id: 'horoscope', libelle: 'Horoscope', couleur: '#0E0E0E' }],
