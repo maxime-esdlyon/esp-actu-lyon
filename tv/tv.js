@@ -116,13 +116,21 @@ function buildDeck() {
   const horo = all.find(isHoro);
   const its = all.filter(it => !isHoro(it) && norm(it.cat) !== 'horoscope');
   const out = []; let buf = [];
-  const flush = () => { while (buf.length) { const g = buf.splice(0, 3); out.push(g.length === 1 ? { k: 'one', it: g[0] } : g.length === 2 ? { k: 'duo', its: g } : { k: 'multi', its: g }); } };
+  // Une info par écran, sauf celles regroupées dans l'outil (Diffusion TV → « Réunir avec… ») :
+  // les contenus qui partagent la même clé « group » passent ensemble (3 au plus), à la place du premier.
+  const pack = g => g.length === 1 ? { k: 'one', it: g[0] } : g.length === 2 ? { k: 'duo', its: g } : { k: 'multi', its: g };
+  const groupable = it => !(it.gallery || []).length && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
+  const groups = {};
+  its.forEach(it => { if (it.group && groupable(it)) (groups[it.group] = groups[it.group] || []).push(it); });
+  const flush = () => { while (buf.length) out.push(pack(buf.splice(0, 3))); };
   its.forEach(it => {
     const fmt = norm(it.format);
     if ((it.gallery || []).length) { flush(); out.push({ k: 'gal', it }); return; }
     if (fmt === 'plein' && it.image) { flush(); out.push({ k: 'full', it }); return; }
-    if (fmt === 'seule' || (fmt !== 'groupe' && ['urgente', 'haute'].includes(norm(it.prio)))) { flush(); out.push({ k: 'one', it }); return; }
-    buf.push(it);
+    const g = it.group && groupable(it) ? groups[it.group] : null;
+    if (g && g.length > 1) { if (g[0] === it) { flush(); out.push(pack(g.slice(0, 3))); } return; }
+    if (fmt === 'groupe') { buf.push(it); return; } // ancien format « Groupée » : par 2 ou 3 avec ses voisins
+    flush(); out.push({ k: 'one', it });
   });
   flush();
 
