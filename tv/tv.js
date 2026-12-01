@@ -399,7 +399,7 @@ function updateTicker() {
   el.className = 'ticker ' + (lv === 'urgent' ? '' : lv === 'important' ? 'imp' : 'info');
   const txt = list.map(f => `<b>${esc(f.title)}</b>${f.message ? ' — ' + esc(f.message) : ''}`).join('<span class="sep">◆</span>');
   const chars = list.reduce((n, f) => n + String(f.title).length + String(f.message || '').length + 6, 0);
-  el.style.setProperty('--tdur', Math.max(18, Math.round(chars / 7)) + 's'); // ≈ 7 caractères par seconde, lisible de loin
+  el.style.setProperty('--tdur', Math.max(22, Math.round(chars / 5.5)) + 's'); // ≈ 5,5 caractères par seconde, lisible de loin
   el.innerHTML = `<div class="tl"><i></i>Flash info</div><div class="tr"><div>${txt}</div></div>`;
   el.hidden = false; $('#stage').classList.add('has-ticker');
 }
