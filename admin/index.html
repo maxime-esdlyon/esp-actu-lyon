@@ -134,6 +134,12 @@ main{padding-bottom:80px;min-height:70vh}
 .mini.duo{grid-template-columns:1fr 1fr}
 .mini.multi{grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr}.mini.multi .mt:first-child{grid-row:span 2}
 .mini.solo{grid-template-columns:1fr}
+.mini.bl{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:auto 1fr}.mini.bl .hd{grid-column:1/-1;background:var(--ink)}.mini.bl .hd b{background:none;color:#fff}
+.blocs-ed{display:grid;gap:10px;margin-top:10px}
+.blocs-ed li{list-style:none;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--soft);border-radius:14px;padding:10px}
+.blocs-ed .th{width:110px;height:110px}
+.blocs-ed .f{display:grid;gap:6px;min-width:0}
+.blocs-ed .b{display:flex;gap:6px;flex-wrap:wrap}
 .mt{position:relative;border-radius:5px;overflow:hidden;background:var(--acc,#fff);min-height:0;display:flex;flex-direction:column}
 .mt .im{flex:1;min-height:0;position:relative;background:var(--acc)}
 .mt .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -365,6 +371,9 @@ function buildPublic(db, opt) {
     const v = id.indexOf('v:') === 0;
     return { type: v ? 'video' : 'image', src: src(v ? id.slice(2) : id, v ? 'video' : 'image'), caption: cap };
   }).filter(g => g.src);
+  const blk = c => { let a = []; try { a = JSON.parse(String(c || '[]')); } catch (e) { a = []; }
+    return (Array.isArray(a) ? a : []).filter(b => b && String(b.t || '').trim()).slice(0, 3)
+      .map(b => ({ title: String(b.t).trim(), text: String(b.x || ''), image: src(b.img, 'image'), link: String(b.l || '').trim() })); };
   // Ordre défini par l'édition en cours (Publiée ou Programmée, dates couvrant aujourd'hui)
   const order = {};
   (db.editions || []).filter(e => ['publiee', 'programmee'].indexOf(N(e.statut)) >= 0 && (!e.date_debut || e.date_debut <= td) && (!e.date_fin || e.date_fin >= td))
@@ -379,7 +388,7 @@ function buildPublic(db, opt) {
         id: r.id, title: r.titre || '', chapo: r.accroche || '', resume: r.resume_court || '', cat: c,
         prio: r.priorite || 'Normale', format: fmt(r.format_tv), qr: Y(r.qr_tv) && !!r.lien_externe, link: r.lien_externe || '',
         qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere),
-        image: src(r.image_id, 'image'), gallery: gal(r.galerie),
+        image: src(r.image_id, 'image'), gallery: gal(r.galerie), blocks: blk(r.blocs),
         pub: only ? '' : (r.date_publication || ''), exp: only ? '' : (r.date_expiration || ''), evt: r.date_evenement || '',
         order: (r.id in order) ? String(order[r.id]) : String(r.ordre || ''),
         group: r.groupe_tv || ''
@@ -840,6 +849,7 @@ function openItem(id, preset) {
   const v = Object.assign({ id: uid('c'), statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', categorie: (cats()[0] || {}).id, date_creation: today(), archive: 'NON', filtre_photo: 'NON', photo_entiere: 'NON', qr_tv: 'NON', format_tv: '' }, base || {}, preset || {});
   const expected = base ? base.modifie_le : '';
   let gal = parseGal(v.galerie);
+  const blocs = (() => { let a = []; try { a = JSON.parse(v.blocs || '[]'); } catch (e) {} a = (Array.isArray(a) ? a : []).slice(0, 3).map(b => ({ t: b.t || '', x: b.x || '', img: b.img || '', l: b.l || '' })); while (a.length < 3) a.push({ t: '', x: '', img: '', l: '' }); return a; })();
   const team = S.db.team.map(p => p.nom).filter(Boolean);
   const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : '';
   const locked = isContrib() && !isNew && !['Brouillon', 'À traiter'].includes(stOf(v.statut));
@@ -885,6 +895,10 @@ function openItem(id, preset) {
         <ul class="gal" id="i-gal"></ul>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm alt">+ Photos<input type="file" id="i-gphoto" accept="image/*" multiple hidden></label><label class="btn sm alt">+ Vidéo<input type="file" id="i-gvideo" accept="video/mp4,video/webm" hidden></label></div>
       </fieldset>
+      <fieldset><legend>Mini-contenus (2 ou 3 sur le même écran)</legend>
+        <p class="hint small">Pour un écran du type « 3 comptes Instagram à suivre » : remplis 2 ou 3 blocs. Le titre et l’accroche du contenu s’affichent en bandeau, les blocs côte à côte en dessous, chacun avec sa photo et un QR code si tu mets un lien. Laisse vide pour un contenu classique.</p>
+        <ul class="blocs-ed" id="i-blocs"></ul>
+      </fieldset>
       <fieldset><legend>Notes internes</legend><textarea id="i-notes" class="inp" rows="3" placeholder="Jamais affichées à l’écran">${h(v.notes_internes)}</textarea></fieldset>
       <div id="i-conflict"></div>
       <div class="foot"><div>${locked ? '' : '<button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" id="i-draft" title="Contenu pas fini : statut Brouillon, rien n’est affiché à l’écran">Enregistrer en brouillon</button>'}<button class="btn alt" type="button" id="i-prev">Aperçu TV</button></div>
@@ -911,6 +925,21 @@ function openItem(id, preset) {
     $$('[data-rm]', el).forEach(b => b.onclick = () => { gal.splice(+b.dataset.rm, 1); drawGal(); });
   };
   drawGal();
+  const drawBlocs = () => {
+    $('#i-blocs', el).innerHTML = blocs.map((b, k) => `<li><div>${thumb({ categorie: v.categorie, image_id: b.img, filtre_photo: el.querySelector('[name=i-fil]:checked').value }, 200)}</div>
+      <div class="f"><input class="inp" data-bt="${k}" maxlength="40" value="${h(b.t)}" placeholder="Bloc ${k + 1} · titre (ex. @compte)">
+      <input class="inp" data-bx="${k}" maxlength="120" value="${h(b.x)}" placeholder="Texte court (une phrase)">
+      <input class="inp" type="url" data-bl="${k}" value="${h(b.l)}" placeholder="Lien pour le QR code (facultatif) https://">
+      <div class="b"><label class="btn sm alt">Photo<input type="file" data-bf="${k}" accept="image/*" hidden></label>${b.img ? `<button type="button" class="btn sm alt" data-bn="${k}">Retirer la photo</button>` : ''}${k ? `<button type="button" class="btn sm alt" data-bu="${k}" aria-label="Monter le bloc ${k + 1}">▲</button>` : ''}</div></div></li>`).join('');
+    $$('[data-bt]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bt].t = i.value);
+    $$('[data-bx]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bx].x = i.value);
+    $$('[data-bl]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bl].l = i.value);
+    $$('[data-bf]', el).forEach(i => i.onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { blocs[+i.dataset.bf].img = r.id; drawBlocs(); } });
+    $$('[data-bn]', el).forEach(b => b.onclick = () => { blocs[+b.dataset.bn].img = ''; drawBlocs(); });
+    $$('[data-bu]', el).forEach(b => b.onclick = () => { const k = +b.dataset.bu; [blocs[k - 1], blocs[k]] = [blocs[k], blocs[k - 1]]; drawBlocs(); });
+  };
+  drawBlocs(); $$('[name=i-fil]', el).forEach(r => r.addEventListener('change', drawBlocs));
+  const blocsCell = () => { const a = blocs.filter(b => b.t.trim()).map(b => { const o = { t: b.t.trim() }; if (b.x.trim()) o.x = b.x.trim(); if (b.img) o.img = b.img; if (b.l.trim()) o.l = b.l.trim(); return o; }); return a.length ? JSON.stringify(a) : ''; };
   $('#i-gphoto', el).onchange = async e => { for (const f of e.target.files) { const r = await uploadFile(f, 'image'); if (r) { gal.push({ k: 'i', id: r.id, cap: '' }); drawGal(); } } e.target.value = ''; };
   $('#i-gvideo', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20 * 1024 * 1024) return toast('Vidéo trop lourde (20 Mo maximum).', true); const r = await uploadFile(f, 'video'); if (r) { gal.push({ k: 'v', id: r.id, cap: '' }); drawGal(); } e.target.value = ''; };
 
@@ -921,7 +950,7 @@ function openItem(id, preset) {
       categorie: val('#i-cat'), statut: val('#i-st'), priorite: val('#i-prio'), support: val('#i-sup'), responsable: val('#i-resp'), mots_cles: val('#i-tags'),
       date_publication: val('#i-pub'), date_expiration: val('#i-exp'), date_evenement: val('#i-evt'),
       format_tv: rad('i-fmt'), filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'),
-      lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value, galerie: galCell(gal),
+      lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value, galerie: galCell(gal), blocs: blocsCell(),
       semaine: val('#i-pub') ? val('#i-pub').slice(0, 4) + '-S' + pad(weekNum(val('#i-pub'))) : (v.semaine || '')
     });
   };
@@ -929,6 +958,10 @@ function openItem(id, preset) {
     if (!o.titre) return 'Le titre est obligatoire.';
     if (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication) return 'La date d’expiration est avant la date de publication.';
     if (yes(o.qr_tv) && !/^https?:\/\//.test(o.lien_externe)) return 'Pour afficher un QR code, indique un lien qui commence par https://';
+    { const bl = o.blocs ? JSON.parse(o.blocs) : [];
+      if (bl.length === 1) return 'Mini-contenus : remplis au moins 2 blocs (titre), ou vide le bloc pour un contenu classique.';
+      if (bl.some(b => b.l && !/^https?:\/\//.test(b.l))) return 'Mini-contenus : chaque lien doit commencer par https://';
+      if (bl.length >= 2 && gal.length) return 'Choisis entre la galerie et les mini-contenus : les deux ne tiennent pas sur le même écran.'; }
     if (norm(o.format_tv).startsWith('plein') && !o.image_id) return 'Le format « Photo plein écran » demande une photo principale.';
     if (['Programmé', 'Publié'].includes(o.statut) && isTV(o) && !o.date_expiration) return null; // simple conseil, pas bloquant
     return null;
@@ -962,7 +995,7 @@ function openItem(id, preset) {
   setTimeout(() => $('#i-titre', el).focus(), 50);
 }
 /* Historique des versions d'un élément (lu dans l'onglet « Historique ») */
-const H_LABEL = { titre: 'titre', accroche: 'accroche', resume_court: 'résumé', description: 'description', categorie: 'catégorie', statut: 'statut', priorite: 'priorité', support: 'support', image_id: 'photo', lien_externe: 'lien', date_publication: 'publication', date_expiration: 'expiration', date_evenement: 'événement', responsable: 'responsable', notes_internes: 'notes', archive: 'archive', format_tv: 'format', qr_tv: 'QR', filtre_photo: 'filtre', galerie: 'galerie', photo_entiere: 'cadrage', legende_qr: 'texte du QR', mots_cles: 'mots-clés', source: 'source' };
+const H_LABEL = { titre: 'titre', accroche: 'accroche', resume_court: 'résumé', description: 'description', categorie: 'catégorie', statut: 'statut', priorite: 'priorité', support: 'support', image_id: 'photo', lien_externe: 'lien', date_publication: 'publication', date_expiration: 'expiration', date_evenement: 'événement', responsable: 'responsable', notes_internes: 'notes', archive: 'archive', format_tv: 'format', qr_tv: 'QR', filtre_photo: 'filtre', galerie: 'galerie', blocs: 'mini-contenus', photo_entiere: 'cadrage', legende_qr: 'texte du QR', mots_cles: 'mots-clés', source: 'source' };
 const H_ACTION = { creation: 'Création', modification: 'Modification', suppression: 'Suppression' };
 function changedFields(a, b) {
   if (!a || !b) return [];
@@ -1267,13 +1300,14 @@ function tvScreens(items, td) {
   const PR = { urgente: 0, haute: 1, normale: 2, basse: 3 }, num = v => { const n = parseFloat(v); return isNaN(n) ? 9999 : n; };
   const its = items.filter(it => norm(it.cat) !== 'horoscope' && (!it.pub || it.pub <= td) && (!it.exp || it.exp >= td))
     .sort((a, b) => (num(a.order) - num(b.order)) || ((PR[norm(a.prio)] ?? 2) - (PR[norm(b.prio)] ?? 2)) || String(b.pub || '').localeCompare(String(a.pub || '')));
-  const groupable = it => !(it.gallery || []).length && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
+  const groupable = it => !(it.gallery || []).length && (it.blocks || []).length < 2 && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
   const groups = {}; its.forEach(it => { if (it.group && groupable(it)) (groups[it.group] = groups[it.group] || []).push(it); });
   const out = []; let buf = [];
   const flush = () => { while (buf.length) out.push({ kind: 'old', its: buf.splice(0, 3) }); };
   its.forEach(it => {
     const fmt = norm(it.format);
     if ((it.gallery || []).length) { flush(); out.push({ kind: 'gal', its: [it] }); return; }
+    if ((it.blocks || []).length >= 2) { flush(); out.push({ kind: 'blocs', its: [it] }); return; }
     if (fmt === 'plein' && it.image) { flush(); out.push({ kind: 'full', its: [it] }); return; }
     const g = it.group && groupable(it) ? groups[it.group] : null;
     if (g && g.length > 1) { if (g[0] === it) { flush(); out.push({ kind: 'grp', key: it.group, its: g.slice(0, 3) }); } return; }
@@ -1291,7 +1325,7 @@ function bindScreens(tv) {
   const canJoin = (a, b) => b && a !== b && ['one', 'grp', 'old'].includes(a.kind) && ['one', 'grp', 'old'].includes(b.kind) && a.its.length + b.its.length <= 3;
   const short = t => { t = String(t || '(sans titre)'); return t.length > 38 ? t.slice(0, 37) + '…' : t; };
   const joinMenu = (s, i) => { const opts = scr.map((b, j) => canJoin(s, b) ? `<option value="${j}">Écran ${j + 1} · ${h(short(b.its.map(x => x.title).join(' + ')))}</option>` : '').join(''); return opts ? `<select class="inp" data-join="${i}" aria-label="Réunir l’écran ${i + 1} avec un autre écran" style="padding:6px 10px;font-size:13px;max-width:260px"><option value="">Réunir avec…</option>${opts}</select>` : ''; };
-  const label = s => s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
+  const label = s => s.kind === 'blocs' ? s.its[0].blocks.length + ' mini-contenus' : s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
   // Miniature de l'écran : même découpage que la TV (1 info : texte + photo ; 2 : côte à côte ; 3 : une grande + deux petites).
   const tile = (it, cls) => {
     const r = S.db.items.find(x => x.id === it.id) || {}, c = catOf(r.categorie), g = parseGal(r.galerie);
@@ -1301,6 +1335,7 @@ function bindScreens(tv) {
   };
   const mini = s => {
     const n = s.its.length;
+    if (s.kind === 'blocs') { const it = s.its[0], r = S.db.items.find(x => x.id === it.id) || {}, c = catOf(r.categorie); return `<span class="mini bl" style="--n:${it.blocks.length}" aria-hidden="true"><span class="mt txt hd"><b>${h(it.title || '')}</b></span>${it.blocks.map(b => `<span class="mt ${b.image && yes(r.filtre_photo) ? 'duo-f' : ''}" style="--acc:${h(c.couleur)}"><span class="im">${b.image ? `<img src="${h(b.image)}" alt="" loading="lazy">` : ''}</span><b>${h(b.title)}</b></span>`).join('')}</span>`; }
     if (s.kind === 'gal' || s.kind === 'full') return `<span class="mini solo" aria-hidden="true">${tile(s.its[0], 'ov')}</span>`;
     if (n === 1) { const it = s.its[0]; return `<span class="mini one" aria-hidden="true"><span class="mt txt"><b>${h(it.title || '')}</b></span>${tile(it, 'ov').replace(/<b>.*?<\/b>/, '')}</span>`; }
     return `<span class="mini ${n === 2 ? 'duo' : 'multi'}" aria-hidden="true">${s.its.map(it => tile(it)).join('')}</span>`;
@@ -1434,6 +1469,7 @@ function demoSeed() {
     items: [
       it({ id: 'c-ex1', titre: 'Digital event : les projets montent sur scène', accroche: 'Jeudi soir, l’espace coworking se transforme en scène : chaque équipe défend son idée devant un jury.', categorie: 'evenements', statut: 'Publié', priorite: 'Haute', format_tv: 'Seule', qr_tv: 'OUI', lien_externe: 'https://www.esp.fr', legende_qr: 'Inscription', date_publication: s(-5), date_expiration: s(3), date_evenement: s(2), responsable: 'Marine' }),
       it({ id: 'g-ex1', titre: 'Rendus B3 : la galerie des projets', accroche: 'Identités visuelles, affiches et motion design : un aperçu des rendus de la promo B3 Design.', categorie: 'campus', statut: 'Programmé', photo_entiere: 'OUI', filtre_photo: 'NON', galerie: '../media/demo-projet-1.svg|Projet 01 · B3 Design;../media/demo-projet-2.svg|Projet 02 · B3 Design;../media/demo-projet-3.svg|Projet 03 · B3 Design', date_publication: s(-2), date_expiration: s(20), responsable: 'Violaine' }),
+      it({ id: 'b-ex1', titre: '3 comptes Instagram inspirants à suivre', accroche: 'Typo, illustration, motion : de quoi nourrir ta veille créative entre deux rendus.', categorie: 'culture', statut: 'Programmé', filtre_photo: 'NON', blocs: JSON.stringify([{ t: '@studio.exemple', x: 'Des affiches typographiques qui jouent avec la grille.', img: '../media/demo-projet-1.svg', l: 'https://www.instagram.com/' }, { t: '@illu.exemple', x: 'Illustration éditoriale aux couleurs franches.', img: '../media/demo-projet-2.svg', l: 'https://www.instagram.com/' }, { t: '@motion.exemple', x: 'Boucles animées et transitions à décortiquer.', img: '../media/demo-projet-3.svg', l: 'https://www.instagram.com/' }]), date_publication: s(-1), date_expiration: s(14), responsable: 'Marine' }),
       it({ id: 'p-3', titre: 'Fête des Lumières 2026 : 27 œuvres du 5 au 8 décembre', accroche: 'Quatre soirées de créations lumineuses dans toute la ville, un terrain de jeu pour les yeux créatifs.', categorie: 'evenements', statut: 'À valider', qr_tv: 'OUI', lien_externe: 'https://www.lyon.fr/node/952681', source: 'Ville de Lyon', date_publication: s(1), date_expiration: '2026-12-09', date_evenement: '2026-12-05', mots_cles: 'proposition, Fête des Lumières' }),
       it({ id: 'p-2', titre: 'Biennale de Lyon : dernières semaines', accroche: 'La 18e Biennale d’art contemporain se termine le 13 décembre.', categorie: 'culture', statut: 'Publié', date_publication: s(-1), date_expiration: '2026-12-14', source: 'macLYON' }),
       it({ id: 'p-1', titre: 'Sony Future Filmmaker Awards : dépôt jusqu’au 15 décembre', accroche: 'Un concours de films ouvert aux étudiant·es, avec une catégorie dédiée aux cursus cinéma.', categorie: 'culture', statut: 'À traiter', mots_cles: 'proposition, concours', lien_externe: 'https://www.sony.fr', date_expiration: '2026-12-16' }),
