@@ -119,13 +119,14 @@ function buildDeck() {
   // Une info par écran, sauf celles regroupées dans l'outil (Diffusion TV → « Réunir avec… ») :
   // les contenus qui partagent la même clé « group » passent ensemble (3 au plus), à la place du premier.
   const pack = g => g.length === 1 ? { k: 'one', it: g[0] } : g.length === 2 ? { k: 'duo', its: g } : { k: 'multi', its: g };
-  const groupable = it => !(it.gallery || []).length && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
+  const groupable = it => !(it.gallery || []).length && (it.blocks || []).length < 2 && !(norm(it.format) === 'plein' && it.image) && norm(it.format) !== 'seule';
   const groups = {};
   its.forEach(it => { if (it.group && groupable(it)) (groups[it.group] = groups[it.group] || []).push(it); });
   const flush = () => { while (buf.length) out.push(pack(buf.splice(0, 3))); };
   its.forEach(it => {
     const fmt = norm(it.format);
     if ((it.gallery || []).length) { flush(); out.push({ k: 'gal', it }); return; }
+    if ((it.blocks || []).length >= 2) { flush(); out.push({ k: 'blocs', it }); return; }
     if (fmt === 'plein' && it.image) { flush(); out.push({ k: 'full', it }); return; }
     const g = it.group && groupable(it) ? groups[it.group] : null;
     if (g && g.length > 1) { if (g[0] === it) { flush(); out.push(pack(g.slice(0, 3))); } return; }
@@ -219,6 +220,18 @@ function vMulti(s, i) {
     }).join('')}</div>
   </div>`;
 }
+// Un contenu avec 2 ou 3 mini-contenus (ex. 3 comptes Instagram à suivre) : titre en bandeau, blocs côte à côte.
+function vBlocs(s, i) {
+  const it = s.it, bl = it.blocks.slice(0, 3), n = bl.length;
+  return `<div class="bento blocs n${n}">
+    <div class="tile head" style="background:${PALETTE.ink};color:${PALETTE.paper}">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 76], [60, 62], [999, 52]])}px">${esc(it.title)}</h2>${lead(it) ? `<p>${esc(lead(it))}</p>` : ''}</div>${qr(it, true)}</div>
+    ${bl.map((b, k) => {
+      const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: it.fit, image: b.image };
+      const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
+      return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${fitTitle(b.title, n === 3 ? [[11, 50], [18, 40], [999, 32]] : [[20, 62], [36, 50], [999, 40]])}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ''}</div>${q}</div></div>`;
+    }).join('')}
+  </div>`;
+}
 function vFull(s) {
   const it = s.it;
   return `<div class="bento full">${pic(it)}
@@ -292,7 +305,7 @@ function vIdle() {
   const n = now();
   return `<div class="bento idle"><div class="tile"><span class="tag">ESP Lyon</span><h2>Bonne journée</h2><p>${DAYS_L[n.getDay()]} ${n.getDate()} ${MONTHS_L[n.getMonth()]}</p></div></div>`;
 }
-const VIEWS = { one: vOne, duo: vDuo, multi: vMulti, full: vFull, gal: vGal, agenda: vAgenda, tf: vTf, horo: vHoro, idle: vIdle };
+const VIEWS = { blocs: vBlocs, one: vOne, duo: vDuo, multi: vMulti, full: vFull, gal: vGal, agenda: vAgenda, tf: vTf, horo: vHoro, idle: vIdle };
 
 /* ---------- Défilement ---------- */
 let deck = [], idx = -1, timer = null, paused = false, pendingRebuild = false, front = 'A', galStop = null;
@@ -304,7 +317,7 @@ function rebuild(restart) {
 function durationOf(s) {
   if (s.k === 'gal') return null; // la galerie avance seule
   if (s.k === 'horo') return CFG.slideSeconds * 2;
-  if (s.k === 'multi' || s.k === 'agenda') return CFG.slideSeconds * 1.25;
+  if (s.k === 'multi' || s.k === 'agenda' || s.k === 'blocs') return CFG.slideSeconds * 1.25;
   return CFG.slideSeconds;
 }
 function renderProg(dur) {
