@@ -224,11 +224,11 @@ function vMulti(s, i) {
 function vBlocs(s, i) {
   const it = s.it, bl = it.blocks.slice(0, 3), n = bl.length;
   return `<div class="bento blocs n${n}">
-    <div class="tile head" style="background:${PALETTE.ink};color:${PALETTE.paper}">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 76], [60, 62], [999, 52]])}px">${esc(it.title)}</h2>${lead(it) ? `<p>${esc(lead(it))}</p>` : ''}</div>${qr(it, true)}</div>
+    <div class="tile head">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 80], [60, 66], [999, 56]])}px">${esc(it.title)}</h2></div>${qr(it, true)}</div>
     ${bl.map((b, k) => {
       const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: it.fit, image: b.image };
       const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
-      return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${fitTitle(b.title, n === 3 ? [[11, 50], [18, 40], [999, 32]] : [[20, 62], [36, 50], [999, 40]])}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ''}</div>${q}</div></div>`;
+      return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${fitTitle(b.title, n === 3 ? [[11, 38], [18, 32], [999, 28]] : [[20, 46], [36, 40], [999, 34]])}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ''}</div>${q}</div></div>`;
     }).join('')}
   </div>`;
 }

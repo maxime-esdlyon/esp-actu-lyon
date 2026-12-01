@@ -61,7 +61,7 @@ h1,h2,h3,p{margin:0}
 .bento.blocs{grid-template-rows:auto minmax(0,1fr)}
 .blocs.n2{grid-template-columns:1fr 1fr}
 .blocs.n3{grid-template-columns:repeat(3,1fr)}
-.blocs .head{grid-column:1/-1;flex-direction:row;align-items:center;gap:40px;padding:32px 44px}
+.blocs .head{grid-column:1/-1;flex-direction:row;align-items:center;gap:32px;padding:4px 12px 0;background:none;border-radius:0;overflow:visible}
 .blocs .head .tag{align-self:center}
 .blocs .head .hd{flex:1;display:grid;gap:12px;min-width:0}
 .blocs .head p{font-size:30px;line-height:1.3;-webkit-line-clamp:2}
@@ -70,7 +70,7 @@ h1,h2,h3,p{margin:0}
 .blocs .bl .pic{flex:1 1 0;min-height:0}
 .blocs .bl .txt{padding:28px 34px 32px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:end}
 .blocs .bl .txt>div{display:grid;gap:12px;min-width:0}
-.blocs .bl p{font-size:27px;line-height:1.32;-webkit-line-clamp:3}
+.blocs .bl p{font-size:28px;line-height:1.32;-webkit-line-clamp:3}
 .blocs.n2 .bl p{font-size:30px}
 .blocs .bl .qr.sm{width:150px;padding:10px 10px 6px}.blocs .bl .qr.sm svg{width:128px;height:128px}.blocs .bl .qr.sm span{font-size:14px}
 
