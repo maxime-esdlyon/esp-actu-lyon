@@ -134,6 +134,10 @@ main{padding-bottom:80px;min-height:70vh}
 .mini.duo{grid-template-columns:1fr 1fr}
 .mini.multi{grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr}.mini.multi .mt:first-child{grid-row:span 2}
 .mini.solo{grid-template-columns:1fr}
+.gen{display:grid;gap:10px;margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--yellow) 30%,#fff)}
+.gen b{display:block;font-size:15px;margin-bottom:2px}
+.gen-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
+@media(max-width:700px){.gen-row{grid-template-columns:1fr}}
 .catpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .catpick label{cursor:pointer}
 .catpick input{position:absolute;opacity:0}
@@ -143,7 +147,7 @@ main{padding-bottom:80px;min-height:70vh}
 .catpick small{font-size:12.5px;line-height:1.35;color:var(--mute)}
 .catpick input:checked+span{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .catpick input:focus-visible+span{outline:3px solid var(--lav);outline-offset:2px}
-.mini.bl{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:auto 1fr}.mini.bl .hd{grid-column:1/-1;background:var(--ink)}.mini.bl .hd b{background:none;color:#fff}
+.mini.bl{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:auto 1fr}.mini.bl .hd{grid-column:1/-1;background:none}.mini.bl .hd b{background:none;color:var(--ink)}
 .blocs-ed{display:grid;gap:10px;margin-top:10px}
 .blocs-ed li{list-style:none;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--soft);border-radius:14px;padding:10px}
 .blocs-ed .th{width:110px;height:110px}
@@ -536,6 +540,7 @@ const Demo = {
     if (op === 'remove') l = l.filter(x => x.email !== email);
     d.access = l; this.put(d); return l;
   },
+  async suggest(u, t) { const host = u.replace(/^https?:\/\/(www\.)?/, '').split(/[\/?#]/)[0]; return { titre: t || ('À compléter · ' + host), lien_externe: u, source: host, legende_qr: 'En savoir plus', notes: 'Mode démo : la lecture de la page (texte, photo, dates) se fait dans l’outil en ligne.' }; },
   async upload(f) {
     if (f.data.length > 2.5e6) throw new Error('En mode démo, les fichiers sont limités à ~2 Mo (stockés dans le navigateur).');
     const id = uid('m'); localStorage.setItem('espActu.media.' + id, 'data:' + f.mime + ';base64,' + f.data); return { id };
@@ -555,7 +560,7 @@ function download(name, obj) { const a = document.createElement('a'); a.href = U
 const API = LIVE ? {
   load: () => remote('load'), rev: () => remote('rev'),
   save: (k, o, e) => remote('save', k, o, e || ''), remove: (k, id) => remote('remove', k, id),
-  upload: f => remote('upload', f), publish: w => remote('publish', w || 'all'),
+  upload: f => remote('upload', f), suggest: (u, t) => remote('suggest', u, t), publish: w => remote('publish', w || 'all'),
   settings: s => remote('settings', s), display: s => remote('display', s), history: (k, id) => remote('history', k, id),
   access: (op, email, role) => remote('access', op, email, role)
 } : Demo;
@@ -870,6 +875,7 @@ function openItem(id, preset) {
     <h2 id="i-h">${h(v.titre || 'Nouveau contenu')}</h2>
     ${locked ? '<p class="lock">Ce contenu est en cours de traitement par l’équipe éditoriale : tu peux le consulter et le commenter.</p>' : ''}
     <form id="iform" autocomplete="off">
+      ${locked ? '' : `<div class="gen"><div><b>Générer depuis un lien</b><span class="hint">Colle le lien d’un événement, d’un article ou d’un concours (et un titre si tu veux) : l’outil lit la page et préremplit la fiche avec le titre, le texte, la photo et les dates. Tu relis avant d’enregistrer.</span></div><div class="gen-row"><input type="url" id="g-url" class="inp" placeholder="https://…" value="${h(isNew ? '' : (v.lien_externe || ''))}" aria-label="Lien à partir duquel générer le contenu"><input id="g-tit" class="inp" placeholder="Titre (facultatif)" aria-label="Titre (facultatif)"><button type="button" class="btn sm" id="g-go">Générer le contenu</button></div></div>`}
       <div class="grid2" style="margin-top:16px">
         <div class="field full"><label for="i-titre">Titre *</label><input id="i-titre" class="inp" required maxlength="120" value="${h(v.titre)}" placeholder="Court, lisible de loin"><span class="count" data-c="i-titre" data-max="70"></span></div>
         <div class="field full"><label for="i-acc">Accroche (affichée sur l’écran)</label><textarea id="i-acc" class="inp" rows="2" style="min-height:64px">${h(v.accroche)}</textarea><span class="count" data-c="i-acc" data-max="160"></span></div>
@@ -952,6 +958,30 @@ function openItem(id, preset) {
   $('#i-gphoto', el).onchange = async e => { for (const f of e.target.files) { const r = await uploadFile(f, 'image'); if (r) { gal.push({ k: 'i', id: r.id, cap: '' }); drawGal(); } } e.target.value = ''; };
   $('#i-gvideo', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20 * 1024 * 1024) return toast('Vidéo trop lourde (20 Mo maximum).', true); const r = await uploadFile(f, 'video'); if (r) { gal.push({ k: 'v', id: r.id, cap: '' }); drawGal(); } e.target.value = ''; };
 
+  // Générer un contenu depuis un lien : le serveur lit la page (titre, texte, photo, dates) et préremplit la fiche.
+  if ($('#g-go', el)) $('#g-go', el).onclick = async () => {
+    const url = $('#g-url', el).value.trim(), tit = $('#g-tit', el).value.trim();
+    if (!/^https?:\/\//.test(url)) return toast('Colle un lien qui commence par https://', true);
+    const b = $('#g-go', el); b.disabled = true; b.textContent = 'Lecture de la page…';
+    try {
+      const s = await API.suggest(url, tit);
+      const fill = (sel, val, force) => { const f = $(sel, el); if (f && val && (force || !f.value.trim())) { f.value = val; f.dispatchEvent(new Event('input')); } };
+      fill('#i-titre', s.titre, !!tit || !$('#i-titre', el).value.trim());
+      fill('#i-acc', s.accroche); fill('#i-res', s.resume_court); fill('#i-desc', s.description);
+      fill('#i-link', s.lien_externe, true); fill('#i-src', s.source); fill('#i-qrl', s.legende_qr);
+      fill('#i-evt', s.date_evenement); fill('#i-exp', s.date_expiration);
+      if (!$('#i-pub', el).value) $('#i-pub', el).value = today();
+      if (s.lien_externe) { const q = el.querySelector('[name=i-qr][value=OUI]'); if (q) q.checked = true; }
+      if (s.categorie) { const c = el.querySelector(`[name=i-cat][value="${s.categorie}"]`); if (c) c.checked = true; }
+      if (s.lieu && !/ – /.test($('#i-acc', el).value) && $('#i-acc', el).value.length + s.lieu.length < 150) $('#i-acc', el).value += ' – ' + s.lieu;
+      if (s.image_id && !v.image_id) { v.image_id = s.image_id; drawImg(); }
+      if (s.notes) $('#i-notes', el).value = ($('#i-notes', el).value ? $('#i-notes', el).value + '\n' : '') + s.notes;
+      counts();
+      toast('Contenu prérempli' + (s.image_id ? ' avec la photo de la page' : '') + ' : relis et ajuste avant d’enregistrer.');
+      $('#i-titre', el).focus();
+    } catch (e) { toast('Génération impossible : ' + (e.message || e), true); }
+    b.disabled = false; b.textContent = 'Générer le contenu';
+  };
   const collect = () => {
     const val = s => $(s, el).value.trim(), rad = n => el.querySelector(`[name=${n}]:checked`).value;
     return Object.assign({}, v, {
@@ -1242,7 +1272,7 @@ h1{font:700 64px/0.95 Oswald,Impact,sans-serif;text-transform:uppercase;margin:2
   <footer class="foot"><span>ESP. Actu Lyon · ${A.length} contenu${A.length > 1 ? 's' : ''} diffusé${A.length > 1 ? 's' : ''} cette semaine</span><span>Une idée de contenu ? Propose-la dans l’outil ou sur Teams.</span></footer>
 </div>
 <script>
-const NL = ${JSON.stringify(newsletterHTML(title, n, period, o.edito, A)).replace(/</g, '\u003c')};
+const NL = ${JSON.stringify(newsletterHTML(title, n, period, o.edito, A)).replace(/</g, '\\u003c')};
 document.getElementById('b-pdf').onclick = () => print();
 document.getElementById('b-html').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([NL], { type: 'text/html' })); a.download = 'ESP-Actu-Lyon-semaine-${n}.html'; a.click(); };
 document.getElementById('b-copy').onclick = async () => {
