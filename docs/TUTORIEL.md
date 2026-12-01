@@ -88,6 +88,10 @@ Tant qu'un flash est actif, son titre et son message défilent en continu dans u
 
 **Mini-contenus** : dans la fiche d'un contenu, la rubrique « Mini-contenus » accueille 2 ou 3 blocs (titre, phrase courte, photo, lien facultatif), par exemple « 3 comptes Instagram inspirants à suivre ». À l'écran, le titre et l'accroche du contenu passent en bandeau et les blocs s'affichent côte à côte, chacun avec son QR code s'il a un lien. Ce contenu a toujours son propre écran.
 
+**Catégories** : la fiche d'un contenu montre une phrase sous chaque catégorie. *Campus* : la vie de l'école au quotidien (infos pratiques, travaux, nouveautés, réussites). *Événements* : ce qui a lieu à une date précise (soirées, conférences, ateliers, jurys, portes ouvertes). *Culture créative* : l'inspiration et la veille (expos, festivals, concours, comptes à suivre). Ces phrases se modifient dans l'onglet « Catégories » du Google Sheet, colonne « description ».
+
+**Magazine de la semaine** : dans Éditions, le bouton « Magazine de la semaine » rassemble tout ce qui a été diffusé (statut Programmé ou Publié) pendant la semaine en cours ; le bouton « Magazine » d'une édition fait de même pour ses dates, dans son ordre, avec son texte éditorial et son contenu à la une. La page s'ouvre dans un nouvel onglet : « Télécharger en PDF » (choisir « Enregistrer au format PDF »), « Copier la newsletter » à coller dans un e-mail Outlook ou Gmail, ou « Télécharger la newsletter (.html) ». Les photos de la newsletter sont celles publiées pour l'écran, lisibles par tous les destinataires.
+
 - **Automatique** : toutes les 10 minutes, si quelque chose a changé.
 - **Manuel** : bouton « Publier sur l'écran » (Accueil ou Diffusion TV).
 - L'écran se met à jour en une minute environ après la publication. La barre grise indique la dernière publication.
