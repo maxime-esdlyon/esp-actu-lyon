@@ -8,6 +8,7 @@ window.TV_CONFIG = {
   contentEveryMs: 60 * 1000,       // contenus : toutes les minutes
   flashEveryMs: 30 * 1000,         // flashs : toutes les 30 secondes
   weatherEveryMs: 15 * 60 * 1000,  // météo : toutes les 15 minutes
+  codeCheckEveryMs: 3 * 60 * 1000, // nouvelle version de l'écran : rechargement automatique (vérifié toutes les 3 minutes)
 
   // Durées d'affichage (secondes)
   slideSeconds: 12,

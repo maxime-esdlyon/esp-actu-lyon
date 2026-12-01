@@ -438,6 +438,23 @@ function showFlash(f) {
   setTimeout(() => { el.className = 'flash'; el.innerHTML = ''; flashOn = null; show(idx + 1); }, dur * 1000);
 }
 
+/* ---------- Mise à jour du code de l'écran ----------
+   Toutes les quelques minutes, l'écran relit ses propres fichiers. Si l'un d'eux a changé
+   (nouvelle version mise en ligne sur GitHub), la page se recharge seule : plus besoin de F5. */
+const CODE_FILES = ['index.html', 'tv.js', 'tv.css', 'config.js', 'horo-art.js'];
+let codeSig = null;
+async function checkCode() {
+  if (PREVIEW) return;
+  try {
+    const parts = await Promise.all(CODE_FILES.map(f => fetch(new URL(f, location.href).href + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')));
+    let h = 0; const s = parts.join('\u0000'); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    const sig = s.length + ':' + h;
+    if (parts.some(p => !p)) return; // fichier momentanément indisponible : on réessaiera
+    if (codeSig === null) codeSig = sig;
+    else if (sig !== codeSig) location.reload();
+  } catch (e) { /* hors ligne : on réessaiera */ }
+}
+
 /* ---------- Horloge, météo ---------- */
 function tick() {
   const n = now();
@@ -499,6 +516,7 @@ if (PREVIEW) {
 /* ---------- Démarrage ---------- */
 fit(); tick(); setInterval(tick, 1000);
 loadWeather(); setInterval(loadWeather, CFG.weatherEveryMs);
+checkCode(); setInterval(checkCode, CFG.codeCheckEveryMs || 3 * 60 * 1000);
 (async () => {
   await loadContent();
   if (!deck.length) rebuild(true);
