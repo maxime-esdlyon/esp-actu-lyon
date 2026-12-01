@@ -1491,6 +1491,9 @@ function bindScreens(tv) {
   const canJoin = (a, b) => b && a !== b && ['one', 'grp', 'old'].includes(a.kind) && ['one', 'grp', 'old'].includes(b.kind) && a.its.length + b.its.length <= 3;
   const short = t => { t = String(t || '(sans titre)'); return t.length > 38 ? t.slice(0, 37) + '…' : t; };
   const joinMenu = (s, i) => { const opts = scr.map((b, j) => canJoin(s, b) ? `<option value="${j}">Écran ${j + 1} · ${h(short(b.its.map(x => x.title).join(' + ')))}</option>` : '').join(''); return opts ? `<select class="inp" data-join="${i}" aria-label="Réunir l’écran ${i + 1} avec un autre écran" style="padding:6px 10px;font-size:13px;max-width:260px"><option value="">Réunir avec…</option>${opts}</select>` : ''; };
+  // Édition en cours (même règle que l'écran) : c'est elle qui fixe l'ordre ; sinon la colonne « ordre » de chaque contenu.
+  const edNow = (S.db.editions || []).find(e => ['publiee', 'programmee'].includes(norm(e.statut)) && (!e.date_debut || e.date_debut <= td) && (!e.date_fin || e.date_fin >= td));
+  const manual = scr.some(s => s.its.some(it => { const r = S.db.items.find(x => x.id === it.id); return r && String(r.ordre || '') !== ''; }));
   const label = s => s.kind === 'blocs' ? s.its[0].blocks.length + ' mini-contenus' : s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
   // Miniature de l'écran : même découpage que la TV (1 info : texte + photo ; 2 : côte à côte ; 3 : une grande + deux petites).
   const tile = (it, cls) => {
@@ -1507,10 +1510,11 @@ function bindScreens(tv) {
     return `<span class="mini ${n === 2 ? 'duo' : 'multi'}" aria-hidden="true">${s.its.map(it => tile(it)).join('')}</span>`;
   };
   box.innerHTML = `<h2 class="disp" style="font-size:20px">Écrans de la boucle</h2>
-    <p class="small muted" style="margin-top:6px">Ordre de passage des contenus ${S.prevDate ? 'à la date simulée' : 'aujourd’hui'} (l’agenda, les temps forts et l’horoscope s’ajoutent entre eux). Chaque info a son écran. « Réunir avec… » met deux écrans ensemble (3 infos au plus), à la place du premier des deux ; ✕ retire une info d’un écran groupé.</p>
+    <p class="small muted" style="margin-top:6px">Ordre de passage des contenus ${S.prevDate ? 'à la date simulée' : 'aujourd’hui'} (l’agenda, les temps forts et l’horoscope s’ajoutent entre eux). Chaque info a son écran. ▲ ▼ changent l’ordre de passage${edNow ? ` (enregistré dans l’édition « ${h(edNow.titre)} »)` : ''}. « Réunir avec… » met deux écrans ensemble (3 infos au plus), à la place du premier des deux ; ✕ retire une info d’un écran groupé.</p>
+    ${!edNow && manual ? `<p class="small ed-only" style="margin-top:6px">Ordre choisi à la main : les nouveaux contenus arrivent en fin de boucle. <button type="button" class="linkbtn" id="scr-auto">Revenir à l’ordre automatique</button> (priorité, puis le plus récent).</p>` : ''}
     ${scr.length ? `<ol class="scr">${scr.map((s, i) => `<li class="${s.its.length > 1 ? 'grp' : ''}">${mini(s)}<span class="n">Écran ${i + 1}<br><small>${label(s)}</small></span>
       <span class="ti">${s.its.map(it => `<span title="${h(it.title)}">${s.its.length > 1 ? `<button type="button" class="ghost ed-only" data-out="${h(it.id)}" aria-label="Retirer « ${h(it.title)} » de cet écran" title="Retirer de cet écran" style="text-decoration:none;margin-right:4px">✕</button>` : ''}${h(it.title || '(sans titre)')}</span>`).join('')}</span>
-      <span class="ac ed-only">${joinMenu(s, i)}${s.its.length > 1 ? `<button class="btn sm alt" type="button" data-split="${i}">Tout séparer</button>` : ''}</span></li>`).join('')}</ol>`
+      <span class="ac ed-only"><button class="btn sm alt" type="button" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Monter l’écran ${i + 1}" title="Passer plus tôt">▲</button><button class="btn sm alt" type="button" data-mv="${i}" data-d="1" ${i < scr.length - 1 ? '' : 'disabled'} aria-label="Descendre l’écran ${i + 1}" title="Passer plus tard">▼</button>${joinMenu(s, i)}${s.its.length > 1 ? `<button class="btn sm alt" type="button" data-split="${i}">Tout séparer</button>` : ''}</span></li>`).join('')}</ol>`
     : '<p class="muted" style="margin-top:10px">Aucun contenu à l’écran à cette date.</p>'}`;
   const raw = id => S.db.items.find(x => x.id === id);
   const apply = async (ids, val) => {
@@ -1537,6 +1541,38 @@ function bindScreens(tv) {
     if (await apply([b.dataset.out], '')) toast('Info retirée : elle a maintenant son propre écran.');
     vDiffusion();
   });
+  // Monter / descendre un écran : on échange deux écrans puis on enregistre l'ordre complet de la boucle.
+  const saveOrder = async ids => {
+    if (edNow) {
+      const rest = String(edNow.contenus_ordonnes || '').split(';').map(x => x.trim()).filter(x => x && !ids.includes(x));
+      const o = Object.assign({}, edNow, { contenus_ordonnes: ids.concat(rest).join(';') });
+      const res = await save('editions', o, { expected: edNow.modifie_le });
+      if (!res.ok && res.conflict) toast('L’édition vient d’être modifiée par ' + (res.current.modifie_par || 'un·e collègue') + ' : actualise.', true);
+      return res.ok;
+    }
+    for (let k = 0; k < ids.length; k++) {
+      const r = raw(ids[k]); if (!r || String(r.ordre || '') === String(k + 1)) continue;
+      const res = await save('items', Object.assign({}, r, { ordre: String(k + 1) }), { expected: r.modifie_le });
+      if (!res.ok) { if (res.conflict) toast('« ' + (r.titre || r.id) + ' » vient d’être modifié par ' + (res.current.modifie_par || 'un·e collègue') + ' : actualise.', true); return false; }
+    }
+    return true;
+  };
+  $$('[data-mv]', box).forEach(b => b.onclick = async () => {
+    const i = +b.dataset.mv, j = i + (+b.dataset.d); if (j < 0 || j >= scr.length) return;
+    const list = scr.slice(); [list[i], list[j]] = [list[j], list[i]];
+    $$('[data-mv]', box).forEach(x => x.disabled = true);
+    if (await saveOrder(list.flatMap(s => s.its.map(x => x.id)))) toast('Écran ' + (i + 1) + ' déplacé en position ' + (j + 1) + '.' + (LIVE ? ' La télé suit à la prochaine publication.' : ''));
+    vDiffusion();
+  });
+  if ($('#scr-auto', box)) $('#scr-auto', box).onclick = async () => {
+    $('#scr-auto', box).disabled = true;
+    for (const r of S.db.items.filter(x => String(x.ordre || '') !== '')) {
+      const res = await save('items', Object.assign({}, r, { ordre: '' }), { expected: r.modifie_le });
+      if (!res.ok) break;
+    }
+    toast('Ordre automatique rétabli : priorité, puis le plus récent.');
+    vDiffusion();
+  };
   $$('[data-split]', box).forEach(b => b.onclick = async () => {
     const s = scr[+b.dataset.split];
     b.disabled = true;
