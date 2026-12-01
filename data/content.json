@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T07:12:34.949Z",
+ "generatedAt": "2026-12-01T08:12:24.627Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -43,7 +43,8 @@
    "pub": "2026-11-23",
    "exp": "2026-12-16",
    "evt": "",
-   "order": ""
+   "order": "",
+   "group": ""
   },
   {
    "id": "h-2026-11-30",
@@ -56,7 +57,7 @@
    "qr": false,
    "link": "",
    "qrLabel": "",
-   "filter": true,
+   "filter": false,
    "fit": false,
    "image": "",
    "gallery": [],
@@ -64,6 +65,7 @@
    "exp": "2026-12-06",
    "evt": "",
    "order": "",
+   "group": "",
    "text": "Bélier : Un mail « urgent » arrive jeudi. Tu le gères en un éclair.\nTaureau : Le brief change mercredi. Ta patience paiera.\nGémeaux : Deux plannings se croisent mardi. Tu jongleras avec brio.\nCancer : Un compliment de ton tuteur t’attend. Il est mérité.\nLion : Tu présentes vendredi. Le bon moment pour briller.\nVierge : Un fichier bien rangé te sauve la mise mardi. Bravo, toi.\nBalance : Mercredi, un choix à faire. Ton instinct a raison.\nScorpion : Une info de couloir te met sur une piste. Elle est bonne.\nSagittaire : Un déplacement imprévu. Une belle opportunité.\nCapricorne : Une tâche en plus dès lundi. Elle te fera grandir.\nVerseau : Ton idée folle passe en réunion. Elle fera mouche.\nPoissons : Vendredi, le week-end sent bon. Tu l’auras bien mérité."
   },
   {
@@ -84,7 +86,8 @@
    "pub": "2026-11-30",
    "exp": "2027-03-01",
    "evt": "",
-   "order": ""
+   "order": "",
+   "group": ""
   },
   {
    "id": "p-20261201-1",
@@ -104,8 +107,12 @@
    "pub": "2026-12-01",
    "exp": "2026-12-05",
    "evt": "2026-11-30",
-   "order": ""
+   "order": "",
+   "group": ""
   }
  ],
- "tempsForts": []
+ "tempsForts": [],
+ "display": {
+  "perSlide": 3
+ }
 }
