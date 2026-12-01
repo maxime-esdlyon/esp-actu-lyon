@@ -86,6 +86,8 @@ Tant qu'un flash est actif, son titre et son message défilent en continu dans u
 
 **Écrans de la boucle** : dans Diffusion TV, sous l’aperçu, la liste montre l’ordre de passage des contenus, avec une miniature de chaque écran. Chaque info a son propre écran. Le menu « Réunir avec… » met deux écrans ensemble, même s’ils ne se suivent pas (trois infos au plus) : l’écran réuni passe à la place du premier des deux. Le ✕ devant un titre retire cette info d’un écran groupé ; « Tout séparer » remet chaque info sur son écran. Une galerie ou une photo plein écran garde toujours son écran. La télé suit à la prochaine publication.
 
+**Mini-contenus** : dans la fiche d'un contenu, la rubrique « Mini-contenus » accueille 2 ou 3 blocs (titre, phrase courte, photo, lien facultatif), par exemple « 3 comptes Instagram inspirants à suivre ». À l'écran, le titre et l'accroche du contenu passent en bandeau et les blocs s'affichent côte à côte, chacun avec son QR code s'il a un lien. Ce contenu a toujours son propre écran.
+
 - **Automatique** : toutes les 10 minutes, si quelque chose a changé.
 - **Manuel** : bouton « Publier sur l'écran » (Accueil ou Diffusion TV).
 - L'écran se met à jour en une minute environ après la publication. La barre grise indique la dernière publication.
