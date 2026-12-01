@@ -134,6 +134,15 @@ main{padding-bottom:80px;min-height:70vh}
 .mini.duo{grid-template-columns:1fr 1fr}
 .mini.multi{grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr}.mini.multi .mt:first-child{grid-row:span 2}
 .mini.solo{grid-template-columns:1fr}
+.catpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.catpick label{cursor:pointer}
+.catpick input{position:absolute;opacity:0}
+.catpick span{display:grid;gap:4px;height:100%;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.catpick b{display:flex;align-items:center;gap:8px;font-size:15px}
+.catpick i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.catpick small{font-size:12.5px;line-height:1.35;color:var(--mute)}
+.catpick input:checked+span{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.catpick input:focus-visible+span{outline:3px solid var(--lav);outline-offset:2px}
 .mini.bl{grid-template-columns:repeat(var(--n),1fr);grid-template-rows:auto 1fr}.mini.bl .hd{grid-column:1/-1;background:var(--ink)}.mini.bl .hd b{background:none;color:#fff}
 .blocs-ed{display:grid;gap:10px;margin-top:10px}
 .blocs-ed li{list-style:none;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;background:var(--soft);border-radius:14px;padding:10px}
@@ -591,7 +600,7 @@ async function loadAll(silent) {
     if (!silent) setSync('wait', 'Chargement…');
     const r = await API.load();
     S.db = Object.assign({ items: [], editions: [], comments: [], tempsForts: [], flashes: [], categories: [], team: [] }, r.db);
-    S.me = r.me || S.me; S.settings = r.settings || {}; S.rev = r.rev;
+    S.me = r.me || S.me; S.settings = r.settings || {}; S.media = r.media || {}; S.rev = r.rev;
     if (!S.me.name) { const t = S.db.team.find(p => p.email && norm(p.email) === norm(S.me.email)); if (t) S.me.name = t.nom; }
     if (!S.me.name) S.me.name = localStorage.getItem('espActu.me') || '';
     S.me.role = S.me.role || 'admin'; document.body.dataset.role = S.me.role;
@@ -866,7 +875,7 @@ function openItem(id, preset) {
         <div class="field full"><label for="i-acc">Accroche (affichée sur l’écran)</label><textarea id="i-acc" class="inp" rows="2" style="min-height:64px">${h(v.accroche)}</textarea><span class="count" data-c="i-acc" data-max="160"></span></div>
         <div class="field full"><label for="i-res">Résumé court</label><input id="i-res" class="inp" value="${h(v.resume_court)}"></div>
         <div class="field full"><label for="i-desc">Description <span class="hint">(pour l’horoscope : une ligne par signe « Bélier : texte »)</span></label><textarea id="i-desc" class="inp" rows="4">${h(v.description)}</textarea></div>
-        <div class="field"><label for="i-cat">Catégorie</label><select id="i-cat" class="inp">${cats().map(c => `<option value="${h(c.id)}" ${catOf(v.categorie).id === c.id ? 'selected' : ''}>${h(c.libelle)}</option>`).join('')}</select></div>
+        <div class="field full"><span class="lab">Catégorie</span><div class="catpick">${cats().filter(c => c.id !== 'horoscope' || catOf(v.categorie).id === 'horoscope').map(c => `<label><input type="radio" name="i-cat" value="${h(c.id)}" ${catOf(v.categorie).id === c.id ? 'checked' : ''}><span><b><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</b>${c.description ? `<small>${h(c.description)}</small>` : ''}</span></label>`).join('')}</div></div>
         <div class="field"><label for="i-st">Statut</label><select id="i-st" class="inp" ${locked ? 'disabled' : ''}>${opt(locked ? [stOf(v.statut)] : stList, stOf(v.statut))}</select>${isContrib() && !locked ? '<span class="hint">Un·e éditeur·rice fera avancer le contenu.</span>' : ''}</div>
         <div class="field"><label for="i-prio">Priorité</label><select id="i-prio" class="inp">${opt(PRIOS, v.priorite)}</select></div>
         <div class="field"><label for="i-sup">Support</label><select id="i-sup" class="inp">${opt(SUPPORTS, SUPPORTS.find(s => norm(s) === norm(v.support)) || 'NEWS + TV')}</select></div>
@@ -947,7 +956,7 @@ function openItem(id, preset) {
     const val = s => $(s, el).value.trim(), rad = n => el.querySelector(`[name=${n}]:checked`).value;
     return Object.assign({}, v, {
       titre: val('#i-titre'), accroche: val('#i-acc'), resume_court: val('#i-res'), description: $('#i-desc', el).value,
-      categorie: val('#i-cat'), statut: val('#i-st'), priorite: val('#i-prio'), support: val('#i-sup'), responsable: val('#i-resp'), mots_cles: val('#i-tags'),
+      categorie: rad('i-cat'), statut: val('#i-st'), priorite: val('#i-prio'), support: val('#i-sup'), responsable: val('#i-resp'), mots_cles: val('#i-tags'),
       date_publication: val('#i-pub'), date_expiration: val('#i-exp'), date_evenement: val('#i-evt'),
       format_tv: rad('i-fmt'), filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'),
       lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value, galerie: galCell(gal), blocs: blocsCell(),
@@ -1149,12 +1158,133 @@ function openTf(id) {
 /* =====================================================================
    Éditions
    ===================================================================== */
+/* =====================================================================
+   Magazine de la semaine : ce qui a été diffusé, en PDF (impression) ou en newsletter
+   ===================================================================== */
+// Adresse publique d'une photo : copie publiée sur GitHub Pages si elle existe (lisible dans un e-mail), sinon Drive.
+function magImg(id) {
+  if (!id) return '';
+  if (/^(https?:|data:)/.test(id)) return id;
+  if (/^\.\.?\//.test(id)) return new URL(id, location.href).href;
+  const p = (S.media || {})[id];
+  if (p) return new URL('../' + p, location.href).href;
+  return mediaSrc(id, 1200);
+}
+// Contenus diffusés entre a et b : ceux de l'édition d'abord (dans son ordre), puis tous ceux passés à l'écran ou au magazine cette semaine.
+function magItems(a, b, ids, uneId) {
+  // Programmé ou Publié (archivé ensuite compris : il a bien été diffusé), hors horoscope.
+  const ok = it => !!it && norm(catOf(it.categorie).id) !== 'horoscope' && ['Programmé', 'Publié'].includes(stOf(it.statut));
+  const inWeek = it => it.date_publication && it.date_publication <= b && (!it.date_expiration || it.date_expiration >= a);
+  const out = [], seen = new Set();
+  const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(it); } };
+  (ids || []).forEach(id => add(itemById(id)));
+  S.db.items.filter(it => ok(it) && inWeek(it)).sort((x, y) => String(x.date_publication).localeCompare(String(y.date_publication))).forEach(add);
+  const une = (uneId && out.find(x => x.id === uneId)) || out.find(x => x.image_id) || out[0];
+  return { une, rest: out.filter(x => x !== une) };
+}
+function magArticle(it) {
+  const c = catOf(it.categorie), g = parseGal(it.galerie);
+  let bl = []; try { bl = JSON.parse(it.blocs || '[]') || []; } catch (e) { bl = []; }
+  return {
+    id: it.id, title: it.titre || '', chapo: it.accroche || it.resume_court || '', text: it.description || '',
+    cat: c.libelle || '', color: c.couleur || '#F0EB1E', evt: it.date_evenement || '', link: it.lien_externe || '',
+    img: magImg(it.image_id || ((g.find(x => x.k === 'i') || {}).id) || ''), blocks: bl.filter(x => x && x.t).map(x => ({ t: x.t, x: x.x || '', l: x.l || '', img: magImg(x.img || '') }))
+  };
+}
+const magPara = t => String(t || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => `<p>${h(p).replace(/\n/g, '<br>')}</p>`).join('');
+function openMagazine(o) {
+  const { une, rest } = magItems(o.a, o.b, o.ids, o.une);
+  if (!une) return toast('Aucun contenu diffusé sur cette période : rien à mettre dans le magazine.', true);
+  const A = [une].concat(rest).map(magArticle), U = A[0], R = A.slice(1);
+  const n = weekNum(o.a), period = fmtD(o.a) + ' au ' + fmtD(o.b) + ' ' + o.b.slice(0, 4);
+  const title = o.title || ('Semaine ' + n);
+  const blocksHTML = a => a.blocks.length ? `<ul class="bl">${a.blocks.map(b => `<li>${b.img ? `<img src="${h(b.img)}" alt="">` : ''}<div><b>${h(b.t)}</b>${b.x ? `<span>${h(b.x)}</span>` : ''}${b.l ? `<a href="${h(b.l)}">${h(b.l.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}</div></li>`).join('')}</ul>` : '';
+  const meta = a => `${a.evt ? `<span class="when">📅 ${h(fmtD(a.evt))}</span>` : ''}${a.link ? `<a class="more" href="${h(a.link)}">En savoir plus →</a>` : ''}`;
+  const art = a => `<article class="art">${a.img ? `<div class="im"><img src="${h(a.img)}" alt=""></div>` : `<div style="height:8px;border-radius:4px;background:${h(a.color)}"></div>`}
+    <span class="cat" style="--c:${h(a.color)}">${h(a.cat)}</span><h3>${h(a.title)}</h3>${a.chapo ? `<p class="chapo">${h(a.chapo)}</p>` : ''}${magPara(a.text)}${blocksHTML(a)}<div class="meta">${meta(a)}</div></article>`;
+  const mag = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESP. Actu Lyon · ${h(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E0E0E;--paper:#FBFAF6;--yellow:#F0EB1E;--red:#D20014;--lav:#B494DC;--line:#E4E0D4}
+*{box-sizing:border-box;margin:0}body{background:#E9E6DC;color:var(--ink);font-family:'Instrument Sans',Arial,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 16px;background:var(--ink);color:#fff}
+.bar button{font:600 14px 'Instrument Sans',Arial,sans-serif;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--yellow);color:var(--ink)}
+.bar button.alt{background:#fff}.bar span{font-size:13px;opacity:.75;margin-left:8px}
+.page{max-width:900px;margin:24px auto;background:var(--paper);padding:48px 56px 56px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:4px solid var(--ink);padding-bottom:16px}
+.logo{font:700 30px Oswald,Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase}.logo i{font-style:normal;background:var(--yellow);padding:0 8px;margin-right:8px}
+.mast small{font:500 13px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-align:right}
+h1{font:700 64px/0.95 Oswald,Impact,sans-serif;text-transform:uppercase;margin:28px 0 6px}
+.period{font:500 16px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#555}
+.edito{font:italic 17px/1.6 'Libre Baskerville',Georgia,serif;margin:22px 0 0;padding:18px 22px;background:#fff;border-left:6px solid var(--red)}
+.une{margin-top:32px;display:grid;gap:14px}.une .im{aspect-ratio:16/8}.une h3{font-size:44px}
+.kick{font:600 13px Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.grid{columns:2;column-gap:36px;margin-top:36px;border-top:2px solid var(--ink);padding-top:28px}
+.art{break-inside:avoid;margin-bottom:34px;display:grid;gap:10px}
+.im{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:#ddd}.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat{justify-self:start;font:600 12px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 12px 1px;background:var(--c)}
+.art h3{font:700 28px/1 Oswald,Impact,sans-serif;text-transform:uppercase}
+.art p{font:15px/1.6 'Libre Baskerville',Georgia,serif}.art .chapo{font-weight:700}
+.bl{list-style:none;padding:0;display:grid;gap:10px}.bl li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px}
+.bl img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.bl b{display:block;font:600 16px Oswald,sans-serif}.bl span{display:block;font-size:14px}.bl a{font-size:13px;color:var(--ink)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}.more{color:var(--ink);font-weight:600}
+.foot{margin-top:24px;border-top:2px solid var(--ink);padding-top:14px;font-size:12px;color:#555;display:flex;justify-content:space-between}
+@media(max-width:700px){.page{padding:28px 20px}.grid{columns:1}h1{font-size:44px}}
+@media print{@page{size:A4;margin:12mm}body{background:#fff}.bar{display:none}.page{box-shadow:none;margin:0;max-width:none;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><button id="b-pdf">Télécharger en PDF</button><button class="alt" id="b-copy">Copier la newsletter (e-mail)</button><button class="alt" id="b-html">Télécharger la newsletter (.html)</button><span id="msg">PDF : choisis « Enregistrer au format PDF » dans la fenêtre d’impression.</span></div>
+<div class="page">
+  <header class="mast"><span class="logo"><i>ESP.</i>Actu Lyon</span><small>Le magazine de la semaine<br>Campus de Lyon</small></header>
+  <h1>${h(title)}</h1><p class="period">Semaine ${n} · du ${h(period)}</p>
+  ${o.edito ? `<div class="edito">${h(o.edito).replace(/\n/g, '<br>')}</div>` : ''}
+  <section class="une"><span class="kick">À la une</span>${art(U)}</section>
+  ${R.length ? `<section class="grid">${R.map(art).join('')}</section>` : ''}
+  <footer class="foot"><span>ESP. Actu Lyon · ${A.length} contenu${A.length > 1 ? 's' : ''} diffusé${A.length > 1 ? 's' : ''} cette semaine</span><span>Une idée de contenu ? Propose-la dans l’outil ou sur Teams.</span></footer>
+</div>
+<script>
+const NL = ${JSON.stringify(newsletterHTML(title, n, period, o.edito, A)).replace(/</g, '\u003c')};
+document.getElementById('b-pdf').onclick = () => print();
+document.getElementById('b-html').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([NL], { type: 'text/html' })); a.download = 'ESP-Actu-Lyon-semaine-${n}.html'; a.click(); };
+document.getElementById('b-copy').onclick = async () => {
+  const m = document.getElementById('msg');
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([NL], { type: 'text/html' }), 'text/plain': new Blob([document.querySelector('.page').innerText], { type: 'text/plain' }) })]); m.textContent = 'Newsletter copiée : colle-la dans un nouvel e-mail Outlook ou Gmail.'; }
+  catch (e) { m.textContent = 'Copie impossible ici : utilise « Télécharger la newsletter (.html) ».'; }
+};
+<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) return toast('Le navigateur a bloqué la nouvelle fenêtre : autorise les fenêtres pour cet outil.', true);
+  w.document.open(); w.document.write(mag); w.document.close();
+}
+// Version e-mail : tableaux et styles en ligne (Outlook, Gmail), 600 px de large, photos publiques.
+function newsletterHTML(title, n, period, edito, A) {
+  const F = "font-family:Arial,Helvetica,sans-serif;", T = "font-family:Georgia,'Times New Roman',serif;";
+  const row = (a, big) => `<tr><td style="padding:0 0 28px 0">
+    ${a.img ? `<img src="${h(a.img)}" width="${big ? 600 : 560}" alt="" style="display:block;width:100%;max-width:${big ? 600 : 560}px;height:auto;border-radius:10px;border:0">` : ''}
+    <p style="${F}margin:14px 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:#0E0E0E"><span style="background:${h(a.color)};padding:2px 8px">${h(a.cat)}</span></p>
+    <h2 style="${F}margin:0 0 8px;font-size:${big ? 30 : 22}px;line-height:1.1;text-transform:uppercase;color:#0E0E0E">${h(a.title)}</h2>
+    ${a.chapo ? `<p style="${T}margin:0 0 8px;font-size:15px;line-height:1.5;font-weight:bold;color:#0E0E0E">${h(a.chapo)}</p>` : ''}
+    ${String(a.text || '').split(/\n{2,}/).filter(s => s.trim()).map(p => `<p style="${T}margin:0 0 8px;font-size:15px;line-height:1.6;color:#222">${h(p.trim()).replace(/\n/g, '<br>')}</p>`).join('')}
+    ${a.blocks.map(b => `<p style="${F}margin:0 0 6px;font-size:14px;line-height:1.4;color:#222">▸ <b>${b.l ? `<a href="${h(b.l)}" style="color:#0E0E0E">${h(b.t)}</a>` : h(b.t)}</b>${b.x ? ' : ' + h(b.x) : ''}</p>`).join('')}
+    ${a.evt ? `<p style="${F}margin:6px 0 0;font-size:13px;color:#555">📅 ${h(fmtD(a.evt))}</p>` : ''}
+    ${a.link ? `<p style="margin:12px 0 0"><a href="${h(a.link)}" style="${F}display:inline-block;background:#0E0E0E;color:#ffffff;text-decoration:none;font-size:13px;font-weight:bold;padding:10px 18px;border-radius:999px">En savoir plus →</a></p>` : ''}
+  </td></tr>`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ESP. Actu Lyon · ${h(title)}</title></head>
+<body style="margin:0;padding:0;background:#F1EEE4">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1EEE4"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#FBFAF6">
+<tr><td style="background:#0E0E0E;padding:22px 28px"><span style="${F}font-size:22px;font-weight:bold;text-transform:uppercase;color:#ffffff"><span style="background:#F0EB1E;color:#0E0E0E;padding:0 6px">ESP.</span> Actu Lyon</span><br><span style="${F}font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#F0EB1E">Le magazine de la semaine · ${h(period)}</span></td></tr>
+<tr><td style="padding:28px 20px 6px 20px"><h1 style="${F}margin:0;font-size:34px;line-height:1;text-transform:uppercase;color:#0E0E0E">${h(title)}</h1>
+${edito ? `<p style="${T}margin:16px 0 0;font-size:15px;line-height:1.6;font-style:italic;color:#222;border-left:4px solid #D20014;padding-left:14px">${h(edito).replace(/\n/g, '<br>')}</p>` : ''}</td></tr>
+<tr><td style="padding:22px 20px 0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${A.map((a, k) => row(a, !k)).join('')}</table></td></tr>
+<tr><td style="background:#0E0E0E;padding:18px 28px;${F}font-size:12px;line-height:1.5;color:#ffffff">Une idée de contenu pour l’écran du coworking ? Propose-la dans l’outil ESP. Actu Lyon ou sur le canal Teams.</td></tr>
+</table></td></tr></table></body></html>`;
+}
 function vEditions() {
   if (S.edOpen) return vEdition(S.edOpen);
   const list = S.db.editions.slice().sort((a, b) => String(b.date_debut).localeCompare(String(a.date_debut)));
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">Sélections hebdomadaires</p><h1>Éditions</h1></div><div class="tools"><button class="btn" id="ed-new">+ Édition</button></div></div>
-    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition fixe l’ordre de passage des contenus sur l’écran pendant sa semaine (et compose le Magazine). Sans édition en cours, l’écran classe les contenus par priorité.</p>
+    <div class="head"><div><p class="kicker">Sélections hebdomadaires</p><h1>Éditions</h1></div><div class="tools"><button class="btn alt" id="ed-mag">Magazine de la semaine</button><button class="btn" id="ed-new">+ Édition</button></div></div>
+    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition fixe l’ordre de passage des contenus sur l’écran pendant sa semaine (et compose le Magazine). « Magazine de la semaine » rassemble tout ce qui a été diffusé cette semaine, à télécharger en PDF ou à envoyer en newsletter. Sans édition en cours, l’écran classe les contenus par priorité.</p>
     ${list.length ? `<div class="eds">${list.map(e => `<article class="ed" data-ed="${h(e.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="kicker">Semaine ${h(e.numero_semaine)}</span><span class="chip">${h(e.statut || 'Brouillon')}</span></div>
       <h3 class="disp" style="font-size:22px">${h(e.titre)}</h3><span class="small muted">${fmtD(e.date_debut)} → ${fmtD(e.date_fin)} · ${String(e.contenus_ordonnes || '').split(';').filter(Boolean).length} contenus</span></article>`).join('')}</div>` : '<div class="empty"><p>Aucune édition.</p></div>'}
   </div>`;
@@ -1164,6 +1294,11 @@ function vEditions() {
     if ((await save('editions', e)).ok) { S.edOpen = e.id; vEditions(); }
   };
   $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; vEditions(); });
+  $('#ed-mag').onclick = () => {
+    const a = mondayOf(today()), b = addDays(a, 6);
+    const e = S.db.editions.find(x => x.date_debut && x.date_debut <= b && (x.date_fin || x.date_debut) >= a && norm(x.statut) !== 'archivee');
+    openMagazine({ a, b, title: e ? e.titre : '', edito: e ? e.texte_editorial : '', une: e ? e.contenu_une_id : '', ids: e ? String(e.contenus_ordonnes || '').split(';').map(s => s.trim()).filter(Boolean) : [] });
+  };
 }
 function vEdition(id) {
   const e = S.db.editions.find(x => x.id === id); if (!e) { S.edOpen = null; return vEditions(); }
@@ -1178,7 +1313,7 @@ function vEdition(id) {
   };
   $('#app').innerHTML = `<div class="wrap">
     <div class="head"><div><button class="linkbtn" id="ed-back">← Éditions</button><h1 style="margin-top:8px">${h(e.titre)}</h1></div>
-      <div class="tools"><button class="btn alt" id="ed-prev">Aperçu TV</button><button class="btn" id="ed-save">Enregistrer</button></div></div>
+      <div class="tools"><button class="btn alt" id="ed-magz" title="Tout ce qui a été diffusé pendant cette édition, en PDF ou en newsletter">Magazine</button><button class="btn alt" id="ed-prev">Aperçu TV</button><button class="btn" id="ed-save">Enregistrer</button></div></div>
     <div style="display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start" class="edgrid">
       <section class="panel" style="display:grid;gap:12px">
         <div class="field"><label for="e-t">Titre</label><input id="e-t" class="inp" value="${h(e.titre)}"></div>
@@ -1195,6 +1330,7 @@ function vEdition(id) {
   const collect = () => Object.assign({}, e, { titre: $('#e-t').value.trim(), date_debut: $('#e-a').value, date_fin: $('#e-b').value, numero_semaine: $('#e-a').value ? String(weekNum($('#e-a').value)) : e.numero_semaine, statut: $('#e-s').value, texte_editorial: $('#e-x').value, contenus_ordonnes: ids.join(';'), publie_le: ['Publiée'].includes($('#e-s').value) && !e.publie_le ? isoMin(new Date()) : e.publie_le || '' });
   $('#ed-save').onclick = async () => { const o = collect(); const r = await save('editions', o, { expected: e.modifie_le }); if (r.ok) { toast('Édition enregistrée.'); vEdition(id); } else if (r.conflict) toast('Édition modifiée entre-temps par ' + (r.current.modifie_par || 'un·e collègue') + ' : actualise.', true); };
   $('#ed-prev').onclick = () => { const o = collect(); const db = Object.assign({}, S.db, { editions: S.db.editions.map(x => x.id === o.id ? Object.assign({}, o, { statut: 'Publiée', date_debut: '', date_fin: '' }) : x) }); previewModal(null, { db, onlyIds: ids, sim: o.date_debut }); };
+  $('#ed-magz').onclick = () => { const o = collect(); if (!o.date_debut) return toast('Indique la date de début de l’édition.', true); openMagazine({ a: o.date_debut, b: o.date_fin || addDays(o.date_debut, 6), title: o.titre, edito: o.texte_editorial, une: o.contenu_une_id, ids }); };
   $('#ed-del').onclick = () => confirmBox('Supprimer cette édition ? Les contenus ne sont pas supprimés.', 'Supprimer', async () => { if (await removeRow('editions', e.id)) { S.edOpen = null; vEditions(); } });
 }
 
@@ -1464,7 +1600,7 @@ function demoSeed() {
   const it = (o) => Object.assign({ statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', archive: 'NON', date_creation: s(-3), filtre_photo: 'NON', photo_entiere: 'NON', qr_tv: 'NON', modifie_le: isoMin(new Date()) + ':00', modifie_par: 'Démo' }, o);
   return {
     rev: 1,
-    categories: [{ id: 'culture', libelle: 'Culture créative', couleur: '#B494DC' }, { id: 'evenements', libelle: 'Événements', couleur: '#D20014' }, { id: 'campus', libelle: 'Campus', couleur: '#F0EB1E' }, { id: 'horoscope', libelle: 'Horoscope', couleur: '#0E0E0E' }],
+    categories: [{ id: 'culture', libelle: 'Culture créative', couleur: '#B494DC', description: 'Inspiration et veille : expos, festivals, concours, comptes à suivre, tendances design, pub, vidéo.' }, { id: 'evenements', libelle: 'Événements', couleur: '#D20014', description: 'Ce qui se passe à une date précise : soirées, conférences, ateliers, jurys, portes ouvertes, au campus ou à Lyon.' }, { id: 'campus', libelle: 'Campus', couleur: '#F0EB1E', description: 'La vie de l’école au quotidien : infos pratiques, travaux, nouveautés, réussites des étudiant·es et des équipes.' }, { id: 'horoscope', libelle: 'Horoscope', couleur: '#0E0E0E', description: 'Le tirage de la semaine, généré automatiquement chaque lundi.' }],
     team: [{ nom: 'Marine', role: 'Gestion des contenus' }, { nom: 'Violaine', role: 'Gestion des contenus' }],
     items: [
       it({ id: 'c-ex1', titre: 'Digital event : les projets montent sur scène', accroche: 'Jeudi soir, l’espace coworking se transforme en scène : chaque équipe défend son idée devant un jury.', categorie: 'evenements', statut: 'Publié', priorite: 'Haute', format_tv: 'Seule', qr_tv: 'OUI', lien_externe: 'https://www.esp.fr', legende_qr: 'Inscription', date_publication: s(-5), date_expiration: s(3), date_evenement: s(2), responsable: 'Marine' }),
