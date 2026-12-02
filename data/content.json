@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-01T14:42:03.810Z",
- "generatedBy": "Marine Bouquet",
+ "generatedAt": "2026-12-02T08:32:45.671Z",
+ "generatedBy": "Publication automatique",
  "categories": [
   {
    "id": "culture",
@@ -195,7 +195,7 @@
    "blocks": [
     {
      "title": "Happiness Therapy (2012)",
-     "text": "Un homme qui sort d'un établissement psychiatrique tente de reconstruire sa vie. Bipolarité, relations humaines et recon",
+     "text": "Un homme qui sort d'un établissement psychiatrique tente de reconstruire sa vie.",
      "image": "../media/1mY2BZy2-dn9YWTgjCAKRhuCKW3fClwio.jpg",
      "link": ""
     },
@@ -207,7 +207,7 @@
     },
     {
      "title": "Un homme d'exception (2001)",
-     "text": "Un mathématicien confronté à la schizophrénie. Intéressant pour réfléchir à la perception de la réalité.",
+     "text": "Un mathématicien confronté à la schizophrénie.",
      "image": "../media/1t6fiXlrLlS5oqVRUVBqM6VpXT96rRn1C.jpg",
      "link": ""
     }
