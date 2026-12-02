@@ -229,7 +229,7 @@ function vBlocs(s, i) {
   return `<div class="bento blocs n${n}">
     <div class="tile head">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 80], [60, 66], [999, 56]])}px">${esc(it.title)}</h2></div>${qr(it, true)}</div>
     ${bl.map((b, k) => {
-      const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: it.fit, image: b.image };
+      const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: true, image: b.image }; // photo toujours entière (affiches, visuels) sur fond flou
       const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
       return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${hs}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ''}</div>${q}</div></div>`;
     }).join('')}
