@@ -940,14 +940,18 @@ function openItem(id, preset) {
     $$('[data-rm]', el).forEach(b => b.onclick = () => { gal.splice(+b.dataset.rm, 1); drawGal(); });
   };
   drawGal();
+  const BL_T = 40, BL_X = 120; // longueurs maximales d'un mini-contenu (titre, phrase)
+  const blocsTooLong = () => { const k = blocs.findIndex(b => b.t.trim().length > BL_T || b.x.trim().length > BL_X); return k < 0 ? null : 'Mini-contenus : le bloc ' + (k + 1) + ' dépasse (' + BL_T + ' caractères pour le titre, ' + BL_X + ' pour la phrase). Raccourcis-le avant d’enregistrer.'; };
   const drawBlocs = () => {
     $('#i-blocs', el).innerHTML = blocs.map((b, k) => `<li><div>${thumb({ categorie: v.categorie, image_id: b.img, filtre_photo: el.querySelector('[name=i-fil]:checked').value }, 200)}</div>
-      <div class="f"><input class="inp" data-bt="${k}" maxlength="40" value="${h(b.t)}" placeholder="Bloc ${k + 1} · titre (ex. @compte)">
-      <input class="inp" data-bx="${k}" maxlength="120" value="${h(b.x)}" placeholder="Texte court (une phrase)">
+      <div class="f"><input class="inp" data-bt="${k}" value="${h(b.t)}" placeholder="Bloc ${k + 1} · titre (ex. @compte)"><span class="count ${b.t.length > BL_T ? 'over' : ''}" data-ct="${k}">${b.t.length} / ${BL_T}</span>
+      <input class="inp" data-bx="${k}" value="${h(b.x)}" placeholder="Texte court (une phrase)"><span class="count ${b.x.length > BL_X ? 'over' : ''}" data-cx="${k}">${b.x.length} / ${BL_X}</span>
       <input class="inp" type="url" data-bl="${k}" value="${h(b.l)}" placeholder="Lien pour le QR code (facultatif) https://">
       <div class="b"><label class="btn sm alt">Photo<input type="file" data-bf="${k}" accept="image/*" hidden></label>${b.img ? `<button type="button" class="btn sm alt" data-bn="${k}">Retirer la photo</button>` : ''}${k ? `<button type="button" class="btn sm alt" data-bu="${k}" aria-label="Monter le bloc ${k + 1}">▲</button>` : ''}</div></div></li>`).join('');
-    $$('[data-bt]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bt].t = i.value);
-    $$('[data-bx]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bx].x = i.value);
+    // Compteurs : rouge quand ça dépasse ; l'enregistrement est alors refusé (le texte n'est jamais coupé en silence)
+    const cnt = (sel, n, max) => { const c = $(sel, el); c.textContent = n + ' / ' + max; c.classList.toggle('over', n > max); };
+    $$('[data-bt]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bt].t = i.value; cnt('[data-ct="' + i.dataset.bt + '"]', i.value.length, BL_T); });
+    $$('[data-bx]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bx].x = i.value; cnt('[data-cx="' + i.dataset.bx + '"]', i.value.length, BL_X); });
     $$('[data-bl]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bl].l = i.value);
     $$('[data-bf]', el).forEach(i => i.onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { blocs[+i.dataset.bf].img = r.id; drawBlocs(); } });
     $$('[data-bn]', el).forEach(b => b.onclick = () => { blocs[+b.dataset.bn].img = ''; drawBlocs(); });
@@ -998,6 +1002,7 @@ function openItem(id, preset) {
     if (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication) return 'La date d’expiration est avant la date de publication.';
     if (yes(o.qr_tv) && !/^https?:\/\//.test(o.lien_externe)) return 'Pour afficher un QR code, indique un lien qui commence par https://';
     { const bl = o.blocs ? JSON.parse(o.blocs) : [];
+      const tl = blocsTooLong(); if (tl) return tl;
       if (bl.length === 1) return 'Mini-contenus : remplis au moins 2 blocs (titre), ou vide le bloc pour un contenu classique.';
       if (bl.some(b => b.l && !/^https?:\/\//.test(b.l))) return 'Mini-contenus : chaque lien doit commencer par https://';
       if (bl.length >= 2 && gal.length) return 'Choisis entre la galerie et les mini-contenus : les deux ne tiennent pas sur le même écran.'; }
@@ -1008,7 +1013,7 @@ function openItem(id, preset) {
   const doSave = async (force, draft) => {
     const o = collect();
     if (draft) { o.statut = 'Brouillon'; if (!o.titre) o.titre = 'Sans titre'; }
-    const err = draft ? (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication ? 'La date d’expiration est avant la date de publication.' : null) : check(o);
+    const err = draft ? (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication ? 'La date d’expiration est avant la date de publication.' : blocsTooLong()) : check(o);
     if (err) return toast(err, true);
     const r = await save('items', o, { expected, force });
     if (r.conflict) {
