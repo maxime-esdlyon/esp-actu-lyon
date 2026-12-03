@@ -30,7 +30,7 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 | **Contenus** | Vue **Colonnes** (glisser une carte pour changer son statut) ou **Liste** (recherche et filtres) |
 | **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; « À placer » = contenus sans date |
 | **Temps forts** | Jurys, partiels, événements ; « Afficher sur l'écran TV » oui/non |
-| **Éditions** | Ordre de passage de la semaine (glisser-déposer) et **Magazine de la semaine** (PDF, newsletter) |
+| **Éditions** | Le **magazine de chaque semaine** : contenus publiés pendant ses dates, ordre, une, retouches, contenus « magazine seulement », PDF et newsletter |
 | **Flash Info** | Messages prioritaires, immédiats ou programmés |
 | **Diffusion TV** | Aperçu exact de l'écran (avec date simulée), **Écrans de la boucle** (ordre ▲ ▼, infos réunies), publication, accès, réglages |
 
@@ -104,7 +104,15 @@ Tant qu'un flash est actif, son titre et son message défilent en continu dans u
 
 ## 8. Magazine de la semaine
 
-Dans Éditions, le bouton « Magazine de la semaine » rassemble les contenus publiés pendant la semaine en cours (statut Programmé ou Publié, date de publication dans la semaine) ; le bouton « Magazine » d'une édition fait de même pour ses dates, dans son ordre, avec son texte éditorial et son contenu à la une. Un contenu publié une semaine précédente et encore à l'écran n'y figure pas : il était déjà dans le magazine de sa semaine. La page d'une édition affiche à droite un aperçu du magazine, mis à jour à chaque changement (ordre, à la une, titre, texte éditorial) ; dans la liste, une mention rouge signale les contenus qui n'iront pas dans le magazine (publiés une autre semaine, pas encore validés ou sans date), et « + Ajouter » ne propose que les contenus publiés pendant la semaine de l'édition. Avant de l'ouvrir, une fenêtre « Organiser le magazine » permet de le composer : modifier le titre et l'édito, cocher ou décocher les contenus, changer leur ordre (▲ ▼), choisir celui qui passe « à la une », retoucher le titre, le chapô ou le texte d'un article, masquer une photo, et choisir une mise en page en une ou deux colonnes ; l'aperçu à droite montre le résultat au fur et à mesure. Ces retouches ne valent que pour ce magazine : les fiches et l'écran ne changent pas. « Ouvrir le magazine » affiche alors la page dans un nouvel onglet (la fenêtre reste ouverte pour corriger et rouvrir) : « Télécharger en PDF » (choisir « Enregistrer au format PDF »), « Copier la newsletter » à coller dans un e-mail Outlook ou Gmail, ou « Télécharger la newsletter (.html) ». Les photos de la newsletter sont celles publiées pour l'écran, lisibles par tous les destinataires.
+Dans **Éditions**, chaque édition est le magazine d'une semaine. Clique sur une édition (par exemple « Semaine 47 ») : la page « Organiser le magazine » s'ouvre directement, avec les réglages et les contenus à gauche et l'aperçu du magazine à droite, mis à jour à chaque changement.
+
+- **Contenus proposés** : seulement les contenus validés (Programmé ou Publié) dont la date de publication est entre le début et la fin de l'édition. Changer les dates change la liste.
+- **Organiser** : cocher ou décocher « Inclure », changer l'ordre (▲ ▼), « Mettre à la une », choisir une ou deux colonnes, écrire un édito.
+- **Retoucher** : titre, chapô, texte ou photo d'un article pour ce magazine seulement ; la fiche du contenu et l'écran ne changent pas. « Modifier la fiche du contenu » ouvre la vraie fiche.
+- **+ Contenu magazine seulement** : crée un contenu au support « NEWS » qui paraît dans le magazine sans passer sur l'écran TV (mot de la direction, bilan, remerciements…). Il est publié à la date du jour (ou au début de l'édition) et apparaît aussitôt dans la liste.
+- **Enregistrer** garde l'organisation du magazine dans l'édition ; **Télécharger (PDF, newsletter)** ouvre le magazine dans un nouvel onglet : « Télécharger en PDF » (choisir « Enregistrer au format PDF »), « Copier la newsletter » à coller dans un e-mail Outlook ou Gmail, ou « Télécharger la newsletter (.html) ».
+
+« Magazine de cette semaine » ouvre l'édition qui couvre la semaine en cours ; s'il n'y en a pas, il compose un magazine libre avec les contenus publiés cette semaine. L'ordre de passage à l'écran ne se règle plus dans l'édition mais dans **Diffusion TV**.
 
 ## 9. En cas de problème
 
