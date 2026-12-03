@@ -1217,8 +1217,8 @@ function magImg(id) {
 // Contenus publiés entre a et b (date de publication dans la semaine) : ceux de l'édition d'abord (dans son ordre), puis les autres de la semaine.
 // Un contenu publié une semaine précédente et encore à l'écran n'y figure pas : il était déjà dans le magazine de sa semaine.
 function magItems(a, b, ids, uneId) {
-  // Programmé ou Publié (archivé ensuite compris : il a bien été diffusé), hors horoscope.
-  const ok = it => !!it && norm(catOf(it.categorie).id) !== 'horoscope' && ['Programmé', 'Publié'].includes(stOf(it.statut));
+  // Programmé ou Publié (archivé ensuite compris : il a bien été diffusé), hors horoscope et hors support « TV » seul.
+  const ok = it => !!it && norm(catOf(it.categorie).id) !== 'horoscope' && norm(it.support) !== 'tv' && ['Programmé', 'Publié'].includes(stOf(it.statut));
   const inWeek = it => !!it && !!it.date_publication && it.date_publication.slice(0, 10) >= a && it.date_publication.slice(0, 10) <= b;
   const out = [], seen = new Set();
   const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(it); } };
