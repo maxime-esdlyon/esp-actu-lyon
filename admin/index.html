@@ -1227,10 +1227,63 @@ function magArticle(it) {
   };
 }
 const magPara = t => String(t || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => `<p>${h(p).replace(/\n/g, '<br>')}</p>`).join('');
+// Étape 1 : organiser le magazine (ordre, une, contenus retenus, textes, photos, mise en page) avant de l'ouvrir.
+// Les retouches ne modifient que ce magazine : les fiches des contenus et l'écran ne changent pas.
 function openMagazine(o) {
   const { une, rest } = magItems(o.a, o.b, o.ids, o.une);
   if (!une) return toast('Aucun contenu diffusé sur cette période : rien à mettre dans le magazine.', true);
-  const A = [une].concat(rest).map(magArticle), U = A[0], R = A.slice(1);
+  const n = weekNum(o.a);
+  const st = { title: o.title || ('Semaine ' + n), edito: o.edito || '', cols: 2, open: new Set(),
+    arts: [une].concat(rest).map(it => Object.assign(magArticle(it), { on: true, pic: true })) };
+  const m = modal(`<p class="kicker">Magazine de la semaine · du ${h(fmtD(o.a))} au ${h(fmtD(o.b))}</p><h2>Organiser le magazine</h2>
+    <p class="small muted" style="margin:6px 0 14px;max-width:70ch">Choisis les contenus, leur ordre et celui qui passe à la une, retouche les textes si besoin, puis ouvre le magazine pour le télécharger en PDF ou en newsletter. Ces retouches ne valent que pour ce magazine : les fiches et l’écran ne changent pas.</p>
+    <div class="grid2"><div class="field"><label for="mz-t">Titre du magazine</label><input id="mz-t" class="inp" value="${h(st.title)}"></div>
+    <div class="field"><span class="lab">Mise en page des articles</span>${radios('mz-c', [['2', 'Deux colonnes'], ['1', 'Une colonne']], '2')}</div></div>
+    <div class="field" style="margin-top:10px"><label for="mz-e">Édito (facultatif)</label><textarea id="mz-e" class="inp" rows="3" placeholder="Quelques mots pour ouvrir le magazine">${h(st.edito)}</textarea></div>
+    <ol id="mz-list" style="list-style:none;padding:0;margin:16px 0 0"></ol>
+    <div class="foot"><div><button class="btn" type="button" id="mz-go">Ouvrir le magazine</button></div><div class="small muted" id="mz-n"></div></div>`);
+  const el = m.el;
+  $('#mz-t', el).oninput = e => st.title = e.target.value;
+  $('#mz-e', el).oninput = e => st.edito = e.target.value;
+  $$('[name=mz-c]', el).forEach(r => r.onchange = () => st.cols = +r.value);
+  const draw = () => {
+    const firstOn = st.arts.findIndex(a => a.on);
+    $('#mz-n', el).textContent = st.arts.filter(a => a.on).length + ' contenu(s) retenu(s) sur ' + st.arts.length;
+    $('#mz-list', el).innerHTML = st.arts.map((a, i) => `<li style="border-top:1px solid var(--line);padding:10px 0;${a.on ? '' : 'opacity:.5'}">
+      <div style="display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:12px;align-items:center">
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-on="${i}" ${a.on ? 'checked' : ''}> Inclure</label>
+        <span style="width:64px;height:40px;border-radius:8px;background:${a.img && a.pic ? `center/cover url('${h(a.img)}')` : h(a.color)}"></span>
+        <span><b>${h(a.title || 'Sans titre')}</b><br><span class="small muted">${h(a.cat)}</span> ${i === firstOn ? '<span class="chip" style="background:var(--yellow, #F0EB1E)">À la une</span>' : ''}</span>
+        <span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+          ${i !== firstOn && a.on ? `<button class="btn sm alt" type="button" data-une="${i}">Mettre à la une</button>` : ''}
+          <button class="btn sm alt" type="button" data-mz="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Monter « ${h(a.title)} »">▲</button>
+          <button class="btn sm alt" type="button" data-mz="${i}" data-d="1" ${i < st.arts.length - 1 ? '' : 'disabled'} aria-label="Descendre « ${h(a.title)} »">▼</button>
+          <button class="btn sm alt" type="button" data-ed-a="${i}" aria-expanded="${st.open.has(a.id)}">${st.open.has(a.id) ? 'Fermer' : 'Retoucher'}</button>
+        </span>
+      </div>
+      ${st.open.has(a.id) ? `<div style="display:grid;gap:8px;margin:10px 0 4px 0;padding:12px;border-radius:12px;background:var(--soft)">
+        <div class="field"><label>Titre</label><input class="inp" data-f="title" data-i="${i}" value="${h(a.title)}"></div>
+        <div class="field"><label>Chapô (en gras sous le titre)</label><input class="inp" data-f="chapo" data-i="${i}" value="${h(a.chapo)}"></div>
+        <div class="field"><label>Texte</label><textarea class="inp" rows="4" data-f="text" data-i="${i}">${h(a.text)}</textarea></div>
+        ${a.img ? `<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pic="${i}" ${a.pic ? 'checked' : ''}> Afficher la photo</label>` : ''}
+      </div>` : ''}</li>`).join('');
+    $$('[data-on]', el).forEach(c => c.onchange = () => { st.arts[+c.dataset.on].on = c.checked; draw(); });
+    $$('[data-pic]', el).forEach(c => c.onchange = () => { st.arts[+c.dataset.pic].pic = c.checked; draw(); });
+    $$('[data-f]', el).forEach(c => c.oninput = () => { st.arts[+c.dataset.i][c.dataset.f] = c.value; });
+    $$('[data-ed-a]', el).forEach(b => b.onclick = () => { const id = st.arts[+b.dataset.edA].id; st.open.has(id) ? st.open.delete(id) : st.open.add(id); draw(); });
+    $$('[data-une]', el).forEach(b => b.onclick = () => { const [a] = st.arts.splice(+b.dataset.une, 1); st.arts.unshift(a); draw(); });
+    $$('[data-mz]', el).forEach(b => b.onclick = () => { const i = +b.dataset.mz, j = i + (+b.dataset.d); [st.arts[i], st.arts[j]] = [st.arts[j], st.arts[i]]; draw(); });
+  };
+  draw();
+  $('#mz-go', el).onclick = () => {
+    const A = st.arts.filter(a => a.on).map(a => a.pic ? a : Object.assign({}, a, { img: '' }));
+    if (!A.length) return toast('Coche au moins un contenu à mettre dans le magazine.', true);
+    renderMagazine({ a: o.a, b: o.b, title: st.title.trim(), edito: st.edito.trim(), cols: st.cols }, A);
+  };
+}
+// Étape 2 : le magazine lui-même (A[0] est à la une), dans un nouvel onglet.
+function renderMagazine(o, A) {
+  const U = A[0], R = A.slice(1);
   const n = weekNum(o.a), period = fmtD(o.a) + ' au ' + fmtD(o.b) + ' ' + o.b.slice(0, 4);
   const title = o.title || ('Semaine ' + n);
   const blocksHTML = a => a.blocks.length ? `<ul class="bl">${a.blocks.map(b => `<li>${b.img ? `<img src="${h(b.img)}" alt="">` : ''}<div><b>${h(b.t)}</b>${b.x ? `<span>${h(b.x)}</span>` : ''}${b.l ? `<a href="${h(b.l)}">${h(b.l.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</a>` : ''}</div></li>`).join('')}</ul>` : '';
@@ -1254,7 +1307,7 @@ h1{font:700 64px/0.95 Oswald,Impact,sans-serif;text-transform:uppercase;margin:2
 .edito{font:italic 17px/1.6 'Libre Baskerville',Georgia,serif;margin:22px 0 0;padding:18px 22px;background:#fff;border-left:6px solid var(--red)}
 .une{margin-top:32px;display:grid;gap:14px}.une .im{aspect-ratio:16/8}.une h3{font-size:44px}
 .kick{font:600 13px Oswald,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
-.grid{columns:2;column-gap:36px;margin-top:36px;border-top:2px solid var(--ink);padding-top:28px}
+.grid{columns:${o.cols === 1 ? 1 : 2};column-gap:36px;margin-top:36px;border-top:2px solid var(--ink);padding-top:28px}
 .art{break-inside:avoid;margin-bottom:34px;display:grid;gap:10px}
 .im{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:14px;background:#ddd}.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cat{justify-self:start;font:600 12px Oswald,sans-serif;letter-spacing:.14em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 12px 1px;background:var(--c)}
