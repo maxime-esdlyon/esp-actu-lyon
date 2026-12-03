@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-02T08:32:45.671Z",
- "generatedBy": "Publication automatique",
+ "generatedAt": "2026-12-03T12:12:18.304Z",
+ "generatedBy": "Marine Bouquet",
  "categories": [
   {
    "id": "culture",
@@ -148,7 +148,7 @@
    "link": "",
    "qrLabel": "",
    "filter": false,
-   "fit": false,
+   "fit": true,
    "image": "",
    "gallery": [],
    "blocks": [
@@ -189,7 +189,7 @@
    "link": "",
    "qrLabel": "",
    "filter": false,
-   "fit": false,
+   "fit": true,
    "image": "../media/19vuVCjHugvLxUNlL-rIj8DNT2c758KSi.jpg",
    "gallery": [],
    "blocks": [
@@ -212,7 +212,7 @@
      "link": ""
     }
    ],
-   "pub": "2027-01-04",
+   "pub": "2026-12-04",
    "exp": "2027-01-10",
    "evt": "",
    "order": "",
