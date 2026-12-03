@@ -222,6 +222,15 @@ main{padding-bottom:80px;min-height:70vh}
 .mx{position:absolute;right:16px;top:14px;border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:15px;z-index:2}
 .mbody{padding:30px 30px 34px}
 .mbody h2{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:6px 46px 4px 0}
+/* Magazine : réglages à gauche, aperçu à droite */
+.sheet.wide{width:min(1500px,100%)}
+.mz-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.mz-prev{position:sticky;top:0}
+.mz-frame{height:calc(100vh - 110px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FBFAF6}
+.mz-frame iframe{width:1000px;border:0;transform-origin:0 0;display:block}
+.ed-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.ed-layout .mz-prev{top:16px}.ed-layout .mz-frame{height:calc(100vh - 140px)}
+@media(max-width:1000px){.mz-wrap,.ed-layout{grid-template-columns:1fr}.mz-prev{position:static}.mz-frame{height:70vh}}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
 .full{grid-column:1/-1}
@@ -1205,14 +1214,15 @@ function magImg(id) {
   if (p) return new URL('../' + p, location.href).href;
   return mediaSrc(id, 1200);
 }
-// Contenus diffusés entre a et b : ceux de l'édition d'abord (dans son ordre), puis tous ceux passés à l'écran ou au magazine cette semaine.
+// Contenus publiés entre a et b (date de publication dans la semaine) : ceux de l'édition d'abord (dans son ordre), puis les autres de la semaine.
+// Un contenu publié une semaine précédente et encore à l'écran n'y figure pas : il était déjà dans le magazine de sa semaine.
 function magItems(a, b, ids, uneId) {
   // Programmé ou Publié (archivé ensuite compris : il a bien été diffusé), hors horoscope.
   const ok = it => !!it && norm(catOf(it.categorie).id) !== 'horoscope' && ['Programmé', 'Publié'].includes(stOf(it.statut));
-  const inWeek = it => it.date_publication && it.date_publication <= b && (!it.date_expiration || it.date_expiration >= a);
+  const inWeek = it => !!it && !!it.date_publication && it.date_publication.slice(0, 10) >= a && it.date_publication.slice(0, 10) <= b;
   const out = [], seen = new Set();
   const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(it); } };
-  (ids || []).forEach(id => add(itemById(id)));
+  (ids || []).map(itemById).filter(it => ok(it) && inWeek(it)).forEach(add);
   S.db.items.filter(it => ok(it) && inWeek(it)).sort((x, y) => String(x.date_publication).localeCompare(String(y.date_publication))).forEach(add);
   const une = (uneId && out.find(x => x.id === uneId)) || out.find(x => x.image_id) || out[0];
   return { une, rest: out.filter(x => x !== une) };
@@ -1231,22 +1241,28 @@ const magPara = t => String(t || '').split(/\n{2,}/).map(p => p.trim()).filter(B
 // Les retouches ne modifient que ce magazine : les fiches des contenus et l'écran ne changent pas.
 function openMagazine(o) {
   const { une, rest } = magItems(o.a, o.b, o.ids, o.une);
-  if (!une) return toast('Aucun contenu diffusé sur cette période : rien à mettre dans le magazine.', true);
+  if (!une) return toast('Aucun contenu publié cette semaine-là : rien à mettre dans le magazine.', true);
   const n = weekNum(o.a);
   const st = { title: o.title || ('Semaine ' + n), edito: o.edito || '', cols: 2, open: new Set(),
     arts: [une].concat(rest).map(it => Object.assign(magArticle(it), { on: true, pic: true })) };
-  const m = modal(`<p class="kicker">Magazine de la semaine · du ${h(fmtD(o.a))} au ${h(fmtD(o.b))}</p><h2>Organiser le magazine</h2>
-    <p class="small muted" style="margin:6px 0 14px;max-width:70ch">Choisis les contenus, leur ordre et celui qui passe à la une, retouche les textes si besoin, puis ouvre le magazine pour le télécharger en PDF ou en newsletter. Ces retouches ne valent que pour ce magazine : les fiches et l’écran ne changent pas.</p>
-    <div class="grid2"><div class="field"><label for="mz-t">Titre du magazine</label><input id="mz-t" class="inp" value="${h(st.title)}"></div>
-    <div class="field"><span class="lab">Mise en page des articles</span>${radios('mz-c', [['2', 'Deux colonnes'], ['1', 'Une colonne']], '2')}</div></div>
+  const m = modal(`<div class="mz-wrap"><div class="mz-side"><p class="kicker">Magazine de la semaine ${n} · publiés du ${h(fmtD(o.a))} au ${h(fmtD(o.b))}</p><h2>Organiser le magazine</h2>
+    <p class="small muted" style="margin:6px 0 14px;max-width:70ch">Choisis les contenus, leur ordre et celui qui passe à la une, retouche les textes si besoin : l’aperçu se met à jour au fur et à mesure. Ouvre ensuite le magazine pour le télécharger en PDF ou en newsletter. Ces retouches ne valent que pour ce magazine : les fiches et l’écran ne changent pas.</p>
+    <div class="field"><label for="mz-t">Titre du magazine</label><input id="mz-t" class="inp" value="${h(st.title)}"></div>
+    <div class="field" style="margin-top:10px"><span class="lab">Mise en page des articles</span>${radios('mz-c', [['2', 'Deux colonnes'], ['1', 'Une colonne']], '2')}</div>
     <div class="field" style="margin-top:10px"><label for="mz-e">Édito (facultatif)</label><textarea id="mz-e" class="inp" rows="3" placeholder="Quelques mots pour ouvrir le magazine">${h(st.edito)}</textarea></div>
     <ol id="mz-list" style="list-style:none;padding:0;margin:16px 0 0"></ol>
-    <div class="foot"><div><button class="btn" type="button" id="mz-go">Ouvrir le magazine</button></div><div class="small muted" id="mz-n"></div></div>`);
-  const el = m.el;
-  $('#mz-t', el).oninput = e => st.title = e.target.value;
-  $('#mz-e', el).oninput = e => st.edito = e.target.value;
-  $$('[name=mz-c]', el).forEach(r => r.onchange = () => st.cols = +r.value);
+    <div class="foot"><div><button class="btn" type="button" id="mz-go">Ouvrir le magazine</button></div><div class="small muted" id="mz-n"></div></div></div>
+    <div class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu</p><div class="mz-frame" id="mz-box"><iframe id="mz-if" title="Aperçu du magazine"></iframe></div></div></div>`);
+  const el = m.el; el.classList.add('wide');
+  const pv = magPreview($('#mz-box', el));
+  const preview = () => pv(opts(), selected(), 'Coche au moins un contenu.');
+  const selected = () => st.arts.filter(a => a.on).map(a => a.pic ? a : Object.assign({}, a, { img: '' }));
+  const opts = () => ({ a: o.a, b: o.b, title: st.title.trim(), edito: st.edito.trim(), cols: st.cols });
+  $('#mz-t', el).oninput = e => { st.title = e.target.value; preview(); };
+  $('#mz-e', el).oninput = e => { st.edito = e.target.value; preview(); };
+  $$('[name=mz-c]', el).forEach(r => r.onchange = () => { st.cols = +r.value; preview(); });
   const draw = () => {
+    preview();
     const firstOn = st.arts.findIndex(a => a.on);
     $('#mz-n', el).textContent = st.arts.filter(a => a.on).length + ' contenu(s) retenu(s) sur ' + st.arts.length;
     $('#mz-list', el).innerHTML = st.arts.map((a, i) => `<li style="border-top:1px solid var(--line);padding:10px 0;${a.on ? '' : 'opacity:.5'}">
@@ -1269,20 +1285,39 @@ function openMagazine(o) {
       </div>` : ''}</li>`).join('');
     $$('[data-on]', el).forEach(c => c.onchange = () => { st.arts[+c.dataset.on].on = c.checked; draw(); });
     $$('[data-pic]', el).forEach(c => c.onchange = () => { st.arts[+c.dataset.pic].pic = c.checked; draw(); });
-    $$('[data-f]', el).forEach(c => c.oninput = () => { st.arts[+c.dataset.i][c.dataset.f] = c.value; });
+    $$('[data-f]', el).forEach(c => c.oninput = () => { st.arts[+c.dataset.i][c.dataset.f] = c.value; preview(); });
     $$('[data-ed-a]', el).forEach(b => b.onclick = () => { const id = st.arts[+b.dataset.edA].id; st.open.has(id) ? st.open.delete(id) : st.open.add(id); draw(); });
     $$('[data-une]', el).forEach(b => b.onclick = () => { const [a] = st.arts.splice(+b.dataset.une, 1); st.arts.unshift(a); draw(); });
     $$('[data-mz]', el).forEach(b => b.onclick = () => { const i = +b.dataset.mz, j = i + (+b.dataset.d); [st.arts[i], st.arts[j]] = [st.arts[j], st.arts[i]]; draw(); });
   };
   draw();
   $('#mz-go', el).onclick = () => {
-    const A = st.arts.filter(a => a.on).map(a => a.pic ? a : Object.assign({}, a, { img: '' }));
+    const A = selected();
     if (!A.length) return toast('Coche au moins un contenu à mettre dans le magazine.', true);
-    renderMagazine({ a: o.a, b: o.b, title: st.title.trim(), edito: st.edito.trim(), cols: st.cols }, A);
+    renderMagazine(opts(), A);
   };
+}
+// Aperçu du magazine dans un cadre (.mz-frame contenant un iframe) : le vrai magazine sans la barre de boutons, à 1000 px de large réduit à la taille du cadre.
+// Renvoie update(o, A, vide) : mise à jour 300 ms après le dernier appel, en gardant la position de défilement.
+function magPreview(box) {
+  const ifr = $('iframe', box);
+  const fit = () => { if (!box.clientWidth) return; const s = box.clientWidth / 1000; ifr.style.transform = `scale(${s})`; ifr.style.height = (box.clientHeight / s) + 'px'; };
+  new ResizeObserver(fit).observe(box); fit();
+  let tmr = 0;
+  return (o, A, empty) => { clearTimeout(tmr); tmr = setTimeout(() => {
+    let y = 0; try { y = ifr.contentWindow.scrollY; } catch (e) { }
+    ifr.onload = () => { try { ifr.contentWindow.scrollTo(0, y); } catch (e) { } };
+    ifr.srcdoc = A.length ? magazineHTML(o, A, true) : `<p style="font:16px Arial,sans-serif;padding:40px;color:#555">${h(empty)}</p>`;
+  }, 300); };
 }
 // Étape 2 : le magazine lui-même (A[0] est à la une), dans un nouvel onglet.
 function renderMagazine(o, A) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Le navigateur a bloqué la nouvelle fenêtre : autorise les fenêtres pour cet outil.', true);
+  w.document.open(); w.document.write(magazineHTML(o, A)); w.document.close();
+}
+// Page HTML du magazine ; preview = sans la barre de boutons (aperçu dans l'outil).
+function magazineHTML(o, A, preview) {
   const U = A[0], R = A.slice(1);
   const n = weekNum(o.a), period = fmtD(o.a) + ' au ' + fmtD(o.b) + ' ' + o.b.slice(0, 4);
   const title = o.title || ('Semaine ' + n);
@@ -1339,9 +1374,7 @@ document.getElementById('b-copy').onclick = async () => {
   catch (e) { m.textContent = 'Copie impossible ici : utilise « Télécharger la newsletter (.html) ».'; }
 };
 <\/script></body></html>`;
-  const w = window.open('', '_blank');
-  if (!w) return toast('Le navigateur a bloqué la nouvelle fenêtre : autorise les fenêtres pour cet outil.', true);
-  w.document.open(); w.document.write(mag); w.document.close();
+  return preview ? mag.replace('</style>', '.bar{display:none}.page{margin:0 auto;box-shadow:none}body{background:#FBFAF6}</style>') : mag;
 }
 // Version e-mail : tableaux et styles en ligne (Outlook, Gmail), 600 px de large, photos publiques.
 function newsletterHTML(title, n, period, edito, A) {
@@ -1391,18 +1424,29 @@ function vEditions() {
 function vEdition(id) {
   const e = S.db.editions.find(x => x.id === id); if (!e) { S.edOpen = null; return vEditions(); }
   let ids = String(e.contenus_ordonnes || '').split(';').map(s => s.trim()).filter(Boolean);
+  // Semaine de l'édition (dates saisies) : seuls les contenus publiés pendant cette semaine sont proposés et vont dans le magazine.
+  const span = () => { const a = ($('#e-a') || {}).value || e.date_debut || ''; return { a, b: ($('#e-b') || {}).value || e.date_fin || (a ? addDays(a, 6) : '') }; };
+  const inW = it => { const { a, b } = span(), d = String(it.date_publication || '').slice(0, 10); return !a || (!!d && d >= a && d <= b); };
+  let pv = null;
+  const preview = () => {
+    if (!pv) return; const { a, b } = span();
+    if (!a) return pv({}, [], 'Indique la date de début de l’édition pour voir le magazine.');
+    const { une, rest } = magItems(a, b, ids, e.contenu_une_id);
+    pv({ a, b, title: $('#e-t').value.trim(), edito: $('#e-x').value.trim(), cols: 2 }, une ? [une].concat(rest).map(magArticle) : [], 'Aucun contenu publié cette semaine-là : le magazine est vide.');
+  };
   const draw = () => {
-    $('#ed-items').innerHTML = ids.map((cid, k) => { const it = itemById(cid); if (!it) return ''; return `<li draggable="true" data-id="${h(cid)}"><span class="muted">⋮⋮</span>${thumb(it, 160)}<div><b class="disp">${k + 1}. ${h(it.titre)}</b>${e.contenu_une_id === cid ? ' <span class="badge b-urg">À la une</span>' : ''}<div class="small muted">${h(stOf(it.statut))} · ${h(it.support || 'NEWS + TV')}</div></div><div style="display:flex;gap:4px"><button class="btn sm alt" data-une="${h(cid)}" title="À la une">★</button><button class="btn sm alt" data-out="${h(cid)}" aria-label="Retirer">✕</button></div></li>`; }).join('') || '<li class="muted" style="display:block;cursor:default">Ajoute des contenus à cette édition.</li>';
+    preview();
+    $('#ed-items').innerHTML = ids.map((cid, k) => { const it = itemById(cid); if (!it) return ''; return `<li draggable="true" data-id="${h(cid)}"><span class="muted">⋮⋮</span>${thumb(it, 160)}<div><b class="disp">${k + 1}. ${h(it.titre)}</b>${e.contenu_une_id === cid ? ' <span class="badge b-urg">À la une</span>' : ''}<div class="small muted">${h(stOf(it.statut))} · ${h(it.support || 'NEWS + TV')}${it.date_publication ? ' · publié le ' + h(fmtD(it.date_publication.slice(0, 10))) : ''}${(why => why ? ` · <b style="color:var(--red,#D20014)">${why} : pas dans le magazine</b>` : '')(!inW(it) ? (it.date_publication ? 'publié hors de cette semaine' : 'sans date de publication') : !['Programmé', 'Publié'].includes(stOf(it.statut)) ? 'pas encore validé' : '')}</div></div><div style="display:flex;gap:4px"><button class="btn sm alt" data-une="${h(cid)}" title="À la une">★</button><button class="btn sm alt" data-out="${h(cid)}" aria-label="Retirer">✕</button></div></li>`; }).join('') || '<li class="muted" style="display:block;cursor:default">Ajoute des contenus à cette édition.</li>';
     dnd($$('#ed-items li[draggable]'), $$('#ed-items li[draggable]'), (dragId, z) => { const from = ids.indexOf(dragId), to = ids.indexOf(z.dataset.id); if (from < 0 || to < 0 || from === to) return; ids.splice(to, 0, ids.splice(from, 1)[0]); draw(); });
-    $$('[data-out]').forEach(b => b.onclick = () => { ids = ids.filter(x => x !== b.dataset.out); draw(); });
-    $$('[data-une]').forEach(b => b.onclick = () => { e.contenu_une_id = b.dataset.une; draw(); });
-    const avail = S.db.items.filter(i => !yes(i.archive) && !ids.includes(i.id)).sort((a, b) => String(b.date_publication || '').localeCompare(String(a.date_publication || '')));
-    $('#ed-add').innerHTML = '<option value="">+ Ajouter un contenu…</option>' + avail.map(i => `<option value="${h(i.id)}">${h(i.titre)} (${h(stOf(i.statut))})</option>`).join('');
+    $$('#ed-items [data-out]').forEach(b => b.onclick = () => { ids = ids.filter(x => x !== b.dataset.out); draw(); });
+    $$('#ed-items [data-une]').forEach(b => b.onclick = () => { e.contenu_une_id = b.dataset.une; draw(); });
+    const avail = S.db.items.filter(i => !ids.includes(i.id) && norm(catOf(i.categorie).id) !== 'horoscope' && inW(i) && (span().a || !yes(i.archive))).sort((a, b) => String(a.date_publication || '').localeCompare(String(b.date_publication || '')));
+    $('#ed-add').innerHTML = `<option value="">${avail.length ? '+ Ajouter un contenu publié cette semaine…' : 'Aucun autre contenu publié cette semaine'}</option>` + avail.map(i => `<option value="${h(i.id)}">${h(i.titre)} (${h(stOf(i.statut))}${i.date_publication ? ', ' + h(fmtD(i.date_publication.slice(0, 10))) : ''})</option>`).join('');
   };
   $('#app').innerHTML = `<div class="wrap">
     <div class="head"><div><button class="linkbtn" id="ed-back">← Éditions</button><h1 style="margin-top:8px">${h(e.titre)}</h1></div>
       <div class="tools"><button class="btn alt" id="ed-magz" title="Tout ce qui a été diffusé pendant cette édition, en PDF ou en newsletter">Magazine</button><button class="btn alt" id="ed-prev">Aperçu TV</button><button class="btn" id="ed-save">Enregistrer</button></div></div>
-    <div style="display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start" class="edgrid">
+    <div class="ed-layout"><div style="display:grid;gap:24px;align-content:start">
       <section class="panel" style="display:grid;gap:12px">
         <div class="field"><label for="e-t">Titre</label><input id="e-t" class="inp" value="${h(e.titre)}"></div>
         <div class="grid2"><div class="field"><label for="e-a">Début</label><input type="date" id="e-a" class="inp" value="${h(e.date_debut)}"></div><div class="field"><label for="e-b">Fin</label><input type="date" id="e-b" class="inp" value="${h(e.date_fin)}"></div></div>
@@ -1410,9 +1454,13 @@ function vEdition(id) {
         <div class="field"><label for="e-x">Texte éditorial (Magazine)</label><textarea id="e-x" class="inp" rows="4">${h(e.texte_editorial)}</textarea></div>
         <button class="btn dgr sm" id="ed-del" style="justify-self:start">Supprimer l’édition</button>
       </section>
-      <section><div class="toolbar"><select class="inp" id="ed-add" style="flex:1"></select></div><ul class="ed-items" id="ed-items"></ul><p class="small muted" style="margin-top:8px">Glisse les lignes pour changer l’ordre de passage.</p></section>
+      <section><div class="toolbar"><select class="inp" id="ed-add" style="flex:1"></select></div><ul class="ed-items" id="ed-items"></ul><p class="small muted" style="margin-top:8px">Glisse les lignes pour changer l’ordre de passage. Seuls les contenus publiés pendant la semaine de l’édition vont dans le magazine.</p></section></div>
+      <section class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu du magazine</p><div class="mz-frame" id="ed-mzbox"><iframe title="Aperçu du magazine de l’édition"></iframe></div><p class="small muted" style="margin-top:8px">Se met à jour à chaque changement. « Magazine » (en haut) permet d’affiner le magazine puis de le télécharger.</p></section>
     </div></div>`;
+  pv = magPreview($('#ed-mzbox'));
   draw();
+  ['#e-t', '#e-x'].forEach(s => $(s).addEventListener('input', preview));
+  ['#e-a', '#e-b'].forEach(s => $(s).addEventListener('change', draw));
   $('#ed-add').onchange = ev => { if (ev.target.value) { ids.push(ev.target.value); draw(); } };
   $('#ed-back').onclick = () => { S.edOpen = null; vEditions(); };
   const collect = () => Object.assign({}, e, { titre: $('#e-t').value.trim(), date_debut: $('#e-a').value, date_fin: $('#e-b').value, numero_semaine: $('#e-a').value ? String(weekNum($('#e-a').value)) : e.numero_semaine, statut: $('#e-s').value, texte_editorial: $('#e-x').value, contenus_ordonnes: ids.join(';'), publie_le: ['Publiée'].includes($('#e-s').value) && !e.publie_le ? isoMin(new Date()) : e.publie_le || '' });
