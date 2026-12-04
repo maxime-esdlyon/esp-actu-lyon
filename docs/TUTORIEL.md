@@ -26,10 +26,9 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 
 | Rubrique | À quoi elle sert | Pour |
 |---|---|---|
-| **Accueil** | Compteurs par statut, contenus à relire, propositions de la veille, mini-aperçu de l'écran, temps forts | Les deux |
+| **Accueil** | Compteurs par statut, contenus à relire, propositions de la veille (avec la date de l'événement en jaune), mini-aperçu de l'écran, temps forts | Les deux |
 | **Contenus** | Vue **Colonnes** (glisser une carte pour changer son statut) ou **Liste** (recherche et filtres) | Les deux |
-| **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; « À placer » = contenus sans date | Les deux |
-| **Temps forts** | Jurys, partiels, événements ; « Afficher sur l'écran TV » oui/non | Écran TV |
+| **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; 📅 = date d'un événement ; « À placer » = contenus sans date. À droite, les **temps forts** (jurys, partiels, événements) : « + Ajouter », clic pour modifier, « TV » = affiché sur l'écran | Les deux |
 | **Flash Info** | Messages prioritaires, immédiats ou programmés | Écran TV |
 | **Diffusion TV** | Aperçu exact de l'écran (avec date simulée), **Écrans de la boucle** (ordre ▲ ▼, infos réunies), publication, accès, réglages | Écran TV |
 | **Éditions** | Le **magazine de chaque semaine** : contenus publiés pendant ses dates, ordre, une, retouches, contenus « magazine seulement », PDF et newsletter | Magazine |
@@ -59,9 +58,11 @@ Un contenu qui reste plusieurs semaines à l'écran ne paraît qu'une fois dans 
 
 Brouillon → À traiter → À valider → **Programmé** → **Publié**
 
-Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée sont archivés automatiquement.
+Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Les cartes montrent la date de l'événement en jaune (📅) quand elle est connue. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée sont archivés automatiquement.
 
 Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu.
+
+**Propositions de la veille** (chaque lundi, en « À traiter ») : la pastille jaune 📅 donne la date qui compte, celle de l'événement (ou « jusqu'au … » pour une exposition en cours ou un concours), et non la date de la veille, rappelée en petit (« proposé le … »). Une étiquette signale « Dans 3 j », « Se termine bientôt » ou « Date passée ».
 
 ## 5. Remplir la fiche d'un contenu
 
@@ -75,7 +76,7 @@ Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran com
   - *Culture créative* : l'inspiration et la veille (expos, festivals, concours, comptes à suivre, tendances design, pub, vidéo).
   Ces phrases se modifient dans l'onglet « Catégories » du Google Sheet, colonne « description ».
 - **Priorité**, **support** (NEWS + TV, TV ou NEWS : voir partie 3), **responsable**.
-- **Programmation** : publication (elle décide aussi de la semaine du magazine), expiration (toujours en mettre une pour un événement), date de l'événement (alimente l'agenda de la semaine).
+- **Programmation** : publication (elle décide aussi de la semaine du magazine), expiration (toujours en mettre une pour un événement), date de l'événement (alimente l'agenda de la semaine). La date de l'événement s'affiche en jaune (📅) sur les cartes, dans l'Accueil et dans le Calendrier.
 - **Écran TV**
   - *Format* : Normal (une info par écran ; pour en mettre 2 ou 3 ensemble, voir « Écrans de la boucle » partie 6) ou Photo plein écran.
   - *Filtre coloré ESP* : non par défaut (couleurs d'origine) ou oui (photo teintée à la couleur de la catégorie).
