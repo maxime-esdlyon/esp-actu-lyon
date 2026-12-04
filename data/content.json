@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-04T09:22:51.954Z",
+ "generatedAt": "2026-12-04T09:42:33.754Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -91,6 +91,28 @@
    "order": "",
    "group": "",
    "text": "Bélier : Un mail « urgent » arrive jeudi. Tu le gères en un éclair.\nTaureau : Le brief change mercredi. Ta patience paiera.\nGémeaux : Deux plannings se croisent mardi. Tu jongleras avec brio.\nCancer : Un compliment de ton tuteur t’attend. Il est mérité.\nLion : Tu présentes vendredi. Le bon moment pour briller.\nVierge : Un fichier bien rangé te sauve la mise mardi. Bravo, toi.\nBalance : Mercredi, un choix à faire. Ton instinct a raison.\nScorpion : Une info de couloir te met sur une piste. Elle est bonne.\nSagittaire : Un déplacement imprévu. Une belle opportunité.\nCapricorne : Une tâche en plus dès lundi. Elle te fera grandir.\nVerseau : Ton idée folle passe en réunion. Elle fera mouche.\nPoissons : Vendredi, le week-end sent bon. Tu l’auras bien mérité."
+  },
+  {
+   "id": "p-20261130-1",
+   "title": "D&AD New Blood Awards 2027 : des briefs de marques à relever",
+   "chapo": "Envie d’étoffer ton portfolio ? Un concours créatif international propose des briefs signés par des marques.",
+   "resume": "Pour 2027, D&AD publie 18 briefs destinés aux jeunes talents de la création, en formation ou en début de parcours. La date limite de dépôt est fixée au 11 mars 2027 à 17 h (GMT).",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "https://www.dandad.org/awards/new-blood-awards",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/1ZdFUJU2SF2QkWSjz4u8qBI9u9lpNntms.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-04",
+   "exp": "2027-03-12",
+   "evt": "",
+   "order": "",
+   "group": ""
   },
   {
    "id": "p-20261130-3",
