@@ -226,12 +226,15 @@ function vBlocs(s, i) {
   // Même taille pour tous les noms (celle du plus long), pour qu'ils soient alignés
   const longest = bl.reduce((a, b) => b.title.length > a.length ? b.title : a, '');
   const hs = fitTitle(longest, n === 3 ? [[11, 38], [18, 32], [999, 28]] : [[20, 46], [36, 40], [999, 34]]);
-  return `<div class="bento blocs n${n}">
+  // Zone de texte et taille de la phrase selon la plus longue (120 caractères max dans l'outil) : la phrase s'affiche toujours en entier.
+  const lt = Math.max(0, ...bl.map(b => String(b.text || '').length));
+  const [, th, pf] = (n === 3 ? [[60, 250, 28], [90, 300, 27], [999, 350, 26]] : [[999, 250, 30]]).find(([max]) => lt <= max);
+  return `<div class="bento blocs n${n}" style="--txth:${th}px;--pfs:${pf}px">
     <div class="tile head">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 80], [60, 66], [999, 56]])}px">${esc(it.title)}</h2></div>${qr(it, true)}</div>
     ${bl.map((b, k) => {
       const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: true, image: b.image }; // photo toujours entière (affiches, visuels) sur fond flou
       const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
-      return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${hs}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(b.text)}</p>` : ''}</div>${q}</div></div>`;
+      return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${hs}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(String(b.text).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>${q}</div></div>`;
     }).join('')}
   </div>`;
 }
