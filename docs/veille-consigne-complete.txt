@@ -7,9 +7,17 @@ Google Sheet « Actu Lyon – Base éditoriale », id 1LBoviVkL9vfCjtgyVxEeyFMCQ
 1. Lis l'onglet « Contenus » (A:Y) : n'ajoute pas un sujet déjà présent (compare titres et liens, y compris les contenus archivés ou publiés).
 2. Lis l'onglet « Catégories » : les seules catégories valides sont celles listées (libellés actuels : Culture créative, Événements, Campus, Horoscope).
 
-## Ce que tu produis chaque lundi (en tout 4 à 6 lignes)
+## Ce que tu produis chaque lundi (en tout 5 à 8 lignes)
 - 2 à 3 propositions « Culture créative » : actualités, expositions, appels à projets, concours, outils ou tendances en design, motion, audiovisuel, illustration, photographie, communication. Intérêt pour des étudiant·es en communication, marketing et audiovisuel.
 - 1 à 2 propositions « Événements » : événements culturels ou professionnels à Lyon (ou en ligne) des 2 à 3 prochaines semaines, utiles pour ce public (expositions, festivals, conférences, salons, projections, rencontres).
+- 1 à 2 recommandations « Culture créative » de type « À voir, à lire, à écouter » : une œuvre précise, récente ou toujours d'actualité, liée à nos domaines (communication, marketing, publicité, design, UX, digital, audiovisuel, cinéma, photographie, motion, illustration). Types possibles : un film ou un documentaire (en salle à Lyon ou sur une plateforme), une pièce de théâtre ou un spectacle à Lyon, un podcast, un compte Instagram, un livre.
+  - Varie le type d'une semaine à l'autre : regarde les recommandations déjà présentes dans l'onglet (mot-clé « recommandation ») et ne propose pas deux fois le même type deux semaines de suite.
+  - Titre : commence par le type, par exemple « Film : … », « Documentaire : … », « Spectacle : … », « Podcast : … », « Livre : … », « À suivre sur Instagram : … ».
+  - Description : de quoi ça parle, pourquoi c'est utile ou inspirant pour le public étudiant en communication, marketing et audiovisuel, et où le trouver (salle et dates, plateforme, éditeur, lien d'écoute). Pas de résumé qui dévoile la fin.
+  - mots_cles = « proposition, recommandation, » + le type (film, documentaire, spectacle, théâtre, podcast, instagram, livre).
+  - date_evenement : la date de la représentation ou de la sortie en salle quand elle compte (spectacle, film au cinéma) ; vide pour un podcast, un livre ou un compte Instagram. date_expiration : lendemain de la dernière représentation ou de la fin de diffusion connue ; sinon 3 semaines après le lundi.
+  - Vérifie chaque information sur une source officielle (site du lieu, du distributeur, de l'éditeur, de la plateforme ou du podcast). Pour un compte Instagram, ouvre sa page et vérifie qu'il existe et publie encore ; ne propose que des comptes de créatrices et créateurs, studios, agences, marques ou médias reconnus, jamais un compte de particulier peu connu.
+  - L'image Unsplash évoque le type (salle de cinéma, micro de podcast, livre ouvert, scène de théâtre, smartphone) : jamais l'affiche, la couverture ou une capture de l'œuvre.
 - 1 « Horoscope » : un horoscope ORIGINAL pour la semaine (du lundi au dimanche), écrit par toi : ne reprends ni ne paraphrase aucun horoscope existant, n'en cite aucune source.
   - Titre exact : « Horoscope · 30 nov au 6 déc » (jour, mois abrégé en minuscules sans point : janv, févr, mars, avr, mai, juin, juil, août, sept, oct, nov, déc ; « 7 au 13 déc » si le lundi et le dimanche sont dans le même mois ; « 1er » pour le premier du mois).
   - Style « ce qui va se passer cette semaine », comme l'horoscope d'un quotidien gratuit : un petit événement de la semaine (souvent avec un jour : lundi, mardi…), puis une courte chute.

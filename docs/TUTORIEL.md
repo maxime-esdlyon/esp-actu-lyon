@@ -62,7 +62,9 @@ Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour c
 
 Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu.
 
-**Propositions de la veille** (chaque lundi, en « À traiter ») : la pastille jaune 📅 donne la date qui compte, celle de l'événement (ou « jusqu'au … » pour une exposition en cours ou un concours), et non la date de la veille, rappelée en petit (« proposé le … »). Une étiquette signale « Dans 3 j », « Se termine bientôt » ou « Date passée ».
+**Propositions de la veille** (chaque lundi, en « À traiter ») : 2 à 3 idées Culture créative, 1 à 2 événements à Lyon, 1 à 2 recommandations « À voir, à lire, à écouter » (film ou documentaire, pièce de théâtre ou spectacle, podcast, compte Instagram, livre ; le titre commence par le type, par exemple « Podcast : … ») et l'horoscope de la semaine.
+
+Sur chaque proposition, la pastille jaune 📅 donne la date qui compte, celle de l'événement (ou « jusqu'au … » pour une exposition en cours ou un concours), et non la date de la veille, rappelée en petit (« proposé le … »). Une étiquette signale « Dans 3 j », « Se termine bientôt » ou « Date passée ».
 
 ## 5. Remplir la fiche d'un contenu
 
