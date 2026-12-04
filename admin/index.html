@@ -649,6 +649,11 @@ async function save(kind, obj, opts) {
   obj.modifie_par = myName();
   const expected = opts.expected || '';
   obj.modifie_le = isoMin(new Date()) + ':' + pad(new Date().getSeconds());
+  // « Programmé » avec une date de publication arrivée (aujourd'hui ou passée) : directement « Publié »,
+  // sans attendre la publication automatique (qui fait la même bascule toutes les 10 minutes côté serveur).
+  let autoPub = false;
+  if (kind === 'items' && stOf(obj.statut) === 'Programmé' && obj.date_publication && String(obj.date_publication).slice(0, 10) <= today()) { obj.statut = 'Publié'; autoPub = true; }
+  if (kind === 'editions' && norm(obj.statut) === 'programmee' && obj.date_debut && String(obj.date_debut).slice(0, 10) <= today()) { obj.statut = 'Publiée'; autoPub = true; }
   setSync('wait', 'Enregistrement…');
   try {
     const r = await API.save(kind, obj, opts.force ? '' : expected);
@@ -658,6 +663,7 @@ async function save(kind, obj, opts) {
     if (r.rev) S.rev = r.rev;
     setSync('ok', LIVE ? 'Enregistré dans Google Drive' : 'Enregistré (démo)');
     if (r.flashPublished) toast('Flash envoyé à l’écran (apparition sous 30 s à 1 min).');
+    if (autoPub) setTimeout(() => toast('Date de publication atteinte : « ' + (obj.titre || 'contenu') + ' » passe directement en « ' + obj.statut + ' ».'), 900);
     return { ok: true };
   } catch (e) { setSync('bad', 'Dernière modification non enregistrée'); toast('Enregistrement refusé : ' + (e.message || e), true); return { error: e }; }
 }
@@ -845,7 +851,7 @@ function contentsBody() {
       contentsBody();
       const r = await save('items', Object.assign({}, it), { expected: it.modifie_le });
       if (!r.ok) { it.statut = prevSt; it.archive = prevArc; contentsBody(); if (r.conflict) toast('Ce contenu vient d’être modifié par ' + (r.current.modifie_par || 'un·e collègue') + ' : actualise.', true); }
-      else { renderNav(); toast('« ' + it.titre + ' » → ' + (toArc ? 'archivé' : col.dataset.col)); }
+      else { renderNav(); contentsBody(); toast('« ' + it.titre + ' » → ' + (toArc ? 'archivé' : stOf((itemById(id) || it).statut))); }
     });
   }
   bindCommon(el);
