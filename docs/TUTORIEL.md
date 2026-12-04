@@ -58,7 +58,7 @@ Un contenu qui reste plusieurs semaines à l'écran ne paraît qu'une fois dans 
 
 Brouillon → À traiter → À valider → **Programmé** → **Publié**
 
-Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Les cartes montrent la date de l'événement en jaune (📅) quand elle est connue. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée sont archivés automatiquement.
+Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Les cartes montrent la date de l'événement en jaune (📅) quand elle est connue. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée partent automatiquement dans les archives : tout de suite dans l'outil (à l'ouverture et dès l'enregistrement), et dans la base à la publication automatique suivante. Un contenu reste actif le jour de son expiration. Pour en ressortir un, repousse sa date d'expiration.
 
 Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu (vérification toutes les 10 minutes). Si sa date de publication est déjà arrivée quand tu l'enregistres en « Programmé », il passe directement en « Publié ».
 
