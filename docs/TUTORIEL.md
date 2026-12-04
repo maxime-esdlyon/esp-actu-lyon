@@ -60,7 +60,7 @@ Brouillon → À traiter → À valider → **Programmé** → **Publié**
 
 Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Les cartes montrent la date de l'événement en jaune (📅) quand elle est connue. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée sont archivés automatiquement.
 
-Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu.
+Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu (vérification toutes les 10 minutes). Si sa date de publication est déjà arrivée quand tu l'enregistres en « Programmé », il passe directement en « Publié ».
 
 **Propositions de la veille** (chaque lundi, en « À traiter ») : 2 à 3 idées Culture créative, 1 à 2 événements à Lyon, 1 à 2 recommandations « À voir, à lire, à écouter » (film ou documentaire, pièce de théâtre ou spectacle, podcast, compte Instagram, livre ; le titre commence par le type, par exemple « Podcast : … ») et l'horoscope de la semaine.
 
