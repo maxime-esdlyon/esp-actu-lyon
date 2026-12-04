@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-04T09:53:02.777Z",
+ "generatedAt": "2026-12-04T11:02:34.701Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -46,28 +46,6 @@
    "evt": "",
    "order": "",
    "group": "g-p-20261130-3"
-  },
-  {
-   "id": "p-20261123-3",
-   "title": "Fête des Lumières 2026 : 27 œuvres du 5 au 8 décembre",
-   "chapo": "Quatre soirées de créations lumineuses dans toute la ville, un terrain de jeu pour les yeux créatifs.",
-   "resume": "La Fête des Lumières se déroule du 5 au 8 décembre 2026 avec 27 œuvres. Elle est indiquée comme gratuite et ouverte à tous les publics.",
-   "cat": "evenements",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "https://www.lyon.fr/node/952681",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "image": "../media/1qWrhJe8K9ESq8bb8CZZNVfezQjA5TCBY.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-11-25",
-   "exp": "2026-12-09",
-   "evt": "",
-   "order": "",
-   "group": ""
   },
   {
    "id": "h-2026-11-30",
