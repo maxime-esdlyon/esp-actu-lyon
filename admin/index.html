@@ -208,6 +208,9 @@ main{padding-bottom:80px;min-height:70vh}
 .cchip.drag{opacity:.4}
 .ctf{display:block;width:100%;text-align:left;border:0;border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side{display:grid;gap:14px}
+.tfrow{display:grid;grid-template-columns:10px auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;width:100%;border:0;background:var(--paper);border-radius:10px;padding:7px 9px;font:inherit;font-size:13px;cursor:pointer}
+.tfrow i{width:10px;height:10px;border-radius:3px}.tfrow b{white-space:nowrap}.tfrow span:not(.badge){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cchip.ev{background:#FBF8C9;border-style:dashed;cursor:pointer}
 .box{background:var(--soft);border-radius:18px;padding:14px}
 .box h3{font-family:var(--f-display);font-size:18px;margin-bottom:6px}
 .box .stack{display:grid;gap:6px;margin-top:8px}
@@ -221,6 +224,7 @@ main{padding-bottom:80px;min-height:70vh}
 @keyframes slin{from{transform:translateX(30px);opacity:0}}
 .mx{position:absolute;right:16px;top:14px;border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:15px;z-index:2}
 .mbody{padding:30px 30px 34px}
+.kdate{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:13px;line-height:1.2;padding:3px 10px;border-radius:999px;background:#F0EB1E;color:#0E0E0E;white-space:nowrap}
 .mbody h2{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:6px 46px 4px 0}
 /* Magazine : réglages à gauche, aperçu à droite */
 .sheet.wide{width:min(1500px,100%)}
@@ -593,7 +597,7 @@ const S = {
   view: 'dash', contentsMode: 'cols', filters: { q: '', cat: '', st: '', sup: '', arch: false, mine: false },
   calMonth: today().slice(0, 7), edOpen: null, prevDate: '', prevAll: false, openForm: null
 };
-const VIEWS = [['dash', 'Accueil'], ['contents', 'Contenus'], ['calendar', 'Calendrier'], ['tf', 'Temps forts'], ['editions', 'Éditions', 'editeur'], ['flash', 'Flash Info', 'editeur'], ['diffusion', 'Diffusion TV']];
+const VIEWS = [['dash', 'Accueil'], ['contents', 'Contenus'], ['calendar', 'Calendrier'], ['editions', 'Éditions', 'editeur'], ['flash', 'Flash Info', 'editeur'], ['diffusion', 'Diffusion TV']];
 const ROLE_RANK = { contributeur: 0, editeur: 1, admin: 2 };
 const ROLE_LABEL = { contributeur: 'Contributeur·rice', editeur: 'Éditeur·rice', admin: 'Admin' };
 const canRole = r => !r || (ROLE_RANK[S.me.role] || 0) >= ROLE_RANK[r];
@@ -681,7 +685,7 @@ $('#refresh').addEventListener('click', () => loadAll());
 
 function render() {
   renderNav();
-  const fn = { dash: vDash, contents: vContents, calendar: vCalendar, tf: vTf, editions: vEditions, flash: vFlash, diffusion: vDiffusion }[S.view] || vDash;
+  const fn = { dash: vDash, contents: vContents, calendar: vCalendar, tf: vCalendar, editions: vEditions, flash: vFlash, diffusion: vDiffusion }[S.view] || vDash;
   fn();
 }
 
@@ -695,12 +699,31 @@ function thumb(it, size) {
   return `<div class="th ${duo ? 'duo' : ''}" style="--acc:${h(c.couleur)}">${img ? `<img src="${h(img)}" alt="" loading="lazy">` : `<span class="ph">${h((c.libelle || '').slice(0, 1))}</span>`}${g.length ? `<span class="gl">▦ ${g.length}</span>` : ''}</div>`;
 }
 const chipCat = it => { const c = catOf(it.categorie); return `<span class="chip"><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</span>`; };
+// Propositions de la veille du lundi (mot-clé « proposition »).
+const isProp = it => /proposition/i.test(it.mots_cles || '');
+// Date clé d'un contenu : la date de l'événement ; pour une proposition de la veille, la période jusqu'à la veille de l'expiration
+// (la veille fixe l'expiration au lendemain de la fin de l'événement, de l'expo ou de la date limite).
+function keyDate(it) {
+  if (norm(catOf(it.categorie).id) === 'horoscope') return null;
+  const ev = String(it.date_evenement || '').slice(0, 10), end = it.date_expiration && isProp(it) ? addDays(String(it.date_expiration).slice(0, 10), -1) : '';
+  if (ev) return { from: ev, to: end > ev ? end : '', label: end > ev ? fmtD(ev) + ' → ' + fmtD(end) : fmtD(ev) };
+  if (end) return { from: '', to: end, label: 'jusqu’au ' + fmtD(end) };
+  return null;
+}
+const kdChip = it => { const k = keyDate(it); return k ? `<span class="kdate" title="Date de l’événement (ou date limite)">📅 ${h(k.label)}</span>` : ''; };
 function badges(it) {
   const t = today(), out = [];
   if (yes(it.archive)) out.push('<span class="badge b-off">Archivé</span>');
   if (['Urgente', 'Haute'].includes(it.priorite)) out.push(`<span class="badge b-urg">${it.priorite === 'Urgente' ? 'Urgent' : 'Priorité haute'}</span>`);
-  const st = stOf(it.statut);
-  if (it.date_publication && it.date_publication < t && !['Programmé', 'Publié'].includes(st) && !yes(it.archive)) out.push('<span class="badge b-late">En retard</span>');
+  const st = stOf(it.statut), kd = isProp(it) && !['Programmé', 'Publié'].includes(st) ? keyDate(it) : null;
+  // Proposition de la veille pas encore validée : on compte par rapport à la date de l'événement, pas à la date de la veille.
+  if (kd) {
+    const last = kd.to || kd.from, n = kd.from ? diffDays(t, kd.from) : null;
+    if (last < t && !yes(it.archive)) out.push('<span class="badge b-late">Date passée</span>');
+    else if (n !== null && n >= 0 && n <= 7) out.push(`<span class="badge b-soon">${n === 0 ? 'Aujourd’hui' : 'Dans ' + n + ' j'}</span>`);
+    else if (!kd.from && diffDays(t, kd.to) <= 7) out.push('<span class="badge b-soon">Se termine bientôt</span>');
+  }
+  else if (it.date_publication && it.date_publication < t && !['Programmé', 'Publié'].includes(st) && !yes(it.archive)) out.push('<span class="badge b-late">En retard</span>');
   else if (it.date_publication && diffDays(t, it.date_publication) === 1 && !['Programmé', 'Publié'].includes(st)) out.push('<span class="badge b-soon">J-1</span>');
   if (it.date_expiration && it.date_expiration < t) out.push('<span class="badge b-off">Expiré</span>');
   if (isTV(it) && onScreenNow(it)) out.push('<span class="badge b-tv" title="Visible sur l’écran TV">● À l’écran</span>');
@@ -727,7 +750,7 @@ function vDash() {
   const t = today();
   const tfs = S.db.tempsForts.filter(x => (x.date_fin || x.date_debut) >= t).sort((a, b) => a.date_debut.localeCompare(b.date_debut)).slice(0, 5);
   const fl = S.db.flashes.filter(flashActive);
-  const li = it => `<li data-open="${h(it.id)}">${thumb(it, 200)}<div><div class="t">${h(it.titre)}</div><div class="meta">${chipCat(it)} <span class="small muted">${h(stOf(it.statut))}${it.date_publication ? ' · ' + fmtD(it.date_publication) : ''}</span></div></div><span>${badges(it)}</span></li>`;
+  const li = it => `<li data-open="${h(it.id)}">${thumb(it, 200)}<div><div class="t">${h(it.titre)}</div><div class="meta">${chipCat(it)} ${kdChip(it)} <span class="small muted">${h(stOf(it.statut))}${isProp(it) && it.date_creation ? ' · proposé le ' + fmtD(String(it.date_creation).slice(0, 10)) : it.date_publication ? ' · ' + fmtD(it.date_publication) : ''}</span></div></div><span>${badges(it)}</span></li>`;
   $('#app').innerHTML = `<div class="wrap">
     <div class="head"><div><p class="kicker">${h(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Bonjour${S.me.name ? ' ' + h(S.me.name.split(' ')[0]) : ''}</h1></div>
       <div class="tools"><button class="btn alt" data-new="1">+ Nouveau contenu</button><button class="btn red ed-only" data-go="flash">⚡ Flash Info</button><button class="btn ed-only" id="d-pub">Publier sur l’écran</button></div></div>
@@ -743,7 +766,7 @@ function vDash() {
           <div class="mini" id="d-mini"></div><p class="small muted" style="margin-top:8px">${live.length} contenu${live.length > 1 ? 's' : ''} à l’écran aujourd’hui${fl.length ? ` · <b style="color:var(--red)">${fl.length} flash actif</b>` : ''}.</p></section>
         <section class="panel k"><h2 class="disp" style="font-size:22px;color:var(--yellow)">Temps forts</h2>
           ${tfs.length ? `<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px">${tfs.map(x => `<li style="display:grid;grid-template-columns:88px 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><b class="disp">${fmtD(x.date_debut)}</b><span>${h(x.titre)} ${yes(x.afficher_tv) ? '<span class="badge b-tv">TV</span>' : ''}</span></li>`).join('')}</ul>` : '<p style="opacity:.7;margin-top:8px">Aucun temps fort à venir.</p>'}
-          <button class="btn sm yel" style="margin-top:14px" data-go="tf">Gérer les temps forts</button></section>
+          <button class="btn sm yel" style="margin-top:14px" data-go="calendar">Gérer les temps forts</button></section>
       </div>
     </div></div>`;
   bindCommon();
@@ -801,7 +824,7 @@ function contentsBody() {
     el.innerHTML = `<p class="small muted" style="margin-bottom:8px">${rows.length} contenu${rows.length > 1 ? 's' : ''}</p>` + (rows.length ? `<div class="rows">${rows.map(it => `
       <div class="rowc ${yes(it.archive) ? 'arch' : ''}" data-open="${h(it.id)}">${thumb(it, 200)}
         <div><button class="t" type="button" data-open="${h(it.id)}">${h(it.titre || '(sans titre)')}</button>
-          <div class="meta">${chipCat(it)}<span class="chip"><i style="background:${ST_COL[stOf(it.statut)]}"></i>${h(stOf(it.statut))}</span><span class="chip">${h(it.support || 'NEWS + TV')}</span>${badges(it)}</div></div>
+          <div class="meta">${chipCat(it)}<span class="chip"><i style="background:${ST_COL[stOf(it.statut)]}"></i>${h(stOf(it.statut))}</span><span class="chip">${h(it.support || 'NEWS + TV')}</span>${kdChip(it)}${badges(it)}</div></div>
         <div class="dates">${it.date_publication ? 'Publication ' + fmtD(it.date_publication) : 'Sans date'}${it.date_expiration ? '<br>Jusqu’au ' + fmtD(it.date_expiration) : ''}${it.responsable ? '<br>Resp. ' + h(it.responsable) : ''}</div>
         <div class="acts"><button class="btn sm alt" data-dup="${h(it.id)}">Dupliquer</button><button class="btn sm alt" data-arc="${h(it.id)}">${yes(it.archive) ? 'Désarchiver' : 'Archiver'}</button></div>
       </div>`).join('')}</div>` : `<div class="empty"><p>${S.db.items.length ? 'Aucun contenu ne correspond à ces filtres.' : 'La base est vide : crée un premier contenu.'}</p></div>`);
@@ -811,7 +834,7 @@ function contentsBody() {
     el.innerHTML = `<div class="board" style="--n:${cols.length}">${cols.map(st => { const l = st === 'Archive' ? rows.filter(i => yes(i.archive)) : rows.filter(i => !yes(i.archive) && stOf(i.statut) === st); return `
       <section class="col" data-col="${h(st)}"><header><span><i class="sdot" style="background:${ST_COL[st] || '#bdb9ad'}"></i>${h(st)}</span><span>${l.length}</span></header>
       <div class="cards">${l.map(it => `<article class="card" draggable="true" data-id="${h(it.id)}">${thumb(it, 300)}<h3 data-open="${h(it.id)}">${h(it.titre || '(sans titre)')}</h3>
-        <div class="meta">${chipCat(it)}${it.date_publication ? `<span class="small muted">${fmtD(it.date_publication)}</span>` : ''}${it.responsable ? `<span class="av" title="${h(it.responsable)}">${h(initials(it.responsable))}</span>` : ''}${badges(it)}</div></article>`).join('')}</div></section>`; }).join('')}</div>
+        <div class="meta">${chipCat(it)}${kdChip(it) || (it.date_publication ? `<span class="small muted">${fmtD(it.date_publication)}</span>` : '')}${it.responsable ? `<span class="av" title="${h(it.responsable)}">${h(initials(it.responsable))}</span>` : ''}${badges(it)}</div></article>`).join('')}</div></section>`; }).join('')}</div>
       <p class="small muted">Glisse une carte dans une autre colonne pour changer son statut${S.filters.arch ? ', dans « Archive » pour l’archiver, ou hors de « Archive » pour la ressortir' : ''}. Les contenus expirés sont archivés automatiquement.</p>`;
     dnd($$('.card', el), $$('.col', el), async (id, col) => {
       const it = itemById(id); if (!it) return;
@@ -1114,8 +1137,12 @@ function vCalendar() {
   const tfOn = d => S.db.tempsForts.filter(x => x.date_debut && x.date_debut <= d && (x.date_fin || x.date_debut) >= d);
   const flOn = d => S.db.flashes.filter(f => f.debut && f.debut.slice(0, 10) === d && norm(f.statut) !== 'archive');
   const eds = S.db.editions;
+  // Liste des temps forts (à venir, puis passés repliés) : un clic ouvre la fiche
+  const tfs = S.db.tempsForts.slice().sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)));
+  const tfUp = tfs.filter(x => (x.date_fin || x.date_debut) >= t), tfPast = tfs.filter(x => (x.date_fin || x.date_debut) < t).reverse();
+  const tfRow = x => `<button type="button" class="tfrow" data-tf="${h(x.id)}"><i style="background:${TF_COL[x.couleur] || '#D20014'}"></i><b>${fmtD(x.date_debut)}${x.date_fin && x.date_fin !== x.date_debut ? ' → ' + fmtD(x.date_fin) : ''}</b><span>${h(x.titre)}</span>${yes(x.afficher_tv) ? '<span class="badge b-tv">TV</span>' : ''}</button>`;
   $('#app').innerHTML = `<div class="wrap" style="max-width:1600px">
-    <div class="head"><div><p class="kicker">Programmation</p><h1>${MOIS[mo - 1]} ${y}</h1></div>
+    <div class="head"><div><p class="kicker">Calendrier et temps forts</p><h1>${MOIS[mo - 1]} ${y}</h1></div>
       <div class="tools"><button class="btn alt sm" id="m-prev">◀</button><button class="btn alt sm" id="m-today">Aujourd’hui</button><button class="btn alt sm" id="m-next">▶</button><button class="btn sm alt ed-only" id="tf-new">+ Temps fort</button><button class="btn sm" data-new="1">+ Contenu</button></div></div>
     <div class="cal-layout"><div class="cal">
       <div class="cal-h">Sem.</div>${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map(d => `<div class="cal-h">${d}</div>`).join('')}
@@ -1128,20 +1155,26 @@ function vCalendar() {
             <div class="dn"><span>${+d.slice(8)}</span><button class="plus" data-new="1" data-date="${d}" aria-label="Ajouter le ${d}">+</button></div>
             ${tfOn(d).map(x => `<button class="ctf" data-tf="${h(x.id)}" style="background:${TF_COL[x.couleur] || '#D20014'};color:${['Jaune', 'Lavande'].includes(x.couleur) ? '#0E0E0E' : '#fff'}" title="${h(x.titre)}">${h(x.titre)}</button>`).join('')}
             ${flOn(d).map(f => `<span class="cchip fl" data-fl="${h(f.id)}"><i style="background:var(--red)"></i><span>⚡ ${h(f.titre)}</span></span>`).join('')}
+            ${its.filter(i => i.date_evenement && String(i.date_evenement).slice(0, 10) === d && i.date_publication !== d && norm(catOf(i.categorie).id) !== 'horoscope').map(i => `<span class="cchip ev" data-open="${h(i.id)}" title="Date de l’événement : ${h(i.titre)}"><span>📅 ${h(i.titre)}</span></span>`).join('')}
             ${its.filter(i => i.date_publication === d).map(i => `<span class="cchip" draggable="true" data-id="${h(i.id)}" data-open="${h(i.id)}" title="${h(i.titre)} · ${h(stOf(i.statut))}"><i style="background:${h(catOf(i.categorie).couleur)}"></i><span>${h(i.titre)}</span><b class="sdot" style="background:${ST_COL[stOf(i.statut)]};margin:0"></b></span>`).join('')}
           </div>`).join('');
       }).join('')}
     </div>
     <aside class="side">
+      <div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">Temps forts</h3><button class="btn sm ed-only" id="tf-new2">+ Ajouter</button></div>
+        <p class="small muted" style="margin-top:4px">Jurys, partiels, événements. « TV » = affiché sur l’écran (3 prochaines semaines et à côté de l’horoscope). Clique pour modifier.</p>
+        <div class="stack">${tfUp.map(tfRow).join('') || '<span class="small muted">Aucun temps fort à venir.</span>'}</div>
+        ${tfPast.length ? `<details style="margin-top:8px"><summary class="small muted">Passés (${tfPast.length})</summary><div class="stack">${tfPast.map(tfRow).join('')}</div></details>` : ''}</div>
       <div class="box drop" data-day=""><h3>À placer</h3><p class="small muted">Contenus sans date. Glisse-les sur un jour pour les programmer (et ici pour retirer la date).</p>
         <div class="stack">${unplaced.map(i => `<span class="cchip" draggable="true" data-id="${h(i.id)}" data-open="${h(i.id)}"><i style="background:${h(catOf(i.categorie).couleur)}"></i><span>${h(i.titre)}</span></span>`).join('') || '<span class="small muted">Tout est placé.</span>'}</div></div>
-      <div class="box"><h3>Légende</h3><div class="stack small">${STATUTS.map(s => `<span><i class="sdot" style="background:${ST_COL[s]}"></i>${s}</span>`).join('')}<span>★ semaine avec un temps fort</span><span>⚡ flash programmé</span></div></div>
+      <div class="box"><h3>Légende</h3><div class="stack small">${STATUTS.map(s => `<span><i class="sdot" style="background:${ST_COL[s]}"></i>${s}</span>`).join('')}<span>★ semaine avec un temps fort</span><span>📅 date d’un événement</span><span>⚡ flash programmé</span></div></div>
     </aside></div></div>`;
   bindCommon();
   $('#m-prev').onclick = () => { const d = new Date(y, mo - 2, 1); S.calMonth = isoDay(d).slice(0, 7); vCalendar(); };
   $('#m-next').onclick = () => { const d = new Date(y, mo, 1); S.calMonth = isoDay(d).slice(0, 7); vCalendar(); };
   $('#m-today').onclick = () => { S.calMonth = today().slice(0, 7); vCalendar(); };
   $('#tf-new').onclick = () => openTf();
+  if ($('#tf-new2')) $('#tf-new2').onclick = () => openTf();
   $$('[data-tf]').forEach(b => b.onclick = () => openTf(b.dataset.tf));
   $$('[data-fl]').forEach(b => b.onclick = () => { go('flash'); setTimeout(() => openFlashForm(b.dataset.fl), 0); });
   $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; go('editions'); });
@@ -1161,23 +1194,7 @@ function vCalendar() {
 /* =====================================================================
    Temps forts
    ===================================================================== */
-function vTf() {
-  const t = today();
-  const list = S.db.tempsForts.slice().sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)));
-  const up = list.filter(x => (x.date_fin || x.date_debut) >= t), past = list.filter(x => (x.date_fin || x.date_debut) < t);
-  const row = x => `<li data-tf="${h(x.id)}" style="display:grid;grid-template-columns:14px 150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px;border-top:1px solid var(--line);cursor:pointer">
-    <i style="width:14px;height:14px;border-radius:4px;background:${TF_COL[x.couleur] || '#D20014'}"></i><b class="disp">${fmtD(x.date_debut)}${x.date_fin && x.date_fin !== x.date_debut ? ' → ' + fmtD(x.date_fin) : ''}</b>
-    <span>${h(x.titre)}${x.note ? `<br><span class="small muted">${h(x.note)}</span>` : ''}</span>
-    <span>${yes(x.afficher_tv) ? '<span class="badge b-tv">Affiché sur la TV</span>' : '<span class="badge b-off">Interne</span>'}</span></li>`;
-  $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">Calendrier</p><h1>Temps forts</h1></div><div class="tools"><button class="btn ed-only" id="tf-new">+ Temps fort</button></div></div>
-    <p class="muted" style="max-width:70ch;margin-bottom:16px">Jurys, partiels, événements : des repères pour l’équipe. Ceux marqués « Afficher sur l’écran TV » apparaissent dans l’écran « Temps forts » (3 prochaines semaines) et à côté de l’horoscope. Les notes ne sont jamais affichées.</p>
-    <section class="panel"><h2 class="disp" style="font-size:20px">À venir</h2><ul style="list-style:none;padding:0;margin:8px 0 0">${up.map(row).join('') || '<li class="muted">Aucun.</li>'}</ul></section>
-    ${past.length ? `<details style="margin-top:18px"><summary class="muted">Passés (${past.length})</summary><ul style="list-style:none;padding:0;margin:8px 0 0">${past.reverse().map(row).join('')}</ul></details>` : ''}
-  </div>`;
-  $('#tf-new').onclick = () => openTf();
-  $$('[data-tf]').forEach(b => b.onclick = () => openTf(b.dataset.tf));
-}
+// Les temps forts se gèrent dans le Calendrier (panneau de droite) : l'ancienne page « Temps forts » est retirée.
 function openTf(id) {
   const base = id ? S.db.tempsForts.find(x => x.id === id) : null;
   const v = Object.assign({ id: uid('t'), couleur: 'Rouge', afficher_tv: 'NON' }, base || {});
