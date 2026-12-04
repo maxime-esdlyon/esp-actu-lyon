@@ -618,6 +618,9 @@ async function loadAll(silent) {
     if (!silent) setSync('wait', 'Chargement…');
     const r = await API.load();
     S.db = Object.assign({ items: [], editions: [], comments: [], tempsForts: [], flashes: [], categories: [], team: [] }, r.db);
+    // Contenus dont la date d'expiration est passée : affichés tout de suite dans les archives
+    // (le serveur les archive dans la base à la publication automatique suivante, toutes les 10 minutes).
+    S.db.items.forEach(it => { if (isExpired(it)) it.archive = 'OUI'; });
     S.me = r.me || S.me; S.settings = r.settings || {}; S.media = r.media || {}; S.rev = r.rev;
     if (!S.me.name) { const t = S.db.team.find(p => p.email && norm(p.email) === norm(S.me.email)); if (t) S.me.name = t.nom; }
     if (!S.me.name) S.me.name = localStorage.getItem('espActu.me') || '';
@@ -651,7 +654,9 @@ async function save(kind, obj, opts) {
   obj.modifie_le = isoMin(new Date()) + ':' + pad(new Date().getSeconds());
   // « Programmé » avec une date de publication arrivée (aujourd'hui ou passée) : directement « Publié »,
   // sans attendre la publication automatique (qui fait la même bascule toutes les 10 minutes côté serveur).
-  let autoPub = false;
+  let autoPub = false, autoArc = false;
+  // Date d'expiration passée : le contenu part dans les archives dès l'enregistrement.
+  if (kind === 'items' && isExpired(obj)) { obj.archive = 'OUI'; autoArc = true; }
   if (kind === 'items' && stOf(obj.statut) === 'Programmé' && obj.date_publication && String(obj.date_publication).slice(0, 10) <= today()) { obj.statut = 'Publié'; autoPub = true; }
   if (kind === 'editions' && norm(obj.statut) === 'programmee' && obj.date_debut && String(obj.date_debut).slice(0, 10) <= today()) { obj.statut = 'Publiée'; autoPub = true; }
   setSync('wait', 'Enregistrement…');
@@ -663,7 +668,8 @@ async function save(kind, obj, opts) {
     if (r.rev) S.rev = r.rev;
     setSync('ok', LIVE ? 'Enregistré dans Google Drive' : 'Enregistré (démo)');
     if (r.flashPublished) toast('Flash envoyé à l’écran (apparition sous 30 s à 1 min).');
-    if (autoPub) setTimeout(() => toast('Date de publication atteinte : « ' + (obj.titre || 'contenu') + ' » passe directement en « ' + obj.statut + ' ».'), 900);
+    if (autoArc) setTimeout(() => toast('Date d’expiration passée : « ' + (obj.titre || 'contenu') + ' » est archivé. Pour le ressortir, repousse sa date d’expiration.'), 900);
+    else if (autoPub) setTimeout(() => toast('Date de publication atteinte : « ' + (obj.titre || 'contenu') + ' » passe directement en « ' + obj.statut + ' ».'), 900);
     return { ok: true };
   } catch (e) { setSync('bad', 'Dernière modification non enregistrée'); toast('Enregistrement refusé : ' + (e.message || e), true); return { error: e }; }
 }
@@ -705,6 +711,8 @@ function thumb(it, size) {
   return `<div class="th ${duo ? 'duo' : ''}" style="--acc:${h(c.couleur)}">${img ? `<img src="${h(img)}" alt="" loading="lazy">` : `<span class="ph">${h((c.libelle || '').slice(0, 1))}</span>`}${g.length ? `<span class="gl">▦ ${g.length}</span>` : ''}</div>`;
 }
 const chipCat = it => { const c = catOf(it.categorie); return `<span class="chip"><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</span>`; };
+// Expiré : date d'expiration passée (la veille de la date du jour ou avant) et pas encore archivé.
+const isExpired = it => !!it && !yes(it.archive) && !!it.date_expiration && String(it.date_expiration).slice(0, 10) < today();
 // Propositions de la veille du lundi (mot-clé « proposition »).
 const isProp = it => /proposition/i.test(it.mots_cles || '');
 // Date clé d'un contenu : la date de l'événement ; pour une proposition de la veille, la période jusqu'à la veille de l'expiration
