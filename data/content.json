@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-07T10:42:46.178Z",
+ "generatedAt": "2026-12-07T14:32:24.289Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -238,99 +238,7 @@
    "text": "Bélier : Une deadline avance d’un jour. Tu avais de l’avance.\nTaureau : Ta semaine d’école tombe à pic. Tu recharges les batteries.\nGémeaux : Un client hésite mardi. Ta V2 le convainc.\nCancer : Le brief change vendredi. Ta patience paiera.\nLion : Mercredi, un choix à faire. Ton instinct a raison.\nVierge : Vendredi, le week-end sent bon. Tu l’auras bien mérité.\nBalance : On te demande ton avis jeudi. Ose : il compte.\nScorpion : Le client valide du premier coup mardi. Si, si.\nSagittaire : Un appel client s’éternise vendredi. Ta diplomatie brille.\nCapricorne : Ta prez passe sans bug mercredi. L’équipe applaudit.\nVerseau : Le « on en reparle » devient un « oui » lundi. Enfin.\nPoissons : Ton persona prend vie jeudi. Les maquettes suivent."
   }
  ],
- "tempsForts": [
-  {
-   "id": "t-lyon-7",
-   "title": "Compétition M2",
-   "start": "2027-01-11",
-   "end": "2027-01-15",
-   "color": "Ocre"
-  },
-  {
-   "id": "t-lyon-8",
-   "title": "Digital Event",
-   "start": "2027-01-18",
-   "end": "2027-01-22",
-   "color": "Jaune"
-  },
-  {
-   "id": "t-lyon-12",
-   "title": "Vacances de Noël",
-   "start": "2026-12-21",
-   "end": "2027-01-01",
-   "color": "Encre"
-  },
-  {
-   "id": "t-lyon-27",
-   "title": "Vacances d'hiver (B1 et B2)",
-   "start": "2027-02-22",
-   "end": "2027-02-26",
-   "color": "Encre"
-  },
-  {
-   "id": "t-lyon-38",
-   "title": "Com for Climate",
-   "start": "2027-03-08",
-   "end": "2027-03-12",
-   "color": "Jaune"
-  },
-  {
-   "id": "t-lyon-40",
-   "title": "Cérémonie Com for Climate",
-   "start": "2027-03-18",
-   "end": "",
-   "color": "Jaune"
-  },
-  {
-   "id": "t-lyon-42",
-   "title": "Compétition Junior + jury vendredi",
-   "start": "2027-03-22",
-   "end": "2027-03-26",
-   "color": "Ocre"
-  },
-  {
-   "id": "t-lyon-43",
-   "title": "Hackathon (M1-M2)",
-   "start": "2027-03-22",
-   "end": "2027-03-26",
-   "color": "Lavande"
-  },
-  {
-   "id": "t-lyon-65",
-   "title": "Projet Web Agency",
-   "start": "2027-04-26",
-   "end": "2027-04-30",
-   "color": "Ocre"
-  },
-  {
-   "id": "t-lyon-66",
-   "title": "Jury Web Agency",
-   "start": "2027-05-05",
-   "end": "",
-   "color": "Rouge"
-  },
-  {
-   "id": "t-lyon-76",
-   "title": "Compétition M1",
-   "start": "2027-05-24",
-   "end": "2027-05-28",
-   "color": "Ocre"
-  },
-  {
-   "id": "t-lyon-80",
-   "title": "Compétition d'agence (B3 ESP et esd)",
-   "start": "2027-06-07",
-   "end": "2027-06-11",
-   "color": "Ocre"
-  },
-  {
-   "id": "t-lyon-84",
-   "title": "Career day",
-   "start": "2027-06-21",
-   "end": "2027-06-25",
-   "color": "Jaune"
-  }
- ],
+ "tempsForts": [],
  "display": {
   "perSlide": 3
  }
