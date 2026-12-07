@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-06T23:02:25.793Z",
+ "generatedAt": "2026-12-07T09:53:16.781Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -169,6 +169,47 @@
    ],
    "pub": "2026-12-03",
    "exp": "2027-01-10",
+   "evt": "",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "c-mx5vbcih6syl",
+   "title": "Docu sur la santé mentale",
+   "chapo": "Sélection de docu sur la santé mentale à retrouver sur France.tv",
+   "resume": "",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": true,
+   "link": "https://www.france.tv/",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/1WRRXrUf-rWhOdd9reSYv67_k51VPD5QM.jpg",
+   "gallery": [],
+   "blocks": [
+    {
+     "title": "Je vais bien",
+     "text": "Un documentaire qui donne la parole à des jeunes adultes atteints de bipolarité.et explore leur quotidien.",
+     "image": "../media/1HvqCYH2hA--us2Lf5Yd6vz0ARirAoSgv.jpg",
+     "link": ""
+    },
+    {
+     "title": "Soeurs",
+     "text": "Un documentaire intime qui suit le parcours de deux sœurs confrontées à la dépression et raconte leur combat.",
+     "image": "../media/16KNHkd1Aj1q7_qtpoIjmLtAoNAIp9PbV.jpg",
+     "link": ""
+    },
+    {
+     "title": "Dans mon ventre",
+     "text": "Docu sur le trouble dysphorique prémenstruel, qui met en lumière les souffrances psy liées à leur cycle menstruel.",
+     "image": "../media/10pSHow7uuJfOs1SrRzL6pCm9KltwKZ2D.jpg",
+     "link": ""
+    }
+   ],
+   "pub": "2027-01-04",
+   "exp": "2027-01-15",
    "evt": "",
    "order": "",
    "group": ""
