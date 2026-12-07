@@ -66,6 +66,8 @@ Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran com
 
 Sur chaque proposition, la pastille jaune 📅 donne la date qui compte, celle de l'événement (ou « jusqu'au … » pour une exposition en cours ou un concours), et non la date de la veille, rappelée en petit (« proposé le … »). Une étiquette signale « Dans 3 j », « Se termine bientôt » ou « Date passée ».
 
+Chaque proposition arrive avec une **photo libre de droits** déjà rangée dans Drive : une photo Unsplash choisie par la veille, ou, quand Unsplash refuse l'accès, une photo CC0 ou du domaine public trouvée automatiquement sur Openverse à partir de mots-clés (gratuite, sans crédit obligatoire). Ce choix automatique peut être approximatif : regarde la photo en validant et remplace-la dans la fiche si elle ne colle pas. La source de la photo est notée dans les notes internes.
+
 ## 5. Remplir la fiche d'un contenu
 
 **Raccourci : générer depuis un lien.** En haut de la fiche, colle le lien d'un événement, d'un article ou d'un concours (et un titre si tu veux), puis « Générer le contenu ». L'outil lit la page et préremplit le titre, l'accroche, le résumé, la description, la source, le lien et son QR code, la catégorie, les dates de l'événement quand la page les donne, et la photo de partage de la page (copiée dans Drive). Les champs déjà remplis ne sont pas écrasés. Relis toujours avant d'enregistrer : raccourcis l'accroche si besoin, et remplace la photo si ce n'est pas un visuel qu'on peut reprendre. Instagram, LinkedIn et les pages privées ne se laissent pas lire : on remplit alors la fiche à la main.
