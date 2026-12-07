@@ -637,13 +637,34 @@ function addProposalImages_(log) {
   if (iImg < 0 || iN < 0) return;
   const vals = sh.getRange(2, 1, last - 1, headers.length).getValues();
   const tried = JSON.parse(PROPS.getProperty('IMG_TRIED') || '{}');
+  const usedImg = JSON.parse(PROPS.getProperty('IMG_USED') || '{}'); // photos Openverse déjà prises (pas deux fois la même)
   let n = 0;
   for (let r = 0; r < vals.length && n < 6; r++) {
     const row = vals[r], id = String(row[iId] || ''), notes = String(row[iN] || '');
     if (!id || String(row[iImg] || '').trim() || tried[id] || norm_(row[iA]) === 'oui') continue;
     const m = notes.match(/unsplash\.com\/(?:[a-z]{2}\/)?photos\/([A-Za-z0-9_-]+)/);
-    if (!m) continue;
+    // Pas de photo précise, mais un lien de recherche (« Image suggérée : https://unsplash.com/fr/s/photos/film-camera ») :
+    // Unsplash refuse les recherches automatiques, le script cherche donc sur Openverse (gratuit, sans clé)
+    // une grande photo en paysage sous licence CC0 ou domaine public (aucun crédit obligatoire).
+    const q = m ? null : notes.match(/unsplash\.com\/(?:[a-z]{2}\/)?s\/photos\/([A-Za-z0-9%_+.-]+)/);
+    if (!m && !q) continue;
     tried[id] = 1;
+    if (q) {
+      try {
+        const query = decodeURIComponent(q[1]).replace(/[-+_]/g, ' ').trim();
+        const got = openverseImage_(query, usedImg);
+        if (!got) { log.push('Aucune photo libre trouvée pour ' + id + ' (« ' + query + ' »).'); continue; }
+        usedImg[got.key] = 1;
+        const file = mediaFolder_().createFile(got.blob.setName(id + ' - ' + got.source + ' - ' + got.title.slice(0, 60) + '.jpg'));
+        file.setDescription('Actu Lyon · ' + got.title + ' (' + got.source + ', ' + got.license + ') ' + got.page + ' · ajoutée automatiquement le ' + nowLocal_());
+        row[iImg] = file.getId();
+        row[iN] = notes + '\nImage : « ' + got.title + ' » (' + got.source + ', licence ' + got.license + ', libre de droits, sans crédit obligatoire) : ' + got.page;
+        sh.getRange(r + 2, iImg + 1).setValue(row[iImg]);
+        sh.getRange(r + 2, iN + 1).setValue(cell_(row[iN]));
+        n++;
+      } catch (e) { log.push('Image non ajoutée pour ' + id + ' : ' + (e.message || e)); }
+      continue;
+    }
     const pid = m[1].slice(-11); // les identifiants Unsplash font 11 caractères (le titre peut les précéder)
     try {
       const first = UrlFetchApp.fetch('https://unsplash.com/photos/' + pid + '/download?force=true&w=1600', { followRedirects: false, muteHttpExceptions: true });
@@ -665,7 +686,36 @@ function addProposalImages_(log) {
     } catch (e) { log.push('Image non ajoutée pour ' + id + ' : ' + (e.message || e)); }
   }
   PROPS.setProperty('IMG_TRIED', JSON.stringify(tried));
+  PROPS.setProperty('IMG_USED', JSON.stringify(usedImg));
   if (n) { log.push(n + ' image(s) de proposition ajoutée(s).'); bumpRev_(); }
+}
+
+/**
+ * Cherche une photo libre sur Openverse (api.openverse.org, gratuit, sans clé) : licence CC0 ou domaine public,
+ * format paysage, grande taille, contenu tout public. Préfère les banques d'images (rawpixel, StockSnap), puis
+ * Wikimedia et Flickr. Renvoie { blob, key, title, source, license, page } ou null.
+ */
+function openverseImage_(query, used) {
+  const url = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(query) +
+    '&license=cc0,pdm&aspect_ratio=wide&size=large&mature=false&page_size=20';
+  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'User-Agent': 'ESP-Actu-Lyon/1.0' } });
+  if (res.getResponseCode() !== 200) return null;
+  const rank = { rawpixel: 0, stocksnap: 1, wikimedia: 2, flickr: 3 };
+  const list = (JSON.parse(res.getContentText()).results || [])
+    .filter(r => r && r.url && !used[r.id] && (r.width || 0) >= 1000 && (r.width || 0) > (r.height || 0))
+    .sort((a, b) => ((rank[a.source] ?? 9) - (rank[b.source] ?? 9)));
+  for (let k = 0; k < Math.min(list.length, 6); k++) {
+    const r = list[k];
+    try {
+      const img = UrlFetchApp.fetch(r.url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'ESP-Actu-Lyon/1.0' } });
+      const type = String(img.getHeaders()['Content-Type'] || img.getHeaders()['content-type'] || '');
+      if (img.getResponseCode() !== 200 || !/^image\/(jpeg|png|webp)/.test(type)) continue;
+      const blob = img.getBlob(); if (blob.getBytes().length > 8 * 1024 * 1024 || blob.getBytes().length < 30000) continue;
+      const title = String(r.title || query).replace(/<[^>]*>/g, '').replace(/^File:/, '').replace(/\.(jpe?g|png)$/i, '').trim();
+      return { blob: blob, key: r.id, title: title || query, source: r.source || 'Openverse', license: r.license === 'pdm' ? 'domaine public' : 'CC0', page: r.foreign_landing_url || r.url };
+    } catch (e) { /* photo suivante */ }
+  }
+  return null;
 }
 
 /** Archive les contenus dont la date d'expiration est passée (ils restent dans la base). */
