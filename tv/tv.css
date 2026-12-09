@@ -46,7 +46,7 @@ h1,h2,h3,p{margin:0}
 .bento{position:absolute;inset:0;padding:28px;display:grid;gap:28px}
 .tile{position:relative;border-radius:40px;overflow:hidden;padding:52px 56px;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);min-height:0;min-width:0}
 .tag{align-self:flex-start;font-family:var(--f-display);font-weight:600;font-size:28px;letter-spacing:.12em;text-transform:uppercase;border:3px solid currentColor;border-radius:999px;padding:6px 22px 2px;line-height:1.2;white-space:nowrap}
-.tile h2,.tile h3{font-family:var(--f-display);font-weight:700;text-transform:uppercase;line-height:.95;letter-spacing:-.005em;overflow-wrap:break-word}
+.tile h2,.tile h3{font-family:var(--f-display);font-weight:700;text-transform:uppercase;line-height:1.18;letter-spacing:-.005em;overflow-wrap:break-word;padding-top:.04em}
 .tile p{font-family:var(--f-serif);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
 .kick{font-family:var(--f-display);font-weight:500;font-size:28px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
 
@@ -194,7 +194,7 @@ h1,h2,h3,p{margin:0}
 @keyframes flin{from{transform:translateY(-100%)}}
 .flash .lab{display:flex;align-items:center;gap:28px;font-family:var(--f-display);font-weight:700;font-size:64px;text-transform:uppercase;letter-spacing:.14em}
 .flash .lab i{width:38px;height:38px;border-radius:50%;background:var(--yellow);animation:pulse 1s infinite}
-.flash h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:190px;line-height:.92;margin:40px 0}
+.flash h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:190px;line-height:1.16;margin:40px 0}
 .flash p{font-family:var(--f-serif);font-size:58px;line-height:1.35;max-width:1560px}
 .flash .stripe{position:absolute;left:0;right:0;height:40px;background:repeating-linear-gradient(135deg,var(--ink) 0 34px,var(--yellow) 34px 68px)}
 .flash .stripe.t{top:0}.flash .stripe.b{bottom:0}
