@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-09T14:32:41.410Z",
+ "generatedAt": "2026-12-09T14:42:56.779Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -215,6 +215,28 @@
    "pub": "2026-12-04",
    "exp": "2026-12-25",
    "evt": "",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "p-20261207-9",
+   "title": "IA : Google propose un an d'outils IA aux personnes étudiantes",
+   "chapo": "Une offre à réclamer avant le 31 décembre 2026, à vérifier pour la France.",
+   "resume": "Google a annoncé le 19 août 2026 des outils d'étude IA dans Search et Gemini et une offre d'un an pour les personnes étudiantes du supérieur, à réclamer avant le 31 décembre.",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "https://www.oia.fr/actualites/google-outils-etude-ia",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/14ondhPfAStXNzCPhZcgz76puy3FHLf7P.webp",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-21",
+   "exp": "2027-01-01",
+   "evt": "2026-12-31",
    "order": "",
    "group": ""
   }
