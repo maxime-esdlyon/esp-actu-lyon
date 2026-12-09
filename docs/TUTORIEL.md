@@ -28,7 +28,7 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 |---|---|---|
 | **Accueil** | Compteurs par statut, contenus à relire, propositions de la veille (avec la date de l'événement en jaune), mini-aperçu de l'écran, temps forts | Les deux |
 | **Contenus** | Vue **Colonnes** (glisser une carte pour changer son statut) ou **Liste** (recherche et filtres) | Les deux |
-| **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; 📅 = date d'un événement ; « À placer » = contenus sans date. À droite, les **temps forts** (jurys, partiels, événements) : « + Ajouter », clic pour modifier, « TV » = affiché sur l'écran | Les deux |
+| **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; 📅 = date d'un événement ; « À placer » = contenus sans date. À droite, les **temps forts** (jurys, partiels, événements) : « + Ajouter », clic pour modifier. Un temps fort n'est jamais affiché seul à l'écran : depuis sa fiche, « Créer le brouillon pour l'écran » prépare un contenu lié, qui passe à l'écran une fois validé (« TV » = contenu lié validé) | Les deux |
 | **Flash Info** | Messages prioritaires, immédiats ou programmés | Écran TV |
 | **Diffusion TV** | Aperçu exact de l'écran (avec date simulée), **Écrans de la boucle** (ordre ▲ ▼, infos réunies), publication, accès, réglages | Écran TV |
 | **Éditions** | Le **magazine de chaque semaine** : contenus publiés pendant ses dates, ordre, une, retouches, contenus « magazine seulement », PDF et newsletter | Magazine |
@@ -133,7 +133,7 @@ L'horoscope de la semaine se crée tout seul chaque lundi, à la première publi
 - Pour ne pas l'afficher une semaine : **Archiver**. Une suppression le ferait recréer.
 - Pour en écrire un à la main : catégorie Horoscope, une ligne par signe dans la description (`Bélier : texte`), au moins six signes. Vise 55 caractères par signe, positif et taquin. S'il est Programmé pour la semaine, le script n'en crée pas d'autre.
 
-Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, nom, texte). Les temps forts gardent leur écran à part. L'horoscope reste à l'écran : il ne va pas dans le magazine.
+Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, nom, texte). L'horoscope reste à l'écran : il ne va pas dans le magazine.
 
 ---
 
