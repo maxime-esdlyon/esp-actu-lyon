@@ -188,12 +188,14 @@ function qr(it, small) {
   } catch (e) { return ''; }
 }
 const lead = it => it.chapo || it.resume || '';
+// Fond d'un contenu = couleur de sa catégorie (Culture créative lavande, Événements rouge, Campus jaune…)
+const catBg = it => catOf(it.cat).color || PALETTE.yellow;
 const tag = it => `<span class="tag">${esc(catOf(it.cat).label)}</span>`;
 const fitTitle = (s, sizes) => { const L = String(s || '').length; return sizes.find(([max]) => L <= max)?.[1] || sizes[sizes.length - 1][1]; };
 
 /* ---------- Gabarits ---------- */
 function vOne(s, i) {
-  const it = s.it, bg = TILE_CYCLE[i % 3], fg = textOn(bg);
+  const it = s.it, bg = catBg(it), fg = textOn(bg);
   const fs = fitTitle(it.title, [[28, 120], [48, 100], [70, 84], [999, 70]]);
   return `<div class="bento one">
     <div class="tile big" style="background:${bg};color:${fg}">
@@ -206,16 +208,16 @@ function vOne(s, i) {
 }
 function vDuo(s, i) {
   return `<div class="bento duo2">${s.its.map((it, k) => {
-    const bg = TILE_CYCLE[(i + k) % 3], fg = textOn(bg);
+    const bg = catBg(it), fg = textOn(bg);
     return `<div class="tile" style="background:${bg};color:${fg}">${pic(it)}<div class="txt">${qr(it, true)}${tag(it)}<h3 style="font-size:${fitTitle(it.title, [[30, 68], [55, 56], [999, 46]])}px">${esc(it.title)}</h3>${lead(it) ? `<p>${esc(lead(it))}</p>` : ''}</div></div>`;
   }).join('')}</div>`;
 }
 function vMulti(s, i) {
-  const [a, ...rest] = s.its, bg = TILE_CYCLE[i % 3];
+  const [a, ...rest] = s.its, bg = catBg(a);
   return `<div class="bento multi">
     <div class="tile hero" style="background:${bg};color:${textOn(bg)}">${pic(a)}<div class="txt">${tag(a)}<h3 style="font-size:${fitTitle(a.title, [[30, 72], [55, 60], [999, 50]])}px">${esc(a.title)}</h3>${lead(a) ? `<p>${esc(lead(a))}</p>` : ''}</div></div>
     <div class="col">${rest.map((it, k) => {
-      const b = TILE_CYCLE[(i + k + 1) % 3];
+      const b = catBg(it);
       return `<div class="tile row" style="background:${b};color:${textOn(b)}">${pic(it)}<div class="txt">${tag(it)}<h3 style="font-size:${fitTitle(it.title, [[30, 52], [55, 44], [999, 38]])}px">${esc(it.title)}</h3>${lead(it) ? `<p>${esc(lead(it))}</p>` : ''}</div>${qr(it, true)}</div>`;
     }).join('')}</div>
   </div>`;
@@ -232,7 +234,7 @@ function vBlocs(s, i) {
   return `<div class="bento blocs n${n}" style="--txth:${th}px;--pfs:${pf}px">
     <div class="tile head">${tag(it)}<div class="hd"><h2 style="font-size:${fitTitle(it.title, [[32, 80], [60, 66], [999, 56]])}px">${esc(it.title)}</h2></div>${qr(it, true)}</div>
     ${bl.map((b, k) => {
-      const bg = TILE_CYCLE[(i + k) % 3], sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: true, image: b.image }; // photo toujours entière (affiches, visuels) sur fond flou
+      const bg = catBg(it), sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: true, image: b.image }; // photo toujours entière (affiches, visuels) sur fond flou
       const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
       return `<div class="tile bl" style="background:${bg};color:${textOn(bg)}">${pic(sub)}<div class="txt"><div><h3 style="font-size:${hs}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(String(b.text).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>${q}</div></div>`;
     }).join('')}
