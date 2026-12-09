@@ -782,7 +782,7 @@ function vDash() {
         <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 class="disp" style="font-size:22px">L’écran en ce moment</h2><button class="btn sm alt" data-go="diffusion">Aperçu</button></div>
           <div class="mini" id="d-mini"></div><p class="small muted" style="margin-top:8px">${live.length} contenu${live.length > 1 ? 's' : ''} à l’écran aujourd’hui${fl.length ? ` · <b style="color:var(--red)">${fl.length} flash actif</b>` : ''}.</p></section>
         <section class="panel k"><h2 class="disp" style="font-size:22px;color:var(--yellow)">Temps forts</h2>
-          ${tfs.length ? `<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px">${tfs.map(x => `<li style="display:grid;grid-template-columns:88px 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><b class="disp">${fmtD(x.date_debut)}</b><span>${h(x.titre)} ${yes(x.afficher_tv) ? '<span class="badge b-tv">TV</span>' : ''}</span></li>`).join('')}</ul>` : '<p style="opacity:.7;margin-top:8px">Aucun temps fort à venir.</p>'}
+          ${tfs.length ? `<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px">${tfs.map(x => `<li style="display:grid;grid-template-columns:88px 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><b class="disp">${fmtD(x.date_debut)}</b><span>${h(x.titre)} ${tfOnTv(x) ? '<span class="badge b-tv">TV</span>' : ''}</span></li>`).join('')}</ul>` : '<p style="opacity:.7;margin-top:8px">Aucun temps fort à venir.</p>'}
           <button class="btn sm yel" style="margin-top:14px" data-go="calendar">Gérer les temps forts</button></section>
       </div>
     </div></div>`;
@@ -1157,7 +1157,7 @@ function vCalendar() {
   // Liste des temps forts (à venir, puis passés repliés) : un clic ouvre la fiche
   const tfs = S.db.tempsForts.slice().sort((a, b) => String(a.date_debut).localeCompare(String(b.date_debut)));
   const tfUp = tfs.filter(x => (x.date_fin || x.date_debut) >= t), tfPast = tfs.filter(x => (x.date_fin || x.date_debut) < t).reverse();
-  const tfRow = x => `<button type="button" class="tfrow" data-tf="${h(x.id)}"><i style="background:${TF_COL[x.couleur] || '#D20014'}"></i><b>${fmtD(x.date_debut)}${x.date_fin && x.date_fin !== x.date_debut ? ' → ' + fmtD(x.date_fin) : ''}</b><span>${h(x.titre)}</span>${yes(x.afficher_tv) ? '<span class="badge b-tv">TV</span>' : ''}</button>`;
+  const tfRow = x => `<button type="button" class="tfrow" data-tf="${h(x.id)}"><i style="background:${TF_COL[x.couleur] || '#D20014'}"></i><b>${fmtD(x.date_debut)}${x.date_fin && x.date_fin !== x.date_debut ? ' → ' + fmtD(x.date_fin) : ''}</b><span>${h(x.titre)}</span>${tfOnTv(x) ? '<span class="badge b-tv">TV</span>' : ''}</button>`;
   $('#app').innerHTML = `<div class="wrap" style="max-width:1600px">
     <div class="head"><div><p class="kicker">Calendrier et temps forts</p><h1>${MOIS[mo - 1]} ${y}</h1></div>
       <div class="tools"><button class="btn alt sm" id="m-prev">◀</button><button class="btn alt sm" id="m-today">Aujourd’hui</button><button class="btn alt sm" id="m-next">▶</button><button class="btn sm alt ed-only" id="tf-new">+ Temps fort</button><button class="btn sm" data-new="1">+ Contenu</button></div></div>
@@ -1212,6 +1212,9 @@ function vCalendar() {
    Temps forts
    ===================================================================== */
 // Les temps forts se gèrent dans le Calendrier (panneau de droite) : l'ancienne page « Temps forts » est retirée.
+// Un temps fort passe à l'écran seulement par son contenu lié (id « c-tf- » + id du temps fort), une fois validé.
+const tfItem = x => S.db.items.find(i => i.id === 'c-tf-' + x.id && norm(i.archive) !== 'oui');
+const tfOnTv = x => { const i = tfItem(x); return !!i && ['programme', 'publie'].includes(norm(i.statut)); };
 function openTf(id) {
   const base = id ? S.db.tempsForts.find(x => x.id === id) : null;
   const v = Object.assign({ id: uid('t'), couleur: 'Rouge', afficher_tv: 'NON' }, base || {});
@@ -1220,16 +1223,17 @@ function openTf(id) {
       <div class="field"><label for="t-t">Titre *</label><input id="t-t" class="inp" required value="${h(v.titre)}"></div>
       <div class="grid2"><div class="field"><label for="t-a">Début *</label><input type="date" id="t-a" class="inp" required value="${h(v.date_debut)}"></div><div class="field"><label for="t-b">Fin</label><input type="date" id="t-b" class="inp" value="${h(v.date_fin)}"></div></div>
       <div class="field"><span class="lab">Couleur</span>${radios('t-c', Object.keys(TF_COL).map(k => [k, k]), v.couleur)}</div>
-      <div class="field"><span class="lab">Afficher sur l’écran TV</span>${radios('t-tv', [['OUI', 'Oui'], ['NON', 'Non (interne)']], yes(v.afficher_tv) ? 'OUI' : 'NON')}</div>
+      <div class="field"><span class="lab">Écran TV</span>${(() => { const li = base && tfItem(base); return li ? `<p class="small">Contenu lié : <b>${h(li.titre)}</b> · ${h(li.statut)}. ${tfOnTv(base) ? 'Il passe à l’écran.' : 'Il passera à l’écran une fois validé (Programmé).'} <button class="btn sm alt" type="button" id="t-item">Ouvrir le contenu</button></p>` : `<p class="small muted">Un temps fort n’est jamais affiché seul : il passe à l’écran par un contenu lié, une fois validé.${base ? ' <button class="btn sm alt" type="button" id="t-item">Créer le brouillon pour l’écran</button>' : ''}</p>`; })()}</div>
       <div class="field"><label for="t-n">Note interne</label><textarea id="t-n" class="inp" rows="3">${h(v.note)}</textarea></div>
       <div class="foot"><div><button class="btn" type="submit">Enregistrer</button></div>${base ? '<div><button class="btn dgr" type="button" id="t-del">Supprimer</button></div>' : ''}</div>
     </form>`, true);
   $('#tform').onsubmit = async e => {
     e.preventDefault();
-    const o = Object.assign({}, v, { titre: $('#t-t').value.trim(), date_debut: $('#t-a').value, date_fin: $('#t-b').value, couleur: $('[name=t-c]:checked').value, afficher_tv: $('[name=t-tv]:checked').value, note: $('#t-n').value });
+    const o = Object.assign({}, v, { titre: $('#t-t').value.trim(), date_debut: $('#t-a').value, date_fin: $('#t-b').value, couleur: $('[name=t-c]:checked').value, afficher_tv: 'NON', note: $('#t-n').value });
     if (o.date_fin && o.date_fin < o.date_debut) return toast('La fin est avant le début.', true);
     if ((await save('tempsForts', o, { expected: base && base.modifie_le })).ok) { m.close(); render(); toast('Temps fort enregistré.'); }
   };
+  if (base && $('#t-item')) $('#t-item').onclick = () => { const li = tfItem(base); m.close(); if (li) return openItem(li.id); const st = base.date_debut, pub = addDays(st, -7) > today() ? addDays(st, -7) : today(); openItem(null, { id: 'c-tf-' + base.id, titre: base.titre, statut: 'Brouillon', categorie: /vacances|partiel|examen|oral|stage/i.test(base.titre) ? 'campus' : 'evenements', date_publication: pub, date_expiration: base.date_fin || st, date_evenement: st, mots_cles: 'temps fort', source: 'Temps fort ' + base.id, notes_internes: 'Brouillon créé depuis le temps fort ' + base.id + '. À relire, ajouter une photo et passer en Programmé pour l’afficher à l’écran.' }); };
   if (base) $('#t-del').onclick = () => confirmBox('Supprimer ce temps fort ?', 'Supprimer', async () => { if (await removeRow('tempsForts', v.id)) { m.close(); render(); } });
 }
 
