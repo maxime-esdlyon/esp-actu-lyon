@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-07T14:32:24.289Z",
+ "generatedAt": "2026-12-09T14:32:41.410Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -25,28 +25,6 @@
   }
  ],
  "items": [
-  {
-   "id": "p-20261123-1",
-   "title": "Sony Future Filmmaker Awards 2027 : dépôt jusqu’au 15 décembre",
-   "chapo": "Un concours de films ouvert aux étudiant·es, avec une catégorie dédiée aux cursus cinéma.",
-   "resume": "La 5e édition des Sony Future Filmmaker Awards accepte les films jusqu’au 15 décembre 2026. L’inscription est gratuite.",
-   "cat": "culture",
-   "prio": "Normale",
-   "format": "",
-   "qr": true,
-   "link": "https://www.sony.fr/presscentre/lancement-du-concours-sony-future-filmmaker-awards-2027",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "image": "../media/1zrlPpJvSRhnITaqYO-QBaPq-Mj95wGH-.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-11-23",
-   "exp": "2026-12-16",
-   "evt": "",
-   "order": "",
-   "group": "g-p-20261130-3"
-  },
   {
    "id": "p-20261130-1",
    "title": "D&AD New Blood Awards 2027 : des briefs de marques à relever",
@@ -90,47 +68,6 @@
    "evt": "",
    "order": "",
    "group": "g-p-20261130-3"
-  },
-  {
-   "id": "b-20261201-insta",
-   "title": "3 comptes Instagram pub à suivre",
-   "chapo": "Campagnes primées, idées folles et coulisses créatives : de quoi nourrir ta veille entre deux rendus.",
-   "resume": "Trois comptes pour suivre la créativité publicitaire du monde entier.",
-   "cat": "culture",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "",
-   "qrLabel": "",
-   "filter": false,
-   "fit": true,
-   "image": "",
-   "gallery": [],
-   "blocks": [
-    {
-     "title": "@blogdumoderateur",
-     "text": "Le meilleur de l’actu du digital !",
-     "image": "../media/15IG5Dmyiv3EISbG5UuddhxxnVVeGuz87.jpg",
-     "link": "https://www.instagram.com/blogmoderateur/"
-    },
-    {
-     "title": "@cannes_lions",
-     "text": "Le festival de la créativité : les Lions primés et leurs coulisses.",
-     "image": "../media/1g0Cxp8Emh1w89jJFVs6nhVJFFOwb9sVj.jpg",
-     "link": "https://www.instagram.com/cannes_lions/"
-    },
-    {
-     "title": "@culturepub_off",
-     "text": "Les meilleures campagnes de la planète pub.",
-     "image": "../media/1O1bMk3fbjT-5y51huSSP4lsLbTQTGfMG.jpg",
-     "link": "https://www.instagram.com/culturepub_officiel/"
-    }
-   ],
-   "pub": "2026-12-01",
-   "exp": "2026-12-15",
-   "evt": "",
-   "order": "",
-   "group": ""
   },
   {
    "id": "c-mx4sj5k1h90z",
@@ -236,6 +173,50 @@
    "order": "",
    "group": "",
    "text": "Bélier : Une deadline avance d’un jour. Tu avais de l’avance.\nTaureau : Ta semaine d’école tombe à pic. Tu recharges les batteries.\nGémeaux : Un client hésite mardi. Ta V2 le convainc.\nCancer : Le brief change vendredi. Ta patience paiera.\nLion : Mercredi, un choix à faire. Ton instinct a raison.\nVierge : Vendredi, le week-end sent bon. Tu l’auras bien mérité.\nBalance : On te demande ton avis jeudi. Ose : il compte.\nScorpion : Le client valide du premier coup mardi. Si, si.\nSagittaire : Un appel client s’éternise vendredi. Ta diplomatie brille.\nCapricorne : Ta prez passe sans bug mercredi. L’équipe applaudit.\nVerseau : Le « on en reparle » devient un « oui » lundi. Enfin.\nPoissons : Ton persona prend vie jeudi. Les maquettes suivent."
+  },
+  {
+   "id": "p-20261207-6",
+   "title": "À suivre en newsletter : La Quotidienne d'INfluencia",
+   "chapo": "Tendances pub, médias et marketing dans ta boîte mail, chaque jour.",
+   "resume": "Le média INfluencia propose une newsletter quotidienne sur les tendances, innovations et signaux de la publicité, des médias, du marketing et du retail.",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": true,
+   "link": "https://www.influencia.net/",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/1DN8sa08QpBLR5gGQM6d4Q8WL7oANCTqB.webp",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-07",
+   "exp": "2026-12-18",
+   "evt": "",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "p-20261207-7",
+   "title": "Actu : le DOOH, média publicitaire préféré des Français",
+   "chapo": "Une étude Kantar place l'affichage digital en tête des médias les plus appréciés.",
+   "resume": "Selon une étude Kantar pour CB News publiée le 4 décembre 2026, 92 % des Français connaissent le DOOH et 74 % d'entre eux en ont une image positive ou neutre.",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": true,
+   "link": "https://www.cbnews.fr/medias/dooh-media-publicitaire-plus-apprecie-francais-kantar",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/1_DznTf3x5e4_S-RkVKMnhYzIg-c__KYn.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-04",
+   "exp": "2026-12-25",
+   "evt": "",
+   "order": "",
+   "group": ""
   }
  ],
  "tempsForts": [],
