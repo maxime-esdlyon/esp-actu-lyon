@@ -146,8 +146,8 @@ function buildDeck() {
   void week; void agTitle;
 
   // Temps forts du calendrier : trois prochaines semaines
-  const soon = tfBetween(t, addDays(t, 21)).slice(0, 4);
-  if (soon.length) out.splice(Math.min(4, out.length), 0, { k: 'tf', tfs: soon });
+  // Plus d'écran « Temps forts » : un temps fort ne passe à l'écran que par son contenu lié (c-tf-…), une fois validé (Programmé ou Publié).
+  void tfBetween;
 
   if (horo) out.push({ k: 'horo', it: horo, signs: horoParse(horo) });
   if (!out.length) out.push({ k: 'idle' });
