@@ -40,7 +40,7 @@ On écrit chaque contenu **une seule fois**, dans **Contenus**. Il peut ensuite 
 | | **Écran TV** | **Magazine de la semaine** |
 |---|---|---|
 | C'est quoi | La télé du coworking, en boucle, toute la journée | Un récap à lire, en PDF ou en newsletter (Teams, e-mail) |
-| Quels contenus | Programmés ou Publiés, support **TV** ou **NEWS + TV**, entre leur date de publication et leur date d'expiration | Programmés ou Publiés, support **NEWS** ou **NEWS + TV**, publiés entre le début et la fin de l'édition |
+| Quels contenus | Programmés ou Publiés, support **TV** ou **NEWS + TV**, entre leur date de publication et leur date d'expiration | Programmés ou Publiés, support **NEWS** ou **NEWS + TV**, diffusés pendant les dates de l'édition |
 | En plus | Temps forts, horoscope, Flash Info | Un édito ; des retouches de texte propres au magazine |
 | Où on règle l'ordre | **Diffusion TV → Écrans de la boucle** | **Éditions** → l'édition de la semaine |
 | Quand ça part | Publication automatique toutes les 10 minutes | Quand tu télécharges le PDF ou copies la newsletter |
@@ -155,7 +155,7 @@ Une **édition** = le magazine d'une semaine. Elle ne change rien à l'écran TV
 
 ### Quels contenus sont proposés
 
-Seulement les contenus **validés** (Programmé ou Publié), au support **NEWS** ou **NEWS + TV**, dont la **date de publication** est entre le début et la fin de l'édition. Changer les dates change la liste. L'horoscope n'y figure pas.
+Seulement les contenus **validés** (Programmé ou Publié), au support **NEWS** ou **NEWS + TV**, **diffusés pendant les dates de l'édition** : publiés avant sa fin et pas encore expirés à son début. Un contenu qui reste plusieurs semaines à l'écran est donc proposé dans chaque édition concernée : écarte-le s'il est déjà paru. Changer les dates change la liste. L'horoscope n'y figure pas.
 
 Un contenu absent ? Vérifie sa date de publication (une autre semaine ?), son statut (pas encore validé ?) et son support (TV seulement ?).
 
@@ -190,7 +190,7 @@ Sans édition pour la semaine, « Magazine de cette semaine » compose un magazi
 | La fenêtre « Session expirée » | Reconnecte-toi : ta saisie est conservée |
 | Une modification d'un·e collègue n'apparaît pas | Clique sur « Actualiser » |
 | Un contenu n'est pas à l'écran | Statut Programmé/Publié ? Support TV ou NEWS + TV ? Dates ? Non archivé ? Vérifie dans Diffusion TV avec la date simulée |
-| Un contenu n'est pas proposé dans le magazine | Statut Programmé/Publié ? Support NEWS ou NEWS + TV ? Date de publication dans les dates de l'édition ? |
+| Un contenu n'est pas proposé dans le magazine | Statut Programmé/Publié ? Support NEWS ou NEWS + TV ? Diffusé pendant les dates de l'édition (publication avant la fin, expiration après le début) ? |
 | « Modifications non enregistrées » dans une édition | Clique sur « Enregistrer » avant de quitter la page, sinon l'organisation du magazine est perdue |
 | Vignette d'image grise dans l'outil | Vérifie que ton navigateur est connecté au même compte Google ; sinon, un·e admin peut retirer puis redonner ton accès (cela repartage le dossier des médias) |
 | « Publication échouée » | Prévenir l'administrateur·rice (jeton GitHub expiré ou dépôt mal renseigné) |
