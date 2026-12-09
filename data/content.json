@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-09T14:42:56.779Z",
+ "generatedAt": "2026-12-09T14:52:28.072Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -25,28 +25,6 @@
   }
  ],
  "items": [
-  {
-   "id": "p-20261130-1",
-   "title": "D&AD New Blood Awards 2027 : des briefs de marques à relever",
-   "chapo": "Envie d’étoffer ton portfolio ? Un concours créatif international propose des briefs signés par des marques.",
-   "resume": "Pour 2027, D&AD publie 18 briefs destinés aux jeunes talents de la création, en formation ou en début de parcours. La date limite de dépôt est fixée au 11 mars 2027 à 17 h (GMT).",
-   "cat": "culture",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "https://www.dandad.org/awards/new-blood-awards",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "image": "../media/1ZdFUJU2SF2QkWSjz4u8qBI9u9lpNntms.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-04",
-   "exp": "2027-03-12",
-   "evt": "",
-   "order": "",
-   "group": ""
-  },
   {
    "id": "p-20261130-3",
    "title": "Robert Doisneau à La Sucrière : « Instants Donnés »",
