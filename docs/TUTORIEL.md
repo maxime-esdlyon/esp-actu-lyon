@@ -80,7 +80,7 @@ Chaque proposition arrive avec une **photo libre de droits** déjà rangée dans
   - *Culture créative* : l'inspiration et la veille (expos, festivals, concours, comptes à suivre, tendances design, pub, vidéo).
   Ces phrases se modifient dans l'onglet « Catégories » du Google Sheet, colonne « description ».
 - **Priorité**, **support** (NEWS + TV, TV ou NEWS : voir partie 3), **responsable**.
-- **Programmation** : publication (elle décide aussi de la semaine du magazine), expiration (toujours en mettre une pour un événement), date de l'événement (alimente l'agenda de la semaine). La date de l'événement s'affiche en jaune (📅) sur les cartes, dans l'Accueil et dans le Calendrier.
+- **Programmation** : publication (elle décide aussi de la semaine du magazine), expiration (toujours en mettre une pour un événement), date de l'événement (affichée en bas de l'écran de l'info). La date de l'événement s'affiche en jaune (📅) sur les cartes, dans l'Accueil et dans le Calendrier.
 - **Écran TV**
   - *Format* : Normal (une info par écran ; pour en mettre 2 ou 3 ensemble, voir « Écrans de la boucle » partie 6) ou Photo plein écran.
   - *Filtre coloré ESP* : non par défaut (couleurs d'origine) ou oui (photo teintée à la couleur de la catégorie).
