@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-09T15:22:34.462Z",
+ "generatedAt": "2026-12-09T15:25:21.869Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -164,7 +164,7 @@
    "link": "https://www.influencia.net/les-newsletters-influencia",
    "qrLabel": "",
    "filter": false,
-   "fit": false,
+   "fit": true,
    "image": "../media/1-xV4mPLBHckje4t9cG2BxVZw_9FVp9Mh.jpg",
    "gallery": [],
    "blocks": [],
