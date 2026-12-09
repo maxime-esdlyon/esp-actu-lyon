@@ -1257,7 +1257,8 @@ function magImg(id) {
 function magItems(a, b, ids, uneId) {
   // Programmé ou Publié (archivé ensuite compris : il a bien été diffusé), hors horoscope et hors support « TV » seul.
   const ok = it => !!it && norm(catOf(it.categorie).id) !== 'horoscope' && norm(it.support) !== 'tv' && ['Programmé', 'Publié'].includes(stOf(it.statut));
-  const inWeek = it => !!it && !!it.date_publication && it.date_publication.slice(0, 10) >= a && it.date_publication.slice(0, 10) <= b;
+  // Diffusé pendant l'édition : publié avant la fin de l'édition et pas encore expiré à son début (la date d'expiration est le premier jour sans diffusion).
+  const inWeek = it => !!it && !!it.date_publication && it.date_publication.slice(0, 10) <= b && (!it.date_expiration || it.date_expiration.slice(0, 10) > a);
   const out = [], seen = new Set();
   const add = it => { if (it && !seen.has(it.id)) { seen.add(it.id); out.push(it); } };
   (ids || []).map(itemById).filter(it => ok(it) && inWeek(it)).forEach(add);
@@ -1444,7 +1445,7 @@ ${edito ? `<p style="${T}margin:16px 0 0;font-size:15px;line-height:1.6;font-sty
 const edMag = e => { let m = {}; try { m = JSON.parse(e.magazine || '{}') || {}; } catch (_) { m = {}; } return { cols: +m.cols === 1 ? 1 : 2, order: m.order || [], off: m.off || [], edits: m.edits || {} }; };
 const edIds = e => String(e.contenus_ordonnes || '').split(';').map(s => s.trim()).filter(Boolean);
 const edSpan = e => ({ a: e.date_debut || '', b: e.date_fin || (e.date_debut ? addDays(e.date_debut, 6) : '') });
-// Contenus proposés : validés (Programmé ou Publié), publiés entre le début et la fin de l'édition, hors horoscope ; ordre enregistré, puis les nouveaux par date.
+// Contenus proposés : validés (Programmé ou Publié), diffusés pendant l'édition (publiés avant sa fin, pas expirés à son début), hors horoscope ; ordre enregistré, puis les nouveaux par date.
 function edCandidates(e, mz) {
   const { a, b } = edSpan(e); if (!a) return [];
   const { une, rest } = magItems(a, b, edIds(e), e.contenu_une_id);
