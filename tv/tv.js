@@ -197,7 +197,25 @@ const tag = it => `<span class="tag">${esc(catOf(it.cat).label)}</span>`;
 const fitTitle = (s, sizes) => { const L = String(s || '').length; return sizes.find(([max]) => L <= max)?.[1] || sizes[sizes.length - 1][1]; };
 
 /* ---------- Gabarits ---------- */
+/* Mises en page d'une info seule choisies dans la fiche (Magazine, Plein écran dégradé, Bandeau, Affiche) */
+const LAYS = ['magazine', 'degrade', 'bandeau', 'affiche'];
+function vLay(it, lay) {
+  const bg = catBg(it), fg = textOn(bg), label = esc(catOf(it.cat).label), kick = it.evt ? esc(fmtRange(it.evt)) : 'ESP Lyon';
+  const h2 = sizes => `<h2 style="font-size:${fitTitle(it.title, sizes)}px">${esc(it.title)}</h2>`;
+  if (lay === 'magazine') return `<div class="bento lay mag" style="--acc:${bg}">${pic(it)}
+    <div class="page"><div class="meta"><span class="tag" style="background:${bg};color:${fg};border-color:${bg}">${label}</span><span class="kick">${kick}</span></div><div class="rule"></div>
+      ${h2([[28, 104], [48, 92], [70, 78], [999, 64]])}${leadP(it, [[110, 34], [160, 31], [999, 28]], 4)}
+      <div class="foot"><span class="kick">ESP. Actu Lyon</span>${qr(it, true)}</div></div></div>`;
+  if (lay === 'degrade') return `<div class="bento lay deg">${pic(it)}<div class="shade"></div>
+    <div class="txt"><span class="tag">${label}</span>${h2([[28, 112], [48, 96], [70, 82], [999, 70]])}${leadP(it, [[110, 36], [999, 30]], 3)}</div>${qr(it)}</div>`;
+  if (lay === 'bandeau') return `<div class="bento lay ban">${pic(it)}
+    <div class="band" style="background:${bg};color:${fg}"><div class="t"><span class="tag">${label}</span>${h2([[28, 90], [48, 76], [70, 66], [999, 56]])}</div>${leadP(it, [[110, 32], [160, 29], [999, 26]], 5)}${qr(it, true)}</div></div>`;
+  return `<div class="bento lay aff" style="background:${bg};color:${fg}">
+    <div class="t"><span class="tag">${label}</span>${h2([[28, 130], [48, 108], [70, 88], [999, 72]])}${leadP(it, [[110, 36], [999, 30]], 4)}</div>
+    <div class="side">${pic(it, 'medal')}<div class="row"><span class="kick">${kick}</span>${qr(it, true)}</div></div></div>`;
+}
 function vOne(s, i) {
+  if (LAYS.includes(norm(s.it.format))) return vLay(s.it, norm(s.it.format));
   const it = s.it, bg = catBg(it), fg = textOn(bg);
   const fs = fitTitle(it.title, [[28, 120], [48, 100], [70, 84], [999, 70]]);
   return `<div class="bento one">

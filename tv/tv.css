@@ -118,6 +118,33 @@ h1,h2,h3,p{margin:0}
 .multi .row h3{font-size:50px}
 .multi .row p{font-size:25px;line-height:1.35;-webkit-line-clamp:2}
 
+/* Mises en page d'une info seule choisies dans la fiche : Magazine, Plein écran dégradé, Bandeau, Affiche */
+.bento.lay{padding:0;gap:0}
+.lay h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;line-height:1.1;letter-spacing:-.005em;overflow-wrap:break-word;padding-top:.04em}
+.lay p{font-family:var(--f-serif);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
+.bento.mag{grid-template-columns:1.1fr 1fr}
+.mag .page{background:var(--paper);padding:52px 70px 48px;display:flex;flex-direction:column;gap:24px;border-left:10px solid var(--acc);min-height:0}
+.mag .meta{display:flex;align-items:center;gap:18px}
+.mag .rule{height:6px;background:var(--ink);flex:none}
+.mag h2{line-height:1.05}
+.mag p{font-style:italic}
+.mag .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;border-top:3px solid var(--ink);padding-top:20px}
+.deg .pic{position:absolute;inset:0}
+.deg .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,14,.88) 0%,rgba(14,14,14,.55) 45%,rgba(14,14,14,0) 75%)}
+.deg .txt{position:absolute;left:80px;bottom:80px;width:1100px;color:#fff;display:flex;flex-direction:column;gap:26px}
+.deg .tag{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.deg p{max-width:940px}
+.deg .qr{position:absolute;right:70px;bottom:70px}
+.ban .pic{position:absolute;left:0;right:0;top:0;height:56%}
+.ban .band{position:absolute;left:0;right:0;bottom:0;height:44%;padding:40px 64px;display:grid;grid-template-columns:1.3fr 1fr auto;gap:56px;align-items:center}
+.ban .t{display:flex;flex-direction:column;gap:20px;min-width:0}
+.bento.aff{padding:56px 80px;grid-template-columns:1fr 500px;gap:70px;align-items:center}
+.aff .t{display:flex;flex-direction:column;gap:30px;min-width:0}
+.aff h2{line-height:1}
+.aff .side{display:flex;flex-direction:column;align-items:center;gap:30px}
+.aff .medal{width:500px;height:500px;border-radius:50%;border:8px solid currentColor;flex:none}
+.aff .row{display:flex;gap:30px;align-items:center}
+
 /* Photo plein écran */
 .bento.full{padding:0}
 .full .pic{position:absolute;inset:0}
