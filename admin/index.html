@@ -238,6 +238,13 @@ main{padding-bottom:80px;min-height:70vh}
 .ed-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .ed-layout .mz-prev{top:16px}.ed-layout .mz-frame{height:calc(100vh - 140px)}
 @media(max-width:1000px){.mz-wrap,.ed-layout{grid-template-columns:1fr}.mz-prev{position:static}.mz-frame{height:70vh}.ed-layout .pt-side{order:-1}}
+/* Éditions : boutons Magazine / Écran cafétéria (jaune quand choisi) et nouvelle édition, sous le titre */
+.ed-nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ed-tab{display:inline-flex;align-items:baseline;gap:10px;padding:12px 22px 10px;border-radius:99px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.ed-tab small{font-family:var(--f-body);font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;opacity:.7}
+.ed-tab:hover{background:var(--soft)}
+.ed-tab[aria-pressed=true]{background:var(--yellow);box-shadow:0 4px 0 var(--ink)}
+.ed-tab.new{background:var(--red);border-color:var(--red);color:#fff}.ed-tab.new:hover{background:#a80010}
 /* Écran portrait (DOOH) : slides 1080 × 1920, aperçues au quart de leur taille */
 .pt-sec{margin-top:24px}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:24px 20px;margin-top:16px}
@@ -1566,28 +1573,31 @@ function vEditions() {
   const list = S.db.editions.slice().sort((a, b) => String(b.date_debut).localeCompare(String(a.date_debut)));
   const count = e => { const mz = edMag(e); return edCandidates(e, mz).filter(x => !mz.off.includes(x.id)).length; };
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">Magazine et écran cafétéria</p><h1>Éditions</h1></div><div class="tools"><button class="btn" id="ed-mag">Magazine de la semaine</button><button class="btn" id="ed-caf">Écran cafétéria de la semaine</button><button class="btn alt" id="ed-new">+ Édition</button></div></div>
-    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est une semaine : clique dessus pour l’organiser (contenus publiés pendant ses dates, ordre, une, retouches), puis télécharger le magazine (PDF, newsletter) ou les slides de l’écran cafétéria (PNG portrait). « … de la semaine » ouvre l’édition de la semaine en cours, et la crée (du lundi au dimanche) si elle n’existe pas encore. L’ordre de passage à l’écran TV se règle dans « Diffusion TV ».</p>
+    <div class="head"><div><p class="kicker">Magazine et écran cafétéria</p><h1>Éditions</h1>${edNav(S.edMode)}</div></div>
+    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est une semaine : clique dessus pour l’organiser (contenus publiés pendant ses dates, ordre, une, retouches), puis télécharger le magazine (PDF, newsletter) ou les slides de l’écran cafétéria (PNG portrait). « Magazine » et « Écran cafétéria » ouvrent l’édition de la semaine en cours, et la créent (du lundi au dimanche) si elle n’existe pas encore. L’ordre de passage à l’écran TV se règle dans « Diffusion TV ».</p>
     ${list.length ? `<div class="eds">${list.map(e => `<article class="ed" data-ed="${h(e.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="kicker">Semaine ${h(e.numero_semaine)}</span><span class="chip">${h(e.statut || 'Brouillon')}</span></div>
       <h3 class="disp" style="font-size:22px">${h(e.titre)}</h3><span class="small muted">${fmtD(e.date_debut)} → ${fmtD(e.date_fin)} · ${count(e)} contenu(s) dans le magazine</span></article>`).join('')}</div>` : '<div class="empty"><p>Aucune édition.</p></div>'}
   </div>`;
-  // Nouvelle édition : du lundi de la semaine en cours au dimanche (dates modifiables ensuite).
-  const create = async mode => {
-    const mon = mondayOf(today()), n = weekNum(mon);
-    const e = { id: uid('e'), titre: 'Édition de la semaine ' + n, numero_semaine: String(n), date_debut: mon, date_fin: addDays(mon, 6), statut: 'Brouillon', contenus_ordonnes: '', cree_le: isoMin(new Date()), texte_editorial: '', contenu_une_id: '', magazine: '' };
-    if ((await save('editions', e)).ok) { S.edOpen = e.id; S.edMode = mode; vEditions(); }
-  };
-  $('#ed-new').onclick = () => create('mag');
+  $('#ed-new').onclick = () => edCreate(S.edMode === 'caf' ? 'caf' : 'mag');
   $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; vEditions(); });
   // Édition qui couvre la semaine en cours : on l'ouvre (magazine ou écran cafétéria) ; sinon on la crée.
-  const week = mode => {
-    const td = today();
+  $$('[data-mode]').forEach(b => b.onclick = () => {
+    const mode = b.dataset.mode, td = today();
     const e = S.db.editions.find(x => x.date_debut && x.date_debut <= td && (x.date_fin || addDays(x.date_debut, 6)) >= td && norm(x.statut) !== 'archivee');
     if (e) { S.edOpen = e.id; S.edMode = mode; return vEditions(); }
-    create(mode);
-  };
-  $('#ed-mag').onclick = () => week('mag');
-  $('#ed-caf').onclick = () => week('caf');
+    edCreate(mode);
+  });
+}
+// Boutons sous le titre « Éditions » : Magazine / Écran cafétéria (en jaune quand choisi) et nouvelle édition.
+const edNav = sel => `<div class="ed-nav" role="group" aria-label="Que préparer ?">
+  <button type="button" class="ed-tab" data-mode="mag" aria-pressed="${sel === 'mag'}">Magazine <small>PDF, newsletter</small></button>
+  <button type="button" class="ed-tab" data-mode="caf" aria-pressed="${sel === 'caf'}">Écran cafétéria <small>PNG portrait</small></button>
+  <button type="button" class="ed-tab new" id="ed-new">+ Nouvelle édition</button></div>`;
+// Nouvelle édition : du lundi de la semaine en cours au dimanche (dates modifiables ensuite).
+async function edCreate(mode) {
+  const mon = mondayOf(today()), n = weekNum(mon);
+  const e = { id: uid('e'), titre: 'Édition de la semaine ' + n, numero_semaine: String(n), date_debut: mon, date_fin: addDays(mon, 6), statut: 'Brouillon', contenus_ordonnes: '', cree_le: isoMin(new Date()), texte_editorial: '', contenu_une_id: '', magazine: '' };
+  if ((await save('editions', e)).ok) { S.edOpen = e.id; S.edDraft = null; S.edMode = mode; vEditions(); }
 }
 // Page d'une édition = organiser son magazine : réglages et contenus à gauche, aperçu à droite.
 function vEdition(id) {
@@ -1694,7 +1704,7 @@ function vEdition(id) {
   const mode = S.edMode === 'caf' ? 'caf' : 'mag', curMon = mondayOf(today());
   $('#app').innerHTML = `<div class="wrap">
     <div class="head"><div><button class="linkbtn" id="ed-back">← Éditions</button><h1 style="margin-top:8px" id="ed-h1">${h(e.titre)}</h1>
-      <div class="seg" role="group" aria-label="Que préparer ?" style="margin-top:10px"><button type="button" data-mode="mag" aria-pressed="${mode === 'mag'}">Magazine (PDF, newsletter)</button><button type="button" data-mode="caf" aria-pressed="${mode === 'caf'}">Écran cafétéria (PNG portrait)</button></div></div>
+      ${edNav(mode)}</div>
       <div class="tools"><span class="small muted" id="ed-dirty" style="align-self:center">${D.dirty ? 'Modifications non enregistrées' : ''}</span>${mode === 'mag' ? '<button class="btn alt" id="ed-open" title="Le magazine dans un nouvel onglet, à télécharger en PDF ou en newsletter">Télécharger (PDF, newsletter)</button>' : '<button class="btn alt" type="button" id="pt-all">Tout télécharger en PNG</button>'}<button class="btn" id="ed-save">Enregistrer</button></div></div>
     <div class="ed-layout"><div style="display:grid;gap:20px;align-content:start">
       <section class="panel" style="display:grid;gap:12px">
@@ -1722,6 +1732,7 @@ function vEdition(id) {
     </div></div>`;
   if (mode === 'mag') pv = magPreview($('#ed-mzbox'));
   $$('[data-mode]').forEach(b => b.onclick = () => { if (b.dataset.mode === mode) return; S.edMode = b.dataset.mode; vEdition(id); });
+  $('#ed-new').onclick = () => D.dirty ? confirmBox('Créer une nouvelle édition sans enregistrer les modifications de celle-ci ?', 'Créer', () => edCreate(mode)) : edCreate(mode);
   // Raccourci vers la semaine en cours quand l'édition couvre une autre semaine (les dates restent modifiables à la main).
   const wk = () => {
     const box = $('#e-wk'); if (!box) return;
