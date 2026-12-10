@@ -237,7 +237,7 @@ main{padding-bottom:80px;min-height:70vh}
 .mz-frame iframe{width:1000px;border:0;transform-origin:0 0;display:block}
 .ed-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .ed-layout .mz-prev{top:16px}.ed-layout .mz-frame{height:calc(100vh - 140px)}
-@media(max-width:1000px){.mz-wrap,.ed-layout{grid-template-columns:1fr}.mz-prev{position:static}.mz-frame{height:70vh}}
+@media(max-width:1000px){.mz-wrap,.ed-layout{grid-template-columns:1fr}.mz-prev{position:static}.mz-frame{height:70vh}.ed-layout .pt-side{order:-1}}
 /* Écran portrait (DOOH) : slides 1080 × 1920, aperçues au quart de leur taille */
 .pt-sec{margin-top:24px}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:24px 20px;margin-top:16px}
@@ -1548,24 +1548,28 @@ function vEditions() {
   const list = S.db.editions.slice().sort((a, b) => String(b.date_debut).localeCompare(String(a.date_debut)));
   const count = e => { const mz = edMag(e); return edCandidates(e, mz).filter(x => !mz.off.includes(x.id)).length; };
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">Magazine de la semaine</p><h1>Éditions</h1></div><div class="tools"><button class="btn alt" id="ed-mag">Magazine de cette semaine</button><button class="btn" id="ed-new">+ Édition</button></div></div>
-    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est le magazine d’une semaine : clique dessus pour l’organiser (contenus publiés pendant ses dates, ordre, une, retouches) et le télécharger en PDF ou en newsletter. Tu peux y ajouter des contenus réservés au magazine, qui ne passent pas sur l’écran. L’ordre de passage à l’écran se règle dans « Diffusion TV ».</p>
+    <div class="head"><div><p class="kicker">Magazine et écran cafétéria</p><h1>Éditions</h1></div><div class="tools"><button class="btn" id="ed-mag">Magazine de la semaine</button><button class="btn" id="ed-caf">Écran cafétéria de la semaine</button><button class="btn alt" id="ed-new">+ Édition</button></div></div>
+    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est une semaine : clique dessus pour l’organiser (contenus publiés pendant ses dates, ordre, une, retouches), puis télécharger le magazine (PDF, newsletter) ou les slides de l’écran cafétéria (PNG portrait). « … de la semaine » ouvre l’édition de la semaine en cours, et la crée (du lundi au dimanche) si elle n’existe pas encore. L’ordre de passage à l’écran TV se règle dans « Diffusion TV ».</p>
     ${list.length ? `<div class="eds">${list.map(e => `<article class="ed" data-ed="${h(e.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="kicker">Semaine ${h(e.numero_semaine)}</span><span class="chip">${h(e.statut || 'Brouillon')}</span></div>
       <h3 class="disp" style="font-size:22px">${h(e.titre)}</h3><span class="small muted">${fmtD(e.date_debut)} → ${fmtD(e.date_fin)} · ${count(e)} contenu(s) dans le magazine</span></article>`).join('')}</div>` : '<div class="empty"><p>Aucune édition.</p></div>'}
   </div>`;
-  $('#ed-new').onclick = async () => {
+  // Nouvelle édition : du lundi de la semaine en cours au dimanche (dates modifiables ensuite).
+  const create = async mode => {
     const mon = mondayOf(today()), n = weekNum(mon);
     const e = { id: uid('e'), titre: 'Édition de la semaine ' + n, numero_semaine: String(n), date_debut: mon, date_fin: addDays(mon, 6), statut: 'Brouillon', contenus_ordonnes: '', cree_le: isoMin(new Date()), texte_editorial: '', contenu_une_id: '', magazine: '' };
-    if ((await save('editions', e)).ok) { S.edOpen = e.id; vEditions(); }
+    if ((await save('editions', e)).ok) { S.edOpen = e.id; S.edMode = mode; vEditions(); }
   };
+  $('#ed-new').onclick = () => create('mag');
   $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; vEditions(); });
-  // Édition qui couvre la semaine en cours : on l'ouvre ; sinon magazine libre de la semaine.
-  $('#ed-mag').onclick = () => {
-    const a = mondayOf(today()), b = addDays(a, 6), td = today();
+  // Édition qui couvre la semaine en cours : on l'ouvre (magazine ou écran cafétéria) ; sinon on la crée.
+  const week = mode => {
+    const td = today();
     const e = S.db.editions.find(x => x.date_debut && x.date_debut <= td && (x.date_fin || addDays(x.date_debut, 6)) >= td && norm(x.statut) !== 'archivee');
-    if (e) { S.edOpen = e.id; return vEditions(); }
-    openMagazine({ a, b, title: '', edito: '', une: '', ids: [] });
+    if (e) { S.edOpen = e.id; S.edMode = mode; return vEditions(); }
+    create(mode);
   };
+  $('#ed-mag').onclick = () => week('mag');
+  $('#ed-caf').onclick = () => week('caf');
 }
 // Page d'une édition = organiser son magazine : réglages et contenus à gauche, aperçu à droite.
 function vEdition(id) {
@@ -1662,13 +1666,16 @@ function vEdition(id) {
       b.disabled = false; b.textContent = t;
     });
   }
+  const mode = S.edMode === 'caf' ? 'caf' : 'mag', curMon = mondayOf(today());
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><button class="linkbtn" id="ed-back">← Éditions</button><h1 style="margin-top:8px" id="ed-h1">${h(e.titre)}</h1><p class="kicker" style="margin-top:4px">Organiser le magazine</p></div>
-      <div class="tools"><span class="small muted" id="ed-dirty" style="align-self:center">${D.dirty ? 'Modifications non enregistrées' : ''}</span><button class="btn alt" id="ed-open" title="Le magazine dans un nouvel onglet, à télécharger en PDF ou en newsletter">Télécharger (PDF, newsletter)</button><button class="btn" id="ed-save">Enregistrer</button></div></div>
+    <div class="head"><div><button class="linkbtn" id="ed-back">← Éditions</button><h1 style="margin-top:8px" id="ed-h1">${h(e.titre)}</h1>
+      <div class="seg" role="group" aria-label="Que préparer ?" style="margin-top:10px"><button type="button" data-mode="mag" aria-pressed="${mode === 'mag'}">Magazine (PDF, newsletter)</button><button type="button" data-mode="caf" aria-pressed="${mode === 'caf'}">Écran cafétéria (PNG portrait)</button></div></div>
+      <div class="tools"><span class="small muted" id="ed-dirty" style="align-self:center">${D.dirty ? 'Modifications non enregistrées' : ''}</span>${mode === 'mag' ? '<button class="btn alt" id="ed-open" title="Le magazine dans un nouvel onglet, à télécharger en PDF ou en newsletter">Télécharger (PDF, newsletter)</button>' : '<button class="btn alt" type="button" id="pt-all">Tout télécharger en PNG</button>'}<button class="btn" id="ed-save">Enregistrer</button></div></div>
     <div class="ed-layout"><div style="display:grid;gap:20px;align-content:start">
       <section class="panel" style="display:grid;gap:12px">
-        <div class="field"><label for="e-t">Titre du magazine</label><input id="e-t" class="inp" value="${h(e.titre)}"></div>
+        <div class="field"><label for="e-t">Titre de l’édition</label><input id="e-t" class="inp" value="${h(e.titre)}"></div>
         <div class="grid2"><div class="field"><label for="e-a">Début</label><input type="date" id="e-a" class="inp" value="${h(e.date_debut)}"></div><div class="field"><label for="e-b">Fin</label><input type="date" id="e-b" class="inp" value="${h(e.date_fin)}"></div></div>
+        <div id="e-wk"></div>
         <div class="field"><label for="e-x">Édito (facultatif)</label><textarea id="e-x" class="inp" rows="3" placeholder="Quelques mots pour ouvrir le magazine">${h(e.texte_editorial)}</textarea></div>
         <div class="grid2"><div class="field"><span class="lab">Mise en page des articles</span>${radios('e-c', [['2', 'Deux colonnes'], ['1', 'Une colonne']], String(mz.cols))}</div>
         <div class="field"><label for="e-s">Statut</label><select id="e-s" class="inp">${opt(ED_ST, e.statut || 'Brouillon')}</select></div></div>
@@ -1680,15 +1687,27 @@ function vEdition(id) {
       </section>
       <button class="btn dgr sm" id="ed-del" style="justify-self:start">Supprimer l’édition</button>
     </div>
-      <section class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu du magazine</p><div class="mz-frame" id="ed-mzbox"><iframe title="Aperçu du magazine de l’édition"></iframe></div></section>
-    </div>
-    <section class="panel pt-sec">
-      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><p class="kicker">Écran DOOH · 1080 × 1920</p><h2 class="disp" style="font-size:22px">Écran portrait</h2><p class="small muted" id="pt-n" style="margin-top:2px"></p></div>
-        <button class="btn" type="button" id="pt-all">Tout télécharger en PNG</button></div>
-      <p class="small muted" style="margin-top:8px;max-width:80ch">Les slides de l’écran TV déclinées en portrait pour l’écran doohyoulike : photo en haut, carte de la couleur de la catégorie en bas. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Les retouches s’enregistrent avec l’édition.</p>
-      <div class="pt-grid" id="pt-grid"></div>
-    </section></div>`;
-  pv = magPreview($('#ed-mzbox'));
+      ${mode === 'mag' ? `<section class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu du magazine</p><div class="mz-frame" id="ed-mzbox"><iframe title="Aperçu du magazine de l’édition"></iframe></div></section>`
+      : `<section class="panel pt-side">
+        <p class="kicker">Écran DOOH doohyoulike · 1080 × 1920</p><h2 class="disp" style="font-size:22px">Écran cafétéria</h2><p class="small muted" id="pt-n" style="margin-top:2px"></p>
+        <p class="small muted" style="margin-top:8px">Les slides de l’écran TV déclinées en portrait : photo en haut, carte de la couleur de la catégorie en bas. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Les retouches s’enregistrent avec l’édition.</p>
+        <div class="pt-grid" id="pt-grid"></div>
+      </section>`}
+    </div></div>`;
+  if (mode === 'mag') pv = magPreview($('#ed-mzbox'));
+  $$('[data-mode]').forEach(b => b.onclick = () => { if (b.dataset.mode === mode) return; S.edMode = b.dataset.mode; vEdition(id); });
+  // Raccourci vers la semaine en cours quand l'édition couvre une autre semaine (les dates restent modifiables à la main).
+  const wk = () => {
+    const box = $('#e-wk'); if (!box) return;
+    box.innerHTML = e.date_debut === curMon ? '' : `<p class="small muted">Cette édition ne couvre pas la semaine en cours. <button class="linkbtn small" type="button" id="e-now">Passer à la semaine du lundi ${h(fmtD(curMon))}</button></p>`;
+    const b = $('#e-now'); if (b) b.onclick = () => {
+      const old = String(weekNum(e.date_debut || curMon));
+      e.date_debut = curMon; e.date_fin = addDays(curMon, 6); e.numero_semaine = String(weekNum(curMon));
+      if (/^Édition de la semaine \d+$/.test(String(e.titre)) && e.titre.endsWith(' ' + old)) { e.titre = 'Édition de la semaine ' + e.numero_semaine; $('#e-t').value = e.titre; $('#ed-h1').textContent = e.titre; }
+      $('#e-a').value = e.date_debut; $('#e-b').value = e.date_fin; setDirty(); wk(); draw();
+    };
+  };
+  wk();
   draw();
   $('#e-t').oninput = ev => { e.titre = ev.target.value; $('#ed-h1').textContent = e.titre; setDirty(); preview(); };
   $('#e-x').oninput = ev => { e.texte_editorial = ev.target.value; setDirty(); preview(); };
@@ -1696,6 +1715,7 @@ function vEdition(id) {
   $$('[name=e-c]').forEach(r => r.onchange = () => { mz.cols = +r.value; setDirty(); preview(); });
   $('#e-a').onchange = ev => { e.date_debut = ev.target.value; if (e.date_debut) { e.numero_semaine = String(weekNum(e.date_debut)); if (!e.date_fin || e.date_fin < e.date_debut) { e.date_fin = addDays(e.date_debut, 6); $('#e-b').value = e.date_fin; } } setDirty(); draw(); };
   $('#e-b').onchange = ev => { e.date_fin = ev.target.value; setDirty(); draw(); };
+  $('#e-a').addEventListener('change', wk);
   $('#ed-newmag').onclick = () => {
     const { a, b } = edSpan(e); if (!a) return toast('Indique d’abord la date de début de l’édition.', true);
     const td = today(), d = td >= a && td <= b ? td : a;
@@ -1704,7 +1724,7 @@ function vEdition(id) {
   };
   const leave = () => { S.edOpen = null; S.edDraft = null; vEditions(); };
   $('#ed-back').onclick = () => D.dirty ? confirmBox('Quitter sans enregistrer les modifications du magazine ?', 'Quitter', leave) : leave();
-  $('#pt-all').onclick = async ev => {
+  if ($('#pt-all')) $('#pt-all').onclick = async ev => {
     const b = ev.currentTarget, L = ptList().map((it, i) => ({ it, i })).filter(o => !ptX(o.it).off);
     if (!L.length) return toast('Aucune slide portrait à télécharger.', true);
     b.disabled = true;
@@ -1718,7 +1738,7 @@ function vEdition(id) {
     } catch (err) { toast('Export PNG impossible : ' + (err && err.message || err), true); }
     b.disabled = false; b.textContent = 'Tout télécharger en PNG';
   };
-  $('#ed-open').onclick = () => { const A = selected(); if (!A.length) return toast('Coche au moins un contenu à mettre dans le magazine.', true); renderMagazine(opts(), A); };
+  if ($('#ed-open')) $('#ed-open').onclick = () => { const A = selected(); if (!A.length) return toast('Coche au moins un contenu à mettre dans le magazine.', true); renderMagazine(opts(), A); };
   $('#ed-save').onclick = async () => {
     const L = list(), first = L.find(on), keep = new Set(L.map(x => x.id)), edits = {};
     Object.keys(mz.edits).filter(k => keep.has(k)).forEach(k => edits[k] = mz.edits[k]);
