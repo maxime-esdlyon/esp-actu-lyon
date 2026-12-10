@@ -133,7 +133,7 @@ L'horoscope de la semaine se crée tout seul chaque lundi, à la première publi
 - Pour ne pas l'afficher une semaine : **Archiver**. Une suppression le ferait recréer.
 - Pour en écrire un à la main : catégorie Horoscope, une ligne par signe dans la description (`Bélier : texte`), au moins six signes. Vise 50 caractères par signe, drôle et bienveillant, sans emoji (l'écran les retire de toute façon). S'il est Programmé pour la semaine, le script n'en crée pas d'autre.
 
-Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, nom, texte). L'horoscope reste à l'écran : il ne va pas dans le magazine.
+Il a son propre écran : un bandeau noir à gauche (« Horoscope », dates de la semaine, accroche) et 12 cartes de tarot couchées en 3 × 4 (dessin carré du signe, nom, texte). L'horoscope reste à l'écran : il ne va pas dans le magazine.
 
 ---
 
