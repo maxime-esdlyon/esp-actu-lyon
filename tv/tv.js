@@ -101,7 +101,7 @@ function horoParse(it) {
   String(it.text || '').split(/\r?\n/).forEach(l => {
     const m = l.match(/^\s*([^:：]+?)\s*[:：]\s*(.+)$/); if (!m) return;
     const i = SIGNS.findIndex(s => norm(s[0]) === norm(m[1]));
-    if (i >= 0) out[i] = { i: i, n: SIGNS[i][0], g: SIGNS[i][1], t: m[2].trim() };
+    if (i >= 0) out[i] = { i: i, n: SIGNS[i][0], g: SIGNS[i][1], t: m[2].replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim() };
   });
   const list = out.filter(Boolean);
   return list.length >= 6 ? list : null;
