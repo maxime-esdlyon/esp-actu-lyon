@@ -60,7 +60,7 @@ Brouillon → À traiter → À valider → **Programmé** → **Publié**
 
 Dans **Contenus → Colonnes**, glisse une carte d'une colonne à l'autre pour changer son statut. Les cartes montrent la date de l'événement en jaune (📅) quand elle est connue. Le bouton **Archive** affiche en plus la colonne des contenus archivés (glisse une carte dedans pour l'archiver, ou hors d'elle pour la ressortir). Les contenus dont la date d'expiration est passée partent automatiquement dans les archives : tout de suite dans l'outil (à l'ouverture et dès l'enregistrement), et dans la base à la publication automatique suivante. Un contenu reste actif le jour de son expiration. Pour en ressortir un, repousse sa date d'expiration.
 
-Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Un contenu « Programmé » passe seul en « Publié » le jour venu (vérification toutes les 10 minutes). Si sa date de publication est déjà arrivée quand tu l'enregistres en « Programmé », il passe directement en « Publié ».
+Seuls les contenus **Programmé** ou **Publié** sont diffusés, à l'écran comme dans le magazine. Passer un contenu en **Publié** (en glissant sa carte ou dans sa fiche), c'est le publier maintenant : sa date de publication devient celle du jour (et une date d'expiration déjà passée est retirée). Pour une autre date, choisis **Programmé**. Un contenu « Programmé » passe seul en « Publié » le jour venu (vérification toutes les 10 minutes). Si sa date de publication est déjà arrivée quand tu l'enregistres en « Programmé », il passe directement en « Publié ».
 
 **Propositions de la veille** (chaque lundi, en « À traiter ») : 2 à 3 idées Culture créative, 1 à 2 événements à Lyon, 1 à 2 recommandations « À voir, à lire, à écouter » (film ou documentaire, pièce de théâtre ou spectacle, podcast, compte Instagram, livre ; le titre commence par le type, par exemple « Podcast : … ») et l'horoscope de la semaine.
 
@@ -82,7 +82,7 @@ Chaque proposition arrive avec une **photo libre de droits** déjà rangée dans
 - **Priorité**, **support** (NEWS + TV, TV ou NEWS : voir partie 3), **responsable**.
 - **Programmation** : publication (elle décide aussi de la semaine du magazine), expiration (toujours en mettre une pour un événement), date de l'événement (affichée en bas de l'écran de l'info). La date de l'événement s'affiche en jaune (📅) sur les cartes, dans l'Accueil et dans le Calendrier.
 - **Écran TV**
-  - *Format* : Normal (une info par écran ; pour en mettre 2 ou 3 ensemble, voir « Écrans de la boucle » partie 6) ou Photo plein écran.
+  - *Mise en page* : **Normale** (carte de couleur à gauche, photo à droite), **Photo plein écran**, **Magazine** (photo à gauche, page claire à droite), **Plein écran dégradé** (photo sur tout l'écran, titre en blanc), **Bandeau** (photo en haut, bande de couleur en bas) ou **Affiche** (fond de couleur, grand titre, photo ronde). Le bouton « Aperçu » montre le résultat. La mise en page s'applique à une info seule ; pour en mettre 2 ou 3 ensemble, voir « Écrans de la boucle » partie 6.
   - *Filtre coloré ESP* : non par défaut (couleurs d'origine) ou oui (photo teintée à la couleur de la catégorie).
   - *Cadrage* : recadrée (remplit le cadre) ou photo entière (non coupée, fond flou autour).
   - *Photo principale* : réduite automatiquement à 1600 px, rangée dans Drive. Sans photo, une illustration est générée. Elle sert aussi dans le magazine.
