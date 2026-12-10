@@ -1024,7 +1024,7 @@ function buildPublic(db, opt) {
   const src = (id, kind) => !id ? '' : /^(https?:|data:|\.\.?\/)/.test(id) ? id : media(id, kind);
   const cats = (db.categories || []).filter(c => c.id).map(c => ({ id: String(c.id), label: c.libelle || c.id, color: c.couleur || '#F0EB1E' }));
   const catId = v => { const n = N(v); const c = cats.find(c => N(c.id) === n || N(c.label) === n); return c ? c.id : 'campus'; };
-  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ''; };
+  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ['magazine', 'degrade', 'bandeau', 'affiche'].includes(n) ? n : ''; };
   const gal = c => String(c || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
     const i = x.indexOf('|'), id = (i < 0 ? x : x.slice(0, i)).trim(), cap = i < 0 ? '' : x.slice(i + 1).trim();
     const v = id.indexOf('v:') === 0;
