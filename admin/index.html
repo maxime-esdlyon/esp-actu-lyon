@@ -245,6 +245,11 @@ main{padding-bottom:80px;min-height:70vh}
 .ed-tab:hover{background:var(--soft)}
 .ed-tab[aria-pressed=true]{background:var(--yellow);box-shadow:0 4px 0 var(--ink)}
 .ed-tab.new{background:var(--red);border-color:var(--red);color:#fff}.ed-tab.new:hover{background:#a80010}
+.ed-tab.sm{font-size:15px;padding:8px 14px 6px}
+.ed-tab.sm:hover{background:var(--yellow)}
+.ed-open{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ed.now{border:2px solid var(--ink)}
+.ed.add{border:2px dashed var(--red);box-shadow:none;background:#fff7f7;color:var(--red)}.ed.add:hover{background:#ffecec}
 /* Écran portrait (DOOH) : slides 1080 × 1920, aperçues au quart de leur taille */
 .pt-sec{margin-top:24px}
 .pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:24px 20px;margin-top:16px}
@@ -1572,21 +1577,26 @@ function vEditions() {
   S.edDraft = null;
   const list = S.db.editions.slice().sort((a, b) => String(b.date_debut).localeCompare(String(a.date_debut)));
   const count = e => { const mz = edMag(e); return edCandidates(e, mz).filter(x => !mz.off.includes(x.id)).length; };
+  // 1. choisir l'édition (ou en créer une), 2. l'ouvrir en Magazine ou en Écran cafétéria.
+  const td = today(), mon = mondayOf(td);
+  const isNow = e => e.date_debut && e.date_debut <= td && (e.date_fin || addDays(e.date_debut, 6)) >= td && norm(e.statut) !== 'archivee';
+  const hasNow = list.some(isNow);
+  const card = e => `<article class="ed ${isNow(e) ? 'now' : ''}" data-ed="${h(e.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="kicker" style="white-space:nowrap">Semaine ${h(e.numero_semaine)}</span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${isNow(e) ? '<span class="chip" style="background:var(--yellow)">Semaine en cours</span>' : ''}<span class="chip">${h(e.statut || 'Brouillon')}</span></span></div>
+      <h3 class="disp" style="font-size:22px">${h(e.titre)}</h3><span class="small muted">${fmtD(e.date_debut)} → ${fmtD(e.date_fin)} · ${count(e)} contenu(s)</span>
+      <div class="ed-open"><button type="button" class="ed-tab sm" data-open="${h(e.id)}" data-mode="mag">Magazine</button><button type="button" class="ed-tab sm" data-open="${h(e.id)}" data-mode="caf">Écran cafétéria</button></div></article>`;
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">Magazine et écran cafétéria</p><h1>Éditions</h1>${edNav(S.edMode)}</div></div>
-    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est une semaine : clique dessus pour l’organiser (contenus publiés pendant ses dates, ordre, une, retouches), puis télécharger le magazine (PDF, newsletter) ou les slides de l’écran cafétéria (PNG portrait). « Magazine » et « Écran cafétéria » ouvrent l’édition de la semaine en cours, et la créent (du lundi au dimanche) si elle n’existe pas encore. L’ordre de passage à l’écran TV se règle dans « Diffusion TV ».</p>
-    ${list.length ? `<div class="eds">${list.map(e => `<article class="ed" data-ed="${h(e.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span class="kicker">Semaine ${h(e.numero_semaine)}</span><span class="chip">${h(e.statut || 'Brouillon')}</span></div>
-      <h3 class="disp" style="font-size:22px">${h(e.titre)}</h3><span class="small muted">${fmtD(e.date_debut)} → ${fmtD(e.date_fin)} · ${count(e)} contenu(s) dans le magazine</span></article>`).join('')}</div>` : '<div class="empty"><p>Aucune édition.</p></div>'}
+    <div class="head"><div><p class="kicker">Magazine et écran cafétéria</p><h1>Éditions</h1>
+      <div class="ed-nav"><button type="button" class="ed-tab new" id="ed-new">+ Nouvelle édition</button></div></div></div>
+    <p class="muted" style="max-width:72ch;margin-bottom:16px">Une édition, c’est une semaine. <b>Choisis l’édition</b> (ou crée-la), puis ouvre-la en <b>Magazine</b> (PDF, newsletter) ou en <b>Écran cafétéria</b> (PNG portrait) ; tu passes de l’un à l’autre en haut de l’édition. L’ordre de passage à l’écran TV se règle dans « Diffusion TV ».</p>
+    <div class="eds">
+      ${hasNow ? '' : `<article class="ed add" id="ed-add"><span class="kicker">Semaine ${weekNum(mon)} · semaine en cours</span><h3 class="disp" style="font-size:22px">+ Créer l’édition de la semaine</h3><span class="small muted">Du ${fmtD(mon)} au ${fmtD(addDays(mon, 6))} (dates modifiables)</span></article>`}
+      ${list.map(card).join('')}
+    </div>
   </div>`;
   $('#ed-new').onclick = () => edCreate(S.edMode === 'caf' ? 'caf' : 'mag');
-  $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; vEditions(); });
-  // Édition qui couvre la semaine en cours : on l'ouvre (magazine ou écran cafétéria) ; sinon on la crée.
-  $$('[data-mode]').forEach(b => b.onclick = () => {
-    const mode = b.dataset.mode, td = today();
-    const e = S.db.editions.find(x => x.date_debut && x.date_debut <= td && (x.date_fin || addDays(x.date_debut, 6)) >= td && norm(x.statut) !== 'archivee');
-    if (e) { S.edOpen = e.id; S.edMode = mode; return vEditions(); }
-    edCreate(mode);
-  });
+  if ($('#ed-add')) $('#ed-add').onclick = () => edCreate(S.edMode === 'caf' ? 'caf' : 'mag');
+  $$('[data-ed]').forEach(b => b.onclick = () => { S.edOpen = b.dataset.ed; S.edMode = S.edMode === 'caf' ? 'caf' : 'mag'; vEditions(); });
+  $$('[data-open]').forEach(b => b.onclick = ev => { ev.stopPropagation(); S.edOpen = b.dataset.open; S.edMode = b.dataset.mode; vEditions(); });
 }
 // Boutons sous le titre « Éditions » : Magazine / Écran cafétéria (en jaune quand choisi) et nouvelle édition.
 const edNav = sel => `<div class="ed-nav" role="group" aria-label="Que préparer ?">
