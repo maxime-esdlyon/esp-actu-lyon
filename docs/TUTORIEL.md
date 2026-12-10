@@ -135,6 +135,14 @@ L'horoscope de la semaine se crée tout seul chaque lundi, à la première publi
 
 Il a son propre écran : un bandeau noir à gauche (« Horoscope », dates de la semaine, accroche) et 12 cartes de tarot couchées en 3 × 4 (dessin carré du signe, nom, texte). L'horoscope reste à l'écran : il ne va pas dans le magazine.
 
+### Le radar ESP. de la semaine
+
+Chaque semaine, le script propose en « À traiter » un article du Radar de l'ESP (espub.org/actualites), dans la catégorie **Le radar ESP. de la semaine** (fond noir). Il choisit l'article le plus récent marqué d'un cœur sur le site (« Notre sélection ») et jamais proposé ; s'il n'y en a pas, l'article le plus récent des 14 derniers jours. La fiche est remplie : titre et résumé de l'article, photo de l'article, lien et QR code « Lire l'article sur espub.org », affichage jusqu'au dimanche.
+
+- À l'écran : la pastille « Le radar ESP. de la semaine », le titre de l'article en grand, le résumé, le QR code et la photo.
+- Pour la diffuser : relis-la, puis passe-la en **Programmé**.
+- Pour ne pas l'afficher : **Archiver**. Une suppression la ferait recréer (avec un autre article).
+
 ---
 
 # Partie Magazine
