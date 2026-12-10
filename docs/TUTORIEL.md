@@ -151,11 +151,11 @@ Chaque semaine, le script propose en « À traiter » un article du Radar de l'E
 
 Une **édition** = une semaine. Elle ne change rien à l'écran TV : elle choisit, ordonne et met en page ce qui paraît dans le magazine (PDF, newsletter) et sur l'écran cafétéria (PNG portrait).
 
-Sous le titre **Éditions**, trois boutons : **Magazine**, **Écran cafétéria** et **+ Nouvelle édition**. Magazine et Écran cafétéria ouvrent l'édition de la semaine en cours (et la créent si elle n'existe pas encore, du lundi au dimanche) ; celui qui est choisi passe en jaune. Dans une édition, les mêmes boutons sous son titre passent de l'un à l'autre sans perdre les modifications en cours.
+La page **Éditions** liste les éditions, la plus récente d'abord (celle de la semaine en cours est encadrée, avec l'étiquette « Semaine en cours »). Si elle n'existe pas encore, la première carte **+ Créer l'édition de la semaine** la crée, du lundi au dimanche ; **+ Nouvelle édition** en crée une autre. Choisis l'édition, puis ouvre-la avec son bouton **Magazine** ou **Écran cafétéria**. Dans l'édition, les boutons sous son titre passent de l'un à l'autre (celui qui est choisi est en jaune) sans perdre les modifications en cours.
 
 ### Faire le magazine, pas à pas
 
-1. Dans **Éditions**, clique sur **Magazine** (ou sur une édition de la liste, ou **+ Nouvelle édition**).
+1. Dans **Éditions**, clique sur le bouton **Magazine** de l'édition de la semaine (ou crée-la).
 2. La page **Organiser le magazine** s'ouvre : les réglages et les contenus à gauche, l'**aperçu du magazine** à droite, mis à jour à chaque changement.
 3. Vérifie le **titre**, les **dates** (début et fin) et écris un **édito** si tu veux. Choisis une ou deux colonnes. Une nouvelle édition commence au lundi de la semaine en cours ; les dates restent modifiables. Si l'édition ouverte couvre une autre semaine, le lien **Passer à la semaine du lundi …** remet les dates sur la semaine en cours.
 4. Dans **Contenus du magazine**, garde ou écarte chaque contenu avec **Inclure**, règle l'ordre avec ▲ ▼ et choisis celui qui passe **à la une**.
@@ -190,7 +190,7 @@ Les photos de la newsletter sont celles publiées pour l'écran, lisibles par to
 
 ### Écran cafétéria (écran DOOH doohyoulike)
 
-Le bouton **Écran cafétéria** (sous le titre Éditions, ou sous le titre d'une édition) décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com), en trois mises en page : **Photo + carte** (photo en haut, carte de la couleur de la catégorie en bas), **Plein cadre** (photo sur toute la hauteur, carte posée en bas) et **Affiche** (fond de la couleur de la catégorie, grand titre, photo encadrée). Chaque slide garde la pastille, le titre, l'accroche et le QR code. Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
+Le bouton **Écran cafétéria** d'une édition (dans la liste, ou sous son titre) décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com), en trois mises en page : **Photo + carte** (photo en haut, carte de la couleur de la catégorie en bas), **Plein cadre** (photo sur toute la hauteur, carte posée en bas) et **Affiche** (fond de la couleur de la catégorie, grand titre, photo encadrée). Chaque slide garde la pastille, le titre, l'accroche et le QR code. Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
 
 - **Mise en page** : choisis-la sous chaque slide, ou pour toutes d'un coup (« Toutes les slides : Photo + carte, Plein cadre, Affiche » ; **Varier** alterne les trois). Par défaut : Photo + carte.
 - **Retoucher** : titre et accroche plus courts, photo ou QR code retirés, ou « Pas de slide portrait ». Valable pour l'écran cafétéria seulement : la fiche, l'écran TV et le magazine ne changent pas. Le texte se réduit tout seul s'il est trop long.
