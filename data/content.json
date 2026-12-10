@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-10T15:01:56.963Z",
+ "generatedAt": "2026-12-10T15:12:31.076Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -242,6 +242,28 @@
    "pub": "2026-12-21",
    "exp": "2027-01-01",
    "evt": "2026-12-31",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "radar-2026-12-07",
+   "title": "Histoire de la publicité en France : 100 ans de campagnes qui ont marqué leur époque",
+   "chapo": "Des affiches peintes aux campagnes générées par intelligence artificielle, de la réclame radiophonique aux vidéos virales sur TikTok, la…",
+   "resume": "Des affiches peintes aux campagnes générées par intelligence artificielle, de la réclame radiophonique aux vidéos virales sur TikTok, la publicité française n’a cessé de se réinventer.",
+   "cat": "radar",
+   "prio": "Normale",
+   "format": "",
+   "qr": true,
+   "link": "https://espub.org/actualites/histoire-publicite-france",
+   "qrLabel": "Lire l’article sur espub.org",
+   "filter": false,
+   "fit": false,
+   "image": "../media/14gf-p6lLRy-UGvZs3YOHe--3YG7HAKVh.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-10",
+   "exp": "2026-12-13",
+   "evt": "",
    "order": "",
    "group": ""
   }
