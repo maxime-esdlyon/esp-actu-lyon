@@ -147,15 +147,17 @@ Chaque semaine, le script propose en « À traiter » un article du Radar de l'E
 
 # Partie Magazine
 
-## 9. Le magazine de la semaine (Éditions)
+## 9. Le magazine et l'écran cafétéria (Éditions)
 
-Une **édition** = le magazine d'une semaine. Elle ne change rien à l'écran TV : elle choisit, ordonne et met en page ce qui paraît dans le PDF et la newsletter.
+Une **édition** = une semaine. Elle ne change rien à l'écran TV : elle choisit, ordonne et met en page ce qui paraît dans le magazine (PDF, newsletter) et sur l'écran cafétéria (PNG portrait).
+
+En haut de **Éditions**, deux boutons mènent directement au travail de la semaine : **Magazine de la semaine** et **Écran cafétéria de la semaine**. Ils ouvrent l'édition de la semaine en cours et la créent si elle n'existe pas encore, du lundi au dimanche. Dans une édition, la bascule **Magazine (PDF, newsletter) / Écran cafétéria (PNG portrait)** en haut de la page passe de l'un à l'autre sans perdre les modifications en cours.
 
 ### Faire le magazine, pas à pas
 
-1. Dans **Éditions**, clique sur l'édition de la semaine (par exemple « Semaine 47 »), ou sur **+ Édition** pour la créer. « Magazine de cette semaine » ouvre directement celle de la semaine en cours.
+1. Dans **Éditions**, clique sur **Magazine de la semaine** (ou sur une édition de la liste, ou **+ Édition**).
 2. La page **Organiser le magazine** s'ouvre : les réglages et les contenus à gauche, l'**aperçu du magazine** à droite, mis à jour à chaque changement.
-3. Vérifie le **titre**, les **dates** (début et fin) et écris un **édito** si tu veux. Choisis une ou deux colonnes.
+3. Vérifie le **titre**, les **dates** (début et fin) et écris un **édito** si tu veux. Choisis une ou deux colonnes. Une nouvelle édition commence au lundi de la semaine en cours ; les dates restent modifiables. Si l'édition ouverte couvre une autre semaine, le lien **Passer à la semaine du lundi …** remet les dates sur la semaine en cours.
 4. Dans **Contenus du magazine**, garde ou écarte chaque contenu avec **Inclure**, règle l'ordre avec ▲ ▼ et choisis celui qui passe **à la une**.
 5. Si besoin, **Retoucher** un article : titre, chapô, texte ou photo.
 6. Si besoin, **+ Contenu magazine seulement** pour ajouter un sujet qui ne passe pas à l'écran.
@@ -185,13 +187,12 @@ Un contenu absent ? Vérifie sa date de publication (une autre semaine ?), son s
 
 Les photos de la newsletter sont celles publiées pour l'écran, lisibles par tous les destinataires.
 
-Sans édition pour la semaine, « Magazine de cette semaine » compose un magazine libre avec les contenus publiés cette semaine (rien n'est enregistré).
 
-### Écran portrait (écran DOOH doohyoulike)
+### Écran cafétéria (écran DOOH doohyoulike)
 
-En bas de la page d'une édition, **Écran portrait** décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com) : photo en haut, carte de la couleur de la catégorie en bas (pastille, titre, accroche, date, QR code). Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
+**Écran cafétéria de la semaine**, ou la bascule **Écran cafétéria** dans une édition, décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com) : photo en haut, carte de la couleur de la catégorie en bas (pastille, titre, accroche, date, QR code). Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
 
-- **Retoucher** : titre et accroche plus courts, photo ou QR code retirés, ou « Pas de slide portrait ». Valable pour l'écran portrait seulement : la fiche, l'écran TV et le magazine ne changent pas. Le texte se réduit tout seul s'il est trop long.
+- **Retoucher** : titre et accroche plus courts, photo ou QR code retirés, ou « Pas de slide portrait ». Valable pour l'écran cafétéria seulement : la fiche, l'écran TV et le magazine ne changent pas. Le texte se réduit tout seul s'il est trop long.
 - **Télécharger en PNG** (une slide) ou **Tout télécharger en PNG** : si le navigateur demande d'autoriser plusieurs téléchargements, accepte. Dépose ensuite les PNG sur app.doohyoulike.com.
 - **Enregistrer** garde les retouches avec l'édition.
 
