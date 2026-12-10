@@ -127,11 +127,11 @@ Tant qu'un flash est actif, son titre et son message défilent en continu dans u
 
 ## 8. Horoscope
 
-L'horoscope de la semaine se crée tout seul chaque lundi, à la première publication automatique (toutes les 10 minutes) : statut Programmé, du lundi au dimanche, titre « Horoscope · 30 nov au 6 déc », signé « Horoscope automatique ». Style « horoscope de magazine étudiant » : une promesse, puis une chute drôle et bienveillante, avec un emoji en fin de phrase (jamais au début), environ 50 caractères par signe. Par exemple « Le client veut « une petite modif ». Spoiler : non. ✏️ ». Les phrases viennent d'une banque, combinées différemment chaque semaine. La veille du lundi propose aussi un horoscope dans le même style, en « À traiter » : tu peux l'utiliser à la place (archive alors l'automatique).
+L'horoscope de la semaine se crée tout seul chaque lundi, à la première publication automatique (toutes les 10 minutes) : statut Programmé, du lundi au dimanche, titre « Horoscope · 30 nov au 6 déc », signé « Horoscope automatique ». Style « horoscope de magazine étudiant » : une promesse, puis une chute drôle et bienveillante, sans emoji, environ 50 caractères par signe. Par exemple « Le client veut « une petite modif ». Spoiler : non. ». Les phrases viennent d'une banque, combinées différemment chaque semaine. La veille du lundi propose aussi un horoscope dans le même style, en « À traiter » : tu peux l'utiliser à la place (archive alors l'automatique).
 
 - Pour le retoucher : ouvre-le dans Contenus et modifie la description.
 - Pour ne pas l'afficher une semaine : **Archiver**. Une suppression le ferait recréer.
-- Pour en écrire un à la main : catégorie Horoscope, une ligne par signe dans la description (`Bélier : texte`), au moins six signes. Vise 50 caractères par signe, drôle et bienveillant, emoji éventuel en fin de phrase. S'il est Programmé pour la semaine, le script n'en crée pas d'autre.
+- Pour en écrire un à la main : catégorie Horoscope, une ligne par signe dans la description (`Bélier : texte`), au moins six signes. Vise 50 caractères par signe, drôle et bienveillant, sans emoji (l'écran les retire de toute façon). S'il est Programmé pour la semaine, le script n'en crée pas d'autre.
 
 Il a son propre écran : 12 cartes de tarot (dessin du signe, numéro romain, nom, texte). L'horoscope reste à l'écran : il ne va pas dans le magazine.
 
