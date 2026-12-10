@@ -1,15 +1,5 @@
 {
  "version": 1,
- "generatedAt": "2026-12-10T13:17:11.934Z",
- "flashes": [
-  {
-   "id": "f-mx4rekm38316",
-   "title": "Edusign",
-   "message": "Dernier appel pour réguler vos justificatifs d'absence du mois de Novembre !",
-   "level": "Urgent",
-   "duration": 30,
-   "start": "2026-12-10T14:17:00",
-   "end": "2026-12-10T16:17:00"
-  }
- ]
+ "generatedAt": "2026-12-10T15:22:25.939Z",
+ "flashes": []
 }
