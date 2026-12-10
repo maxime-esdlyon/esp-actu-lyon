@@ -300,11 +300,25 @@ function horoDates(mon) {
   const d = x => x.getDate() === 1 ? '1er' : String(x.getDate());
   return d(a) + (a.getMonth() === b.getMonth() ? '' : ' ' + MONTHS_C[a.getMonth()]) + ' au ' + d(b) + ' ' + MONTHS_C[b.getMonth()];
 }
+/* « 7 au 13 décembre », « 30 novembre au 6 décembre » */
+function horoDatesLong(mon) {
+  const a = new Date(mon + 'T12:00:00'), b = new Date(addDays(mon, 6) + 'T12:00:00');
+  const d = x => x.getDate() === 1 ? '1er' : String(x.getDate());
+  return d(a) + (a.getMonth() === b.getMonth() ? '' : ' ' + MONTHS_L[a.getMonth()]) + ' au ' + d(b) + ' ' + MONTHS_L[b.getMonth()];
+}
+/* Dessin recadré en carré (190 × 150 → 150 × 150) ; le symbole et les étoiles des bords sont rapprochés. */
+function squareArt(svg) {
+  return String(svg || '').replace('viewBox="0 0 190 150"', 'viewBox="20 0 150 150"').replace('<text x="26" y="46"', '<text x="38" y="46"')
+    .replace('translate(24 128)', 'translate(36 128)').replace('translate(168 44)', 'translate(156 44)').replace('translate(168 126)', 'translate(156 126)');
+}
+const HSTAR = '<svg viewBox="-8 -8 16 16" aria-hidden="true"><path d="M0,-8Q0,0 8,0Q0,0 0,8Q0,0 -8,0Q0,0 0,-8Z"/></svg>';
+/* Maquette « B1 » : bandeau noir (titre, dates, accroche) + 12 cartes de tarot couchées en 3 × 4. */
 function vHoro(s) {
   const mon = monday(today());
   const art = window.HORO_ART || { rot: [], svg: [] };
-  const cards = s.signs.map(x => `<div class="tc" style="transform:rotate(${art.rot[x.i] || 0}deg)">${art.svg[x.i] || ''}<b>${esc(x.n)}</b><p>${esc(x.t)}</p></div>`).join('');
-  return `<div class="bento tarot"><h2 class="th">Horoscope · ${esc(horoDates(mon))}</h2><div class="deck">${cards}</div></div>`;
+  const cards = s.signs.map(x => `<div class="tc" style="transform:rotate(${((art.rot[x.i] || 0) * 0.6).toFixed(2)}deg)">${squareArt(art.svg[x.i])}<div class="txt"><b>${esc(x.n)}</b><p>${esc(x.t)}</p></div></div>`).join('');
+  const acc = lead(s.it);
+  return `<div class="bento tarot"><div class="hs"><div class="hstars">${HSTAR}${HSTAR}</div><div><h2>Horo<br>scope</h2><div class="hd">${esc(horoDatesLong(mon))}</div></div>${acc ? `<i>${esc(acc)}</i>` : ''}</div><div class="deck">${cards}</div></div>`;
 }
 /* Réduit le texte d'une carte s'il déborde (textes plus longs que prévu). */
 function fitTarot(el) {
