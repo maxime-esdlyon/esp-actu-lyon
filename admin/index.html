@@ -410,6 +410,8 @@ function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.classNa
 /* ---------- Référentiels (identiques à l'onglet « Listes » du Sheet) ---------- */
 // « Sélectionné » et « En préparation » ne sont plus utilisés : un contenu encore à l'un de ces statuts apparaît dans « À traiter ».
 const STATUTS = ['Brouillon', 'À traiter', 'À valider', 'Programmé', 'Publié'];
+// Mises en page d'une info seule sur l'écran TV (colonne format_tv), en plus de « Normale » et « Photo plein écran ».
+const TV_LAYS = [['Magazine', 'Magazine'], ['Dégradé', 'Plein écran dégradé'], ['Bandeau', 'Bandeau'], ['Affiche', 'Affiche']];
 const ST_COL = { 'Brouillon': '#d8d4c8', 'À traiter': '#B494DC', 'Sélectionné': '#d9c9ee', 'En préparation': '#F0EB1E', 'À valider': '#B16800', 'Programmé': '#0E0E0E', 'Publié': '#D20014' };
 const PRIOS = ['Basse', 'Normale', 'Haute', 'Urgente'];
 const SUPPORTS = ['NEWS', 'TV', 'NEWS + TV'];
@@ -436,7 +438,7 @@ function buildPublic(db, opt) {
   const src = (id, kind) => !id ? '' : /^(https?:|data:|\.\.?\/)/.test(id) ? id : media(id, kind);
   const cats = (db.categories || []).filter(c => c.id).map(c => ({ id: String(c.id), label: c.libelle || c.id, color: c.couleur || '#F0EB1E' }));
   const catId = v => { const n = N(v); const c = cats.find(c => N(c.id) === n || N(c.label) === n); return c ? c.id : 'campus'; };
-  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ''; };
+  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ['magazine', 'degrade', 'bandeau', 'affiche'].includes(n) ? n : ''; };
   const gal = c => String(c || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
     const i = x.indexOf('|'), id = (i < 0 ? x : x.slice(0, i)).trim(), cap = i < 0 ? '' : x.slice(i + 1).trim();
     const v = id.indexOf('v:') === 0;
@@ -699,7 +701,17 @@ async function save(kind, obj, opts) {
   obj.modifie_le = isoMin(new Date()) + ':' + pad(new Date().getSeconds());
   // « Programmé » avec une date de publication arrivée (aujourd'hui ou passée) : directement « Publié »,
   // sans attendre la publication automatique (qui fait la même bascule toutes les 10 minutes côté serveur).
-  let autoPub = false, autoArc = false;
+  let autoPub = false, autoArc = false, pubNow = false;
+  // Passé à la main en « Publié » (glisser-déposer ou fiche) : c'est pour publier maintenant, la publication commence aujourd'hui
+  // (pour une date future, on choisit « Programmé »).
+  if (kind === 'items' && stOf(obj.statut) === 'Publié') {
+    // Contenu déjà existant seulement : un nouveau contenu (ex. « magazine seulement ») garde la date choisie.
+    const cur = S.db.items.find(x => x.id === obj.id), prev = opts.from !== undefined ? opts.from : (cur ? cur.statut : 'Publié');
+    if (stOf(prev) !== 'Publié' && String(obj.date_publication || '').slice(0, 10) !== today()) {
+      obj.date_publication = today(); obj.semaine = today().slice(0, 4) + '-S' + pad(weekNum(today())); pubNow = true;
+      if (obj.date_expiration && String(obj.date_expiration).slice(0, 10) < today()) obj.date_expiration = '';
+    }
+  }
   // Date d'expiration passée : le contenu part dans les archives dès l'enregistrement.
   if (kind === 'items' && isExpired(obj)) { obj.archive = 'OUI'; autoArc = true; }
   if (kind === 'items' && stOf(obj.statut) === 'Programmé' && obj.date_publication && String(obj.date_publication).slice(0, 10) <= today()) { obj.statut = 'Publié'; autoPub = true; }
@@ -715,6 +727,7 @@ async function save(kind, obj, opts) {
     if (r.flashPublished) toast('Flash envoyé à l’écran (apparition sous 30 s à 1 min).');
     if (autoArc) setTimeout(() => toast('Date d’expiration passée : « ' + (obj.titre || 'contenu') + ' » est archivé. Pour le ressortir, repousse sa date d’expiration.'), 900);
     else if (autoPub) setTimeout(() => toast('Date de publication atteinte : « ' + (obj.titre || 'contenu') + ' » passe directement en « ' + obj.statut + ' ».'), 900);
+    else if (pubNow) setTimeout(() => toast('« ' + (obj.titre || 'contenu') + ' » est publié à partir d’aujourd’hui (' + fmtD(today()) + '). Pour une autre date, choisis « Programmé ».'), 900);
     return { ok: true };
   } catch (e) { setSync('bad', 'Dernière modification non enregistrée'); toast('Enregistrement refusé : ' + (e.message || e), true); return { error: e }; }
 }
@@ -902,7 +915,7 @@ function contentsBody() {
       const prevSt = it.statut, prevArc = it.archive;
       if (toArc) it.archive = 'OUI'; else { it.archive = 'NON'; it.statut = col.dataset.col; }
       contentsBody();
-      const r = await save('items', Object.assign({}, it), { expected: it.modifie_le });
+      const r = await save('items', Object.assign({}, it), { expected: it.modifie_le, from: prevSt });
       if (!r.ok) { it.statut = prevSt; it.archive = prevArc; contentsBody(); if (r.conflict) toast('Ce contenu vient d’être modifié par ' + (r.current.modifie_par || 'un·e collègue') + ' : actualise.', true); }
       else { renderNav(); contentsBody(); toast('« ' + it.titre + ' » → ' + (toArc ? 'archivé' : stOf((itemById(id) || it).statut))); }
     });
@@ -956,7 +969,7 @@ function openItem(id, preset) {
   let gal = parseGal(v.galerie);
   const blocs = (() => { let a = []; try { a = JSON.parse(v.blocs || '[]'); } catch (e) {} a = (Array.isArray(a) ? a : []).slice(0, 3).map(b => ({ t: b.t || '', x: b.x || '', img: b.img || '', l: b.l || '' })); while (a.length < 3) a.push({ t: '', x: '', img: '', l: '' }); return a; })();
   const team = S.db.team.map(p => p.nom).filter(Boolean);
-  const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : '';
+  const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : (TV_LAYS.find(([k]) => norm(k) === norm(v.format_tv)) || [''])[0];
   const locked = isContrib() && !isNew && !['Brouillon', 'À traiter'].includes(stOf(v.statut));
   const stList = isContrib() ? ['Brouillon', 'À traiter'] : STATUTS;
   if (v.statut && !STATUTS.includes(v.statut) && !locked) v.statut = stOf(v.statut);
@@ -985,7 +998,7 @@ function openItem(id, preset) {
         <div class="field"><label for="i-evt">Date de l’événement</label><input type="date" id="i-evt" class="inp" value="${h(v.date_evenement)}"><span class="hint">Affichée en bas de l’écran de l’info.</span></div>
       </div><p class="hint small" style="margin-top:8px">L’écran affiche le contenu entre ces dates s’il est « Programmé » ou « Publié ». Pense à une date d’expiration pour un événement.</p></fieldset>
       <fieldset><legend>Écran TV</legend><div class="grid2">
-        <div class="field full"><span class="lab">Format sur l’écran</span>${radios('i-fmt', [['', 'Normal'], ['Plein écran', 'Photo plein écran']], fmtv === 'Plein écran' ? 'Plein écran' : '')}<span class="hint">Normal : une info par écran. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… ». Une galerie a toujours son propre écran.</span></div>
+        <div class="field full"><span class="lab">Mise en page sur l’écran</span>${radios('i-fmt', [['', 'Normale'], ['Plein écran', 'Photo plein écran']].concat(TV_LAYS), ['Plein écran'].concat(TV_LAYS.map(x => x[0])).includes(fmtv) ? fmtv : '')}<span class="hint">Normale : carte de couleur à gauche, photo à droite. Magazine : photo à gauche, page claire à droite. Plein écran dégradé : photo sur tout l’écran, titre en blanc. Bandeau : photo en haut, bande de couleur en bas. Affiche : fond de couleur, grand titre, photo ronde. Le bouton « Aperçu » montre le résultat. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… » (la mise en page ne s’applique qu’à une info seule). Une galerie a toujours son propre écran.</span></div>
         <div class="field"><span class="lab">Filtre coloré ESP sur la photo</span>${radios('i-fil', [['NON', 'Non (couleurs d’origine)'], ['OUI', 'Oui']], yes(v.filtre_photo) ? 'OUI' : 'NON')}</div>
         <div class="field"><span class="lab">Cadrage</span>${radios('i-fit', [['NON', 'Recadrée (remplit le cadre)'], ['OUI', 'Photo entière']], yes(v.photo_entiere) ? 'OUI' : 'NON')}</div>
         <div class="field full"><span class="lab">Photo principale</span><div class="media-ed"><div id="i-img"></div><div style="display:grid;gap:6px"><label class="btn sm alt">Choisir une photo<input type="file" id="i-file" accept="image/*" hidden></label><button type="button" class="btn sm alt" id="i-noimg">Retirer</button><span class="hint">Réduite à 1600 px. Sans photo, une illustration aux couleurs de la catégorie est générée.</span></div></div></div>
