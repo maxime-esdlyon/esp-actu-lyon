@@ -578,6 +578,96 @@ function ensureWeeklyHoroscope_(log) {
 function testHoroscope() { Logger.log(JSON.stringify(publishAll_('Test horoscope').log)); }
 
 /* ------------------------------------------------------------------ */
+/* Le radar ESP. de la semaine (articles de espub.org/actualites)     */
+/* ------------------------------------------------------------------ */
+const RADAR_URL = 'https://espub.org/actualites/';
+
+/**
+ * Lit la page du Radar (site Next.js, sans flux RSS) : les données des articles sont dans la page.
+ * Renvoie [{ slug, url, date, coeur, titre, resume, image }] ; coeur = article « Notre sélection » (cœur sur le site).
+ */
+function radarArticles_() {
+  const r = UrlFetchApp.fetch(RADAR_URL, { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', 'Accept-Language': 'fr-FR,fr;q=0.9' } });
+  if (r.getResponseCode() >= 400) throw new Error('page du Radar indisponible (code ' + r.getResponseCode() + ')');
+  const s = r.getContentText().replace(/\\"/g, '"');
+  const un = x => { try { return JSON.parse('"' + x + '"'); } catch (e) { return x; } };
+  const re = /"slug":"([^"]+)","highlighted":(true|false),"animate":(?:true|false),"publicationDate":"(\d{4}-\d{2}-\d{2})"/g;
+  const seen = {}, out = [];
+  let m;
+  while ((m = re.exec(s))) {
+    if (seen[m[1]]) continue;
+    let seg = s.slice(m.index + 10, m.index + 8000);
+    const next = seg.indexOf('"slug":"'); if (next > 0) seg = seg.slice(0, next);
+    const fi = seg.indexOf('"featuredInfos":'); if (fi < 0) continue;
+    seg = seg.slice(fi);
+    const t = seg.match(/^"featuredInfos":\{"id":\d+,"title":"([^"]+)"/); if (!t) continue;
+    const d = seg.match(/"text":"([^"]*)"/), img = seg.match(/"url":"(https:\/\/storage\.googleapis\.com\/[^"]+\.(?:jpe?g|png|webp))"/i);
+    seen[m[1]] = 1;
+    out.push({ slug: m[1], url: RADAR_URL + m[1], date: m[3], coeur: m[2] === 'true', titre: un(t[1]).trim(), resume: d ? un(d[1]).trim() : '', image: img ? img[1] : '' });
+  }
+  return out;
+}
+
+/**
+ * Chaque semaine, propose dans « À traiter » une slide « Le radar ESP. de la semaine » (catégorie radar) :
+ * l'article avec cœur le plus récent pas encore proposé, sinon le plus récent tout court (14 derniers jours).
+ * Le site est relu au plus toutes les 3 heures tant que la slide de la semaine n'existe pas.
+ */
+function ensureWeeklyRadar_(log) {
+  const monday = mondayOf_(new Date()), sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+  const mon = ymd_(monday), id = 'radar-' + mon, today = ymd_(new Date());
+  const items = readTab_(SpreadsheetApp.getActive(), 'items');
+  if (items.some(r => r.id === id)) return false;
+  if (Date.now() - Number(PROPS.getProperty('RADAR_CHECK') || 0) < 3 * 3600000) return false;
+  PROPS.setProperty('RADAR_CHECK', String(Date.now()));
+  const used = JSON.parse(PROPS.getProperty('RADAR_USED') || '{}');
+  items.forEach(r => { const k = String(r.lien_externe || '').match(/espub\.org\/actualites\/([^\/?#]+)/); if (k) used[k[1]] = 1; });
+  const since = ymd_(new Date(monday.getTime() - 14 * 86400000));
+  const list = radarArticles_().filter(a => !used[a.slug] && a.date <= today && a.date >= since)
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  const a = list.filter(x => x.coeur)[0] || list[0];
+  if (!a) { if (log) log.push('Radar : aucun nouvel article sur espub.org.'); return false; }
+  const cut = (x, max) => { x = String(x || '').trim(); if (x.length <= max) return x; const c = x.slice(0, max), i = c.lastIndexOf('. '); return i > max * 0.5 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, '') + '…'; };
+  let imageId = '';
+  if (a.image) {
+    try {
+      const res = UrlFetchApp.fetch(a.image, { muteHttpExceptions: true, followRedirects: true });
+      const blob = res.getBlob(), type = String(blob.getContentType() || '');
+      if (res.getResponseCode() < 400 && /^image\/(jpeg|png|webp)/.test(type) && blob.getBytes().length < 8 * 1024 * 1024) {
+        const f = mediaFolder_().createFile(blob.setName(id + ' - Radar ESP - ' + a.titre.slice(0, 60) + '.' + type.split('/')[1].replace('jpeg', 'jpg')));
+        f.setDescription('Actu Lyon · image de l’article ' + a.url + ' · récupérée automatiquement le ' + nowLocal_());
+        imageId = f.getId();
+      }
+    } catch (e) { if (log) log.push('Radar : image non récupérée (' + (e.message || e) + ').'); }
+  }
+  const obj = {
+    id: id, titre: cut(a.titre, 110), accroche: cut(a.resume, 140), resume_court: cut(a.resume, 220), description: a.resume,
+    categorie: 'radar', statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', image_id: imageId,
+    source: 'Le Radar ESP (espub.org)', lien_externe: a.url,
+    date_creation: today, date_publication: today, date_expiration: ymd_(sunday),
+    mots_cles: 'radar, espub' + (a.coeur ? ', coup de cœur' : ''), archive: 'NON',
+    qr_tv: 'OUI', legende_qr: 'Lire l’article sur espub.org', filtre_photo: 'NON', photo_entiere: 'NON',
+    notes_internes: 'Proposé automatiquement depuis le Radar de l’ESP (article du ' + a.date + (a.coeur ? ', marqué d’un cœur' : ', aucun article avec cœur disponible') + ') : ' + a.url +
+      '\nÀ relire puis passer en Programmé pour l’afficher. Pour ne pas l’afficher : Archiver (une suppression le ferait recréer).',
+    modifie_le: nowLocal_(), modifie_par: 'Radar automatique'
+  };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = sheet_('items'), headers = headers_(sh);
+    sh.appendRow(headers.map(h => cell_(obj[h])));
+    logHistory_('items', id, 'creation', obj.titre, null, obj);
+    bumpRev_();
+  } finally { lock.releaseLock(); }
+  used[a.slug] = 1; PROPS.setProperty('RADAR_USED', JSON.stringify(used));
+  if (log) log.push('Radar de la semaine proposé : « ' + a.titre + ' ».');
+  return true;
+}
+
+/** À lancer à la main depuis l'éditeur pour tester la lecture du Radar (n'écrit rien). */
+function testRadar() { radarArticles_().slice(0, 8).forEach(a => Logger.log(a.date + (a.coeur ? ' ♥ ' : '   ') + a.titre + ' | ' + (a.image ? 'image' : 'sans image'))); }
+
+/* ------------------------------------------------------------------ */
 /* Publication vers GitHub                                            */
 /* ------------------------------------------------------------------ */
 function publishAll_(by) {
@@ -588,6 +678,7 @@ function publishAll_(by) {
     advanceStatuses_(log);
     archiveExpired_(log);
     try { ensureWeeklyHoroscope_(log); } catch (e) { log.push('Horoscope non créé : ' + (e.message || e)); }
+    try { ensureWeeklyRadar_(log); } catch (e) { log.push('Radar non créé : ' + (e.message || e)); }
     try { addProposalImages_(log); } catch (e) { log.push('Images non ajoutées : ' + (e.message || e)); }
     const db = loadDb_();
     const mediaMap = publishMedia_(db, log);
