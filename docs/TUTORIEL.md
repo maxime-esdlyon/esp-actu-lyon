@@ -187,6 +187,16 @@ Les photos de la newsletter sont celles publiées pour l'écran, lisibles par to
 
 Sans édition pour la semaine, « Magazine de cette semaine » compose un magazine libre avec les contenus publiés cette semaine (rien n'est enregistré).
 
+### Écran portrait (écran DOOH doohyoulike)
+
+En bas de la page d'une édition, **Écran portrait** décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com) : photo en haut, carte de la couleur de la catégorie en bas (pastille, titre, accroche, date, QR code). Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
+
+- **Retoucher** : titre et accroche plus courts, photo ou QR code retirés, ou « Pas de slide portrait ». Valable pour l'écran portrait seulement : la fiche, l'écran TV et le magazine ne changent pas. Le texte se réduit tout seul s'il est trop long.
+- **Télécharger en PNG** (une slide) ou **Tout télécharger en PNG** : si le navigateur demande d'autoriser plusieurs téléchargements, accepte. Dépose ensuite les PNG sur app.doohyoulike.com.
+- **Enregistrer** garde les retouches avec l'édition.
+
+La photo doit être publiée sur le site de l'écran (c'est le cas dès que le contenu a été programmé et publié) ; sinon le PNG met un aplat de couleur à sa place.
+
 ---
 
 ## 10. En cas de problème
