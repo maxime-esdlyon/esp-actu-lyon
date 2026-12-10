@@ -259,6 +259,13 @@ main{padding-bottom:80px;min-height:70vh}
 .pt-kick{font-family:var(--f-display);font-weight:500;font-size:34px;letter-spacing:.12em;text-transform:uppercase}
 .pt-qr{flex:none;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:26px;padding:18px 18px 12px;display:grid;justify-items:center;gap:8px;width:250px}
 .pt-qr svg{width:208px;height:208px;display:block}.pt-qr span{font:600 20px/1.2 var(--f-body);text-align:center}
+.pt .pt-foot .pt-lead{max-width:580px;font-size:38px}
+.pt.l2 .pt-full{position:absolute;left:0;right:0;top:120px;bottom:0;border-radius:0}
+.pt.l2 .pt-card{position:absolute;left:40px;right:40px;bottom:40px;max-height:64%;gap:30px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.pt.l3 .pt-body3{position:absolute;left:0;right:0;top:120px;bottom:0;padding:70px 64px 64px;display:flex;flex-direction:column;gap:40px}
+.pt.l3 .pt-pic{flex:1;min-height:0;border-radius:40px;border:6px solid currentColor}
+.pt.l3 .pt-foot{margin-top:0}
+.pt-lay{display:inline-flex;justify-self:start;gap:2px}.pt-lay button{font-size:12px;padding:4px 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
 .full{grid-column:1/-1}
@@ -1477,10 +1484,13 @@ const ptLocal = u => !u || /^data:/.test(u) || u.indexOf(location.origin + '/') 
 function ptArticle(it, ed) {
   const b = magArticle(it);
   const x = Object.assign({ id: it.id, title: b.title, chapo: it.accroche || it.resume_court || '', cat: b.cat, color: b.color, img: b.img, evt: b.evt, link: b.link,
-    qrl: it.legende_qr || 'Scanner pour en savoir plus', pic: true, qr: norm(it.qr_tv) === 'oui' && !!b.link, off: false }, ed || {});
+    qrl: it.legende_qr || 'Scanner pour en savoir plus', pic: true, qr: norm(it.qr_tv) === 'oui' && !!b.link, off: false, lay: 1 }, ed || {});
   if (!x.link) x.qr = false;
+  x.lay = [1, 2, 3].includes(+x.lay) ? +x.lay : 1;
   return x;
 }
+// Les trois mises en page de l'écran cafétéria (maquettes P1, P2, P3).
+const PT_LAYS = [[1, 'Photo + carte'], [2, 'Plein cadre'], [3, 'Affiche']];
 function ptQR(link, label) {
   if (typeof qrcode !== 'function') return '';
   try {
@@ -1490,24 +1500,32 @@ function ptQR(link, label) {
   } catch (e) { return ''; }
 }
 function ptSlide(x) {
-  const bg = x.color || '#F0EB1E', fg = ptOn(bg), L = String(x.title || '').length;
-  const hs = L <= 40 ? 96 : L <= 65 ? 84 : 72;
+  const bg = x.color || '#F0EB1E', fg = ptOn(bg), L = String(x.title || '').length, lay = x.lay || 1;
+  const hs = ({ 1: [96, 84, 72], 2: [88, 76, 66], 3: [104, 90, 78] }[lay])[L <= 40 ? 0 : L <= 65 ? 1 : 2];
   const ill = `<svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="900" height="600" fill="${h(bg)}"/><circle cx="640" cy="260" r="230" fill="${fg}" opacity=".85"/><rect x="60" y="330" width="360" height="360" rx="60" fill="#FBFAF6" opacity=".35" transform="rotate(-12 240 510)"/></svg>`;
-  return `<div class="pt" data-pt="${h(x.id)}">
-    <div class="pt-bar"><span class="pt-b"><i>ESP.</i>Actu Lyon</span><small>Campus de Lyon</small></div>
-    <div class="pt-body"><div class="pt-pic" style="background:${h(bg)}">${ill}${x.pic && x.img ? `<img src="${h(x.img)}" alt="">` : ''}</div>
-      <div class="pt-card" style="background:${h(bg)};color:${fg}"><span class="pt-tag">${h(x.cat)}</span>
-        <h2 class="pt-h" style="font-size:${hs}px">${h(x.title)}</h2>${x.chapo ? `<p class="pt-lead">${h(x.chapo)}</p>` : ''}
-        <div class="pt-foot"><span class="pt-kick">${h(x.evt ? fmtD(x.evt) : 'ESP Lyon')}</span>${x.qr ? ptQR(x.link, x.qrl) : ''}</div></div></div></div>`;
+  const bar = '<div class="pt-bar"><span class="pt-b"><i>ESP.</i>Actu Lyon</span><small>Campus de Lyon</small></div>';
+  const pic = cls => `<div class="pt-pic ${cls || ''}" style="background:${h(bg)}">${ill}${x.pic && x.img ? `<img src="${h(x.img)}" alt="">` : ''}</div>`;
+  const tag = `<span class="pt-tag">${h(x.cat)}</span>`, title = `<h2 class="pt-h" style="font-size:${hs}px">${h(x.title)}</h2>`;
+  const lead = x.chapo ? `<p class="pt-lead">${h(x.chapo)}</p>` : '', kick = `<span class="pt-kick">${h(x.evt ? fmtD(x.evt) : 'ESP Lyon')}</span>`;
+  const qr = x.qr ? ptQR(x.link, x.qrl) : '';
+  // P2 plein cadre : photo sur toute la hauteur, carte posée en bas ; P3 affiche : aplat de couleur, titre, photo encadrée.
+  if (lay === 2) return `<div class="pt l2" data-pt="${h(x.id)}">${bar}${pic('pt-full')}
+    <div class="pt-card" style="background:${h(bg)};color:${fg}">${tag}${title}<div class="pt-foot">${lead || kick}${qr}</div></div></div>`;
+  if (lay === 3) return `<div class="pt l3" data-pt="${h(x.id)}" style="background:${h(bg)};color:${fg}">${bar}
+    <div class="pt-body3">${tag}${title}${pic()}<div class="pt-foot">${lead || kick}${qr}</div></div></div>`;
+  return `<div class="pt" data-pt="${h(x.id)}">${bar}
+    <div class="pt-body">${pic()}
+      <div class="pt-card" style="background:${h(bg)};color:${fg}">${tag}${title}${lead}
+        <div class="pt-foot">${kick}${qr}</div></div></div></div>`;
 }
-// Texte trop long pour la carte : titre puis accroche réduits jusqu'à ce que tout tienne.
+// Texte trop long : titre puis accroche réduits jusqu'à ce que tout tienne (P3 : la photo garde au moins 520 px de haut).
 function ptFit(el) {
-  const card = el.querySelector('.pt-card'), t = el.querySelector('.pt-h'), p = el.querySelector('.pt-lead');
-  if (!card || !t) return;
-  const over = () => card.scrollHeight > card.clientHeight + 1;
+  const t = el.querySelector('.pt-h'), p = el.querySelector('.pt-lead'); if (!t) return;
+  const card = el.querySelector('.pt-card'), body = el.querySelector('.pt-body3'), pic = el.querySelector('.pt-body3 .pt-pic');
+  const over = body ? () => pic.clientHeight < 520 || body.scrollHeight > body.clientHeight + 1 : () => card.scrollHeight > card.clientHeight + 1;
   let f = parseInt(t.style.fontSize, 10) || 84;
   while (over() && f > 56) { f -= 4; t.style.fontSize = f + 'px'; }
-  let g = 40; while (p && over() && g > 28) { g -= 2; p.style.fontSize = g + 'px'; }
+  let g = parseInt(getComputedStyle(p || t).fontSize, 10) || 40; while (p && over() && g > 28) { g -= 2; p.style.fontSize = g + 'px'; }
 }
 let PT_FONTS = null;
 // Polices de la charte intégrées au PNG (Google Fonts, alphabets latins seulement), lues une fois.
@@ -1527,7 +1545,7 @@ async function ptPng(node, name) {
   if (!window.htmlToImage) throw new Error('le module d’export n’est pas chargé (connexion internet ?)');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   if (!PT_FONTS) PT_FONTS = await ptFontCSS();
-  const url = await htmlToImage.toPng(node, { width: 1080, height: 1920, pixelRatio: 1, fontEmbedCSS: PT_FONTS, backgroundColor: '#F1EEE4',
+  const url = await htmlToImage.toPng(node, { width: 1080, height: 1920, pixelRatio: 1, fontEmbedCSS: PT_FONTS,
     style: { transform: 'none', left: '0', top: '0' }, filter: n => !(n.tagName === 'IMG' && !ptLocal(n.src)) });
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -1630,11 +1648,12 @@ function vEdition(id) {
     const x = ptX(it), open = D.ptOpen.has(it.id), base = magArticle(it);
     return `<div class="pt-it" style="${x.off ? 'opacity:.5' : ''}">
       <div class="pt-fr">${ptSlide(x)}</div>
+      <div class="seg pt-lay" role="group" aria-label="Mise en page de « ${h(x.title)} »">${PT_LAYS.map(([n, l]) => `<button type="button" data-lay="${n}" data-i="${h(it.id)}" aria-pressed="${x.lay === n}">${l}</button>`).join('')}</div>
       <div class="small"><b>${i + 1}. ${h(x.title || 'Sans titre')}</b><br><span class="muted">${h(x.cat)}</span></div>
       ${x.pic && x.img && !ptLocal(x.img) ? '<p class="small muted">Photo pas encore publiée sur le site de l’écran : le PNG aura un aplat de couleur à la place.</p>' : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm alt" type="button" data-pt-ed="${h(it.id)}" aria-expanded="${open}">${open ? 'Fermer' : 'Retoucher'}</button>${x.off ? '' : `<button class="btn sm" type="button" data-pt-png="${h(it.id)}">Télécharger en PNG</button>`}</div>
       ${open ? `<div style="display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--soft)">
-        <p class="small muted">Retouche pour l’écran portrait seulement : la fiche, l’écran TV et le magazine ne changent pas.</p>
+        <p class="small muted">Retouche pour l’écran cafétéria seulement : la fiche, l’écran TV et le magazine ne changent pas.</p>
         <div class="field"><label>Titre</label><input class="inp" data-pf="title" data-i="${h(it.id)}" value="${h(x.title)}"></div>
         <div class="field"><label>Accroche</label><textarea class="inp" rows="3" data-pf="chapo" data-i="${h(it.id)}">${h(x.chapo)}</textarea></div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
@@ -1642,7 +1661,7 @@ function vEdition(id) {
           ${x.link ? `<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pc="qr" data-i="${h(it.id)}" ${x.qr ? 'checked' : ''}> QR code</label>` : ''}
           <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-pc="off" data-i="${h(it.id)}" ${x.off ? 'checked' : ''}> Pas de slide portrait</label>
         </div>
-        ${mz.pt[it.id] ? `<button class="linkbtn small" type="button" data-pt-reset="${h(it.id)}" style="justify-self:start">Revenir au texte de la fiche</button>` : ''}
+        ${Object.keys(mz.pt[it.id] || {}).some(k => k !== 'lay') ? `<button class="linkbtn small" type="button" data-pt-reset="${h(it.id)}" style="justify-self:start">Revenir au texte de la fiche</button>` : ''}
       </div>` : ''}
     </div>`;
   };
@@ -1657,7 +1676,13 @@ function vEdition(id) {
     $$('#pt-grid [data-pt-ed]').forEach(b => b.onclick = () => { const k = b.dataset.ptEd; D.ptOpen.has(k) ? D.ptOpen.delete(k) : D.ptOpen.add(k); ptDraw(); });
     $$('#pt-grid [data-pf]').forEach(c => c.oninput = () => { ptEdit(c.dataset.i, c.dataset.pf, c.value); ptRedraw(c.dataset.i); });
     $$('#pt-grid [data-pc]').forEach(c => c.onchange = () => { ptEdit(c.dataset.i, c.dataset.pc, c.checked); ptDraw(); });
-    $$('#pt-grid [data-pt-reset]').forEach(b => b.onclick = () => { delete mz.pt[b.dataset.ptReset]; setDirty(); ptDraw(); });
+    $$('#pt-grid [data-pt-reset]').forEach(b => b.onclick = () => { const k = b.dataset.ptReset, lay = (mz.pt[k] || {}).lay; if (lay) mz.pt[k] = { lay }; else delete mz.pt[k]; setDirty(); ptDraw(); });
+    // Mise en page d'une slide, puis de toutes (« Varier » alterne les trois dans l'ordre des slides).
+    $$('#pt-grid [data-lay]').forEach(b => b.onclick = () => { ptEdit(b.dataset.i, 'lay', +b.dataset.lay); ptDraw(); });
+    $$('[data-lay-all]').forEach(b => b.onclick = () => {
+      ptList().forEach((it, i) => ptEdit(it.id, 'lay', b.dataset.layAll === 'mix' ? (i % 3) + 1 : +b.dataset.layAll));
+      ptDraw();
+    });
     $$('#pt-grid [data-pt-png]').forEach(b => b.onclick = async () => {
       const k = b.dataset.ptPng, i = ptList().findIndex(x => x.id === k), it = itemById(k);
       b.disabled = true; const t = b.textContent; b.textContent = 'Export…';
@@ -1690,7 +1715,8 @@ function vEdition(id) {
       ${mode === 'mag' ? `<section class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu du magazine</p><div class="mz-frame" id="ed-mzbox"><iframe title="Aperçu du magazine de l’édition"></iframe></div></section>`
       : `<section class="panel pt-side">
         <p class="kicker">Écran DOOH doohyoulike · 1080 × 1920</p><h2 class="disp" style="font-size:22px">Écran cafétéria</h2><p class="small muted" id="pt-n" style="margin-top:2px"></p>
-        <p class="small muted" style="margin-top:8px">Les slides de l’écran TV déclinées en portrait : photo en haut, carte de la couleur de la catégorie en bas. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Les retouches s’enregistrent avec l’édition.</p>
+        <p class="small muted" style="margin-top:8px">Les slides de l’écran TV déclinées en portrait, en trois mises en page au choix : <b>Photo + carte</b>, <b>Plein cadre</b> ou <b>Affiche</b>. Choisis-la sous chaque slide, ou pour toutes d’un coup. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Mises en page et retouches s’enregistrent avec l’édition.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span class="small"><b>Toutes les slides :</b></span>${PT_LAYS.map(([n, l]) => `<button class="btn sm alt" type="button" data-lay-all="${n}">${l}</button>`).join('')}<button class="btn sm" type="button" data-lay-all="mix" title="Alterne Photo + carte, Plein cadre et Affiche">Varier</button></div>
         <div class="pt-grid" id="pt-grid"></div>
       </section>`}
     </div></div>`;
