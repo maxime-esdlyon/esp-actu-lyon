@@ -144,6 +144,27 @@ h1,h2,h3,p{margin:0}
 .aff .side{display:flex;flex-direction:column;align-items:center;gap:30px}
 .aff .medal{width:500px;height:500px;border-radius:50%;border:8px solid currentColor;flex:none}
 .aff .row{display:flex;gap:30px;align-items:center}
+/* Mini-contenus : Cartes (titre à gauche, cartes blanches à droite) et Affiche (aplat, photos rondes, filets) */
+.lay .br{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;min-height:0}
+.lay .br .bt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lay .br h3{font-family:var(--f-display);font-weight:700;text-transform:uppercase;line-height:1.1;overflow-wrap:break-word}
+.lay .br p{font-size:28px;-webkit-line-clamp:3}
+.bento.bcar{padding:28px;gap:28px;grid-template-columns:640px 1fr}
+.bcar .hd{padding:48px 52px;gap:24px}
+.bcar .hd .qr{margin-top:auto}
+.bcar .hd p{font-size:30px}
+.bcar .cards{display:flex;flex-direction:column;gap:24px;min-height:0}
+.bcar .br{flex:1 1 0;background:#fff;color:var(--ink);border-left:16px solid var(--acc);border-radius:36px;padding:22px 30px}
+.bcar .bi{width:190px;aspect-ratio:1;border-radius:26px;border:4px solid var(--ink)}
+.bcar.n2 .bi{width:260px}
+.bento.baff{padding:56px 80px;grid-template-columns:1fr 1.15fr;gap:70px;align-items:stretch}
+.baff .hd{display:flex;flex-direction:column;justify-content:center;gap:28px;min-width:0}
+.baff .hd h2{line-height:1}
+.baff .rows{display:flex;flex-direction:column;min-height:0}
+.baff .br{flex:1 1 0;border-top:4px solid currentColor;padding:18px 0}
+.baff .br:last-child{border-bottom:4px solid currentColor}
+.baff .bi{width:170px;aspect-ratio:1;border-radius:50%;border:6px solid currentColor}
+.baff.n2 .bi{width:230px}
 
 /* Photo plein écran */
 .bento.full{padding:0}

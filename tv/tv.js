@@ -244,7 +244,28 @@ function vMulti(s, i) {
   </div>`;
 }
 // Un contenu avec 2 ou 3 mini-contenus (ex. 3 comptes Instagram à suivre) : titre en bandeau, blocs côte à côte.
+/* Mini-contenus, mises en page choisies dans la fiche ou la boucle :
+   Cartes (carte de titre à gauche, une carte blanche par mini-contenu à droite) et Affiche (aplat, photos rondes, filets).
+   Le QR code du contenu est à côté du titre, chaque mini-contenu garde le QR de son lien. */
+function vBlocsLay(it, lay) {
+  const bl = it.blocks.slice(0, 3), n = bl.length, bg = catBg(it), fg = textOn(bg), label = esc(catOf(it.cat).label);
+  const h2 = `<h2 style="font-size:${fitTitle(it.title, lay === 'affiche' ? [[28, 104], [48, 88], [70, 74], [999, 62]] : [[28, 84], [48, 72], [70, 62], [999, 54]])}px">${esc(it.title)}</h2>`;
+  const longest = bl.reduce((a, b) => b.title.length > a.length ? b.title : a, '');
+  const hs = fitTitle(longest, [[14, 46], [22, 40], [999, 34]]);
+  const row = (b, k) => {
+    const sub = { id: it.id + '-' + k, title: b.title, cat: it.cat, filter: it.filter, fit: false, image: b.image };
+    const q = b.link ? qr({ qr: true, link: b.link, qrLabel: 'Scanner' }, true) : '';
+    return `<div class="br">${pic(sub, 'bi')}<div class="bt"><h3 style="font-size:${hs}px">${esc(b.title)}</h3>${b.text ? `<p>${esc(String(b.text).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>${q}</div>`;
+  };
+  if (lay === 'affiche') return `<div class="bento lay baff n${n}" style="background:${bg};color:${fg}">
+    <div class="hd"><span class="tag">${label}</span>${h2}${leadP(it, [[110, 32], [999, 28]], 4)}${qr(it, true)}</div>
+    <div class="rows">${bl.map(row).join('')}</div></div>`;
+  return `<div class="bento lay bcar n${n}">
+    <div class="tile hd" style="background:${bg};color:${fg}"><span class="tag">${label}</span>${h2}${leadP(it, [[110, 30], [999, 26]], 5)}${qr(it, true)}</div>
+    <div class="cards" style="--acc:${bg}">${bl.map(row).join('')}</div></div>`;
+}
 function vBlocs(s, i) {
+  if (['cartes', 'affiche'].includes(norm(s.it.format))) return vBlocsLay(s.it, norm(s.it.format));
   const it = s.it, bl = it.blocks.slice(0, 3), n = bl.length;
   // Même taille pour tous les noms (celle du plus long), pour qu'ils soient alignés
   const longest = bl.reduce((a, b) => b.title.length > a.length ? b.title : a, '');
