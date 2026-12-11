@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T09:22:35.647Z",
+ "generatedAt": "2026-12-11T09:42:30.724Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -344,13 +344,13 @@
      "title": "AFP Factuel",
      "text": "Déconstruction des fausses informations, images sorties de leur contexte et manipulations.",
      "image": "../media/19fDfZ4MmtbPDA0MTRJcBY6yVz0tmel60.jpg",
-     "link": ""
+     "link": "https://www.instagram.com/afpfactuel/"
     },
     {
      "title": "Hugodecrypte",
      "text": "Vulgarisation de l'actualité et compréhension des enjeux médiatiques.",
      "image": "../media/1yLm-Q8Qitd9z2ILAUB4M63NrK5jp1CWQ.jpg",
-     "link": ""
+     "link": "https://www.instagram.com/hugodecrypte/"
     }
    ],
    "pub": "2026-12-11",
@@ -401,13 +401,19 @@
      "title": "@buck.u.back — BUCK",
      "text": "Un studio incontournable. Identités animées, publicité, animation 2D et 3D, storytelling.",
      "image": "../media/1OtJL0DkGWWUNxv0eOAPCWnRVBwwM_Xfz.jpg",
-     "link": ""
+     "link": "https://www.instagram.com/buck.u.back/"
     },
     {
-     "title": "motiondesigners",
-     "text": "Une grande communauté qui partage des créations de motion designers du monde entier.",
-     "image": "",
-     "link": ""
+     "title": "@giantant — Giant Ant",
+     "text": "Très intéressant pour le storytelling, l'illustration et les animations sensibles.",
+     "image": "../media/1faOTjh5owphlv0bzqCdpG6zwtR1ZELxE.jpg",
+     "link": "https://www.instagram.com/giantantstagram/"
+    },
+    {
+     "title": "@illotv — ILLO",
+     "text": "Un univers coloré, ludique et très créatif.",
+     "image": "../media/1NLndk3Uf2YEF6yI9poMLOhWQpEF8RMWq.jpg",
+     "link": "https://www.instagram.com/illotv/"
     }
    ],
    "pub": "2026-12-11",
