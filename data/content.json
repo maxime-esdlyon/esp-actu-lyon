@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T08:23:08.290Z",
+ "generatedAt": "2026-12-11T08:32:44.607Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -49,7 +49,7 @@
    "pub": "2026-12-09",
    "exp": "2027-01-27",
    "evt": "2027-01-18",
-   "order": "1",
+   "order": "2",
    "group": ""
   },
   {
@@ -90,7 +90,7 @@
    "pub": "2026-12-03",
    "exp": "2027-01-10",
    "evt": "",
-   "order": "",
+   "order": "5",
    "group": ""
   },
   {
@@ -128,7 +128,7 @@
      "link": ""
     }
    ],
-   "pub": "2027-01-04",
+   "pub": "2026-12-11",
    "exp": "2027-01-15",
    "evt": "",
    "order": "",
@@ -198,7 +198,7 @@
    "pub": "2026-12-07",
    "exp": "2026-12-18",
    "evt": "",
-   "order": "",
+   "order": "4",
    "group": ""
   },
   {
@@ -220,7 +220,7 @@
    "pub": "2026-12-04",
    "exp": "2026-12-25",
    "evt": "",
-   "order": "",
+   "order": "6",
    "group": ""
   },
   {
@@ -264,6 +264,76 @@
    "pub": "2026-12-10",
    "exp": "2026-12-28",
    "evt": "",
+   "order": "1",
+   "group": ""
+  },
+  {
+   "id": "c-mxhdk0dogm8w",
+   "title": "Podcast sur la lutte contre la désinformation",
+   "chapo": "Comment reconnaître les fausses informations, vérifier les sources, lutter contre les manipulations et restaurer la confiance dans les médias et les institutions.",
+   "resume": "",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/1txeZNf8vyi9IbWG7w001qYF2ytdf1epz.jpg",
+   "gallery": [],
+   "blocks": [
+    {
+     "title": "Le Collimateur",
+     "text": "Pour apprendre à analyser les discours, les récits et les enjeux de l'information.",
+     "image": "../media/1t5C5vvqMYxvg0dZtPIt53xjaWYIX_MMz.jpg",
+     "link": ""
+    },
+    {
+     "title": "Mécaniques du journalisme",
+     "text": "Pour comprendre comment les journalistes enquêtent, vérifient et construisent une information fiable.",
+     "image": "../media/1HjMQ8_2Z0bRb9vrzn6IbR0ow5OgpSmOh.jpg",
+     "link": ""
+    }
+   ],
+   "pub": "2026-12-11",
+   "exp": "2027-01-08",
+   "evt": "",
+   "order": "",
+   "group": ""
+  },
+  {
+   "id": "c-mxhfs9ypu850",
+   "title": "Comptes insta sur l'info et la désinformation",
+   "chapo": "",
+   "resume": "",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "",
+   "gallery": [],
+   "blocks": [
+    {
+     "title": "AFP Factuel",
+     "text": "Déconstruction des fausses informations, images sorties de leur contexte et manipulations.",
+     "image": "../media/19fDfZ4MmtbPDA0MTRJcBY6yVz0tmel60.jpg",
+     "link": ""
+    },
+    {
+     "title": "Hugodecrypte",
+     "text": "Vulgarisation de l'actualité et compréhension des enjeux médiatiques.",
+     "image": "../media/1yLm-Q8Qitd9z2ILAUB4M63NrK5jp1CWQ.jpg",
+     "link": ""
+    }
+   ],
+   "pub": "2026-12-11",
+   "exp": "2027-01-08",
+   "evt": "",
    "order": "",
    "group": ""
   },
@@ -286,7 +356,7 @@
    "pub": "2026-12-10",
    "exp": "2026-12-13",
    "evt": "",
-   "order": "",
+   "order": "3",
    "group": ""
   }
  ],
