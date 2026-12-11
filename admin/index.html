@@ -298,6 +298,21 @@ main{padding-bottom:80px;min-height:70vh}
 .pt-bt h3{margin:0;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:calc(52px * var(--bs));line-height:1.1;overflow-wrap:normal;word-break:normal;white-space:normal}
 .pt-bt p{margin:0;font-family:var(--f-serif);font-size:calc(32px * var(--bs));line-height:1.4}
 .pt-qr.sm{width:164px;padding:10px 10px 6px;border-radius:18px}.pt-qr.sm svg{width:140px;height:140px}.pt-qr.sm span{font-size:15px}
+/* Mini-contenus, mise en page « Mosaïque » : tuiles avec grande photo */
+.pt-mos{flex:1 1 0;min-height:0;display:grid;gap:24px;grid-template-columns:1fr 1fr}
+.pt.n3 .pt-mos{grid-template-rows:1.15fr 1fr}.pt.n3 .pt-mos .pt-tile:first-child{grid-column:span 2}
+.pt.n2 .pt-mos{grid-template-rows:1fr}
+.pt-tile{position:relative;min-height:0;border-radius:36px;overflow:hidden;background:#fff;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(14,14,14,.08)}
+.pt-ti{flex:1 1 0;min-height:140px;position:relative;overflow:hidden}.pt-ti img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pt-ti .pt-qr{position:absolute;right:16px;top:16px}
+.pt-tile .pt-bt{flex:none;max-height:56%;padding:22px 28px 26px;gap:10px}
+.pb2 .pt-bt h3{font-size:calc(46px * var(--bs))}.pb2 .pt-bt p{font-size:calc(28px * var(--bs))}
+/* Mini-contenus, mise en page « Affiche » : aplat de couleur, photos rondes, filets */
+.pb3 .pt-bodyb{padding:60px 64px 56px;gap:26px}
+.pb3 .pt-lead{font-size:36px}
+.pt-rows{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+.pt-row{flex:1 1 0;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;border-top:4px solid currentColor;padding:22px 0}
+.pt.pb3 .pt-bi{width:calc(220px * var(--bs));border-radius:50%;border:6px solid currentColor}
 .pt-lay{display:inline-flex;justify-self:start;gap:2px}.pt-lay button{font-size:12px;padding:4px 10px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px}
@@ -1538,6 +1553,8 @@ function ptArticle(it, ed) {
 }
 // Les trois mises en page de l'écran cafétéria (maquettes P1, P2, P3).
 const PT_LAYS = [[1, 'Photo + carte'], [2, 'Plein cadre'], [3, 'Affiche']];
+// Pour un contenu à 2 ou 3 mini-contenus, les mêmes numéros donnent : Cartes, Mosaïque, Affiche.
+const PT_BLAYS = [[1, 'Cartes'], [2, 'Mosaïque'], [3, 'Affiche']];
 function ptQR(link, label) {
   if (typeof qrcode !== 'function') return '';
   try {
@@ -1558,11 +1575,21 @@ function ptSlide(x) {
   // Contenu à 2 ou 3 mini-contenus (ex. 3 comptes Instagram) : carte de titre en haut, une carte par mini-contenu
   // (image, nom, phrase, QR code de son lien), empilées sur la hauteur de l'écran.
   if ((x.blocks || []).length >= 2) {
-    const bl = x.blocks.slice(0, 3);
-    return `<div class="pt pb n${bl.length}" data-pt="${h(x.id)}">${bar}
-      <div class="pt-bodyb"><div class="pt-card" style="background:${h(bg)};color:${fg}">${tag}${title}${lead}</div>
-        ${bl.map(b => `<div class="pt-bl" style="--acc:${h(bg)}"><div class="pt-bi" style="background:${h(bg)}">${b.img ? `<img src="${h(b.img)}" alt="">` : ''}</div>
-          <div class="pt-bt"><h3>${h(b.t)}</h3>${b.x ? `<p>${h(String(b.x).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>${b.l ? ptQR(b.l, 'Scanner').replace('class="pt-qr"', 'class="pt-qr sm"') : ''}</div>`).join('')}
+    const bl = x.blocks.slice(0, 3), n = bl.length;
+    const im = b => b.img ? `<img src="${h(b.img)}" alt="">` : '';
+    const txt = b => `<div class="pt-bt"><h3>${h(b.t)}</h3>${b.x ? `<p>${h(String(b.x).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>`;
+    const bqr = b => b.l ? ptQR(b.l, 'Scanner').replace('class="pt-qr"', 'class="pt-qr sm"') : '';
+    const head = `<div class="pt-card" style="background:${h(bg)};color:${fg}">${tag}${title}${lead}</div>`;
+    // Mosaïque : tuiles avec grande photo (3 blocs : une large en haut, deux côte à côte).
+    if (lay === 2) return `<div class="pt pb pb2 n${n}" data-pt="${h(x.id)}">${bar}<div class="pt-bodyb">${head}
+      <div class="pt-mos">${bl.map(b => `<div class="pt-tile"><div class="pt-ti" style="background:${h(bg)}">${im(b)}${bqr(b)}</div>${txt(b)}</div>`).join('')}</div></div></div>`;
+    // Affiche : fond de la couleur de la catégorie, grand titre, photos rondes séparées par des filets.
+    if (lay === 3) return `<div class="pt pb pb3 n${n}" data-pt="${h(x.id)}" style="background:${h(bg)};color:${fg}">${bar}<div class="pt-bodyb">${tag}${title}${lead}
+      <div class="pt-rows">${bl.map(b => `<div class="pt-row"><div class="pt-bi" style="background:${h(bg)}">${im(b)}</div>${txt(b)}${bqr(b)}</div>`).join('')}</div></div></div>`;
+    // Cartes : carte de titre, puis une carte blanche par mini-contenu.
+    return `<div class="pt pb n${n}" data-pt="${h(x.id)}">${bar}
+      <div class="pt-bodyb">${head}
+        ${bl.map(b => `<div class="pt-bl" style="--acc:${h(bg)}"><div class="pt-bi" style="background:${h(bg)}">${im(b)}</div>${txt(b)}${bqr(b)}</div>`).join('')}
       </div></div>`;
   }
   // P2 plein cadre : photo sur toute la hauteur, carte posée en bas ; P3 affiche : aplat de couleur, titre, photo encadrée.
@@ -1580,7 +1607,7 @@ function ptFit(el) {
   const t = el.querySelector('.pt-h'), p = el.querySelector('.pt-lead'); if (!t) return;
   const bb = el.querySelector('.pt-bodyb');
   if (bb) { // mini-contenus : titre, accroche, puis noms et phrases des blocs réduits jusqu'à ce que tout tienne
-    const over = () => bb.scrollHeight > bb.clientHeight + 1 || [...bb.querySelectorAll('.pt-bt')].some(b => b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('h3')].some(x => x.scrollWidth > x.clientWidth + 1));
+    const over = () => bb.scrollHeight > bb.clientHeight + 1 || [...bb.querySelectorAll('.pt-bt, .pt-tile')].some(b => b.scrollHeight > b.clientHeight + 1 || [...b.querySelectorAll('h3')].some(x => x.scrollWidth > x.clientWidth + 1));
     let f = parseInt(t.style.fontSize, 10) || 84; while (over() && f > 56) { f -= 4; t.style.fontSize = f + 'px'; }
     let g = 36; while (p && over() && g > 28) { g -= 2; p.style.fontSize = g + 'px'; }
     let k = 0; while (over() && k < 10) { k++; bb.style.setProperty('--bs', 1 - k * 0.05); }
@@ -1721,7 +1748,7 @@ function vEdition(id) {
     const x = ptX(it), open = D.ptOpen.has(it.id), base = magArticle(it);
     return `<div class="pt-it" style="${x.off ? 'opacity:.5' : ''}">
       <div class="pt-fr">${ptSlide(x)}</div>
-      ${(x.blocks || []).length >= 2 ? `<span class="chip" style="justify-self:start">${Math.min(3, x.blocks.length)} mini-contenus · mise en page dédiée</span>` : `<div class="seg pt-lay" role="group" aria-label="Mise en page de « ${h(x.title)} »">${PT_LAYS.map(([n, l]) => `<button type="button" data-lay="${n}" data-i="${h(it.id)}" aria-pressed="${x.lay === n}">${l}</button>`).join('')}</div>`}
+      <div class="seg pt-lay" role="group" aria-label="Mise en page de « ${h(x.title)} »">${((x.blocks || []).length >= 2 ? PT_BLAYS : PT_LAYS).map(([n, l]) => `<button type="button" data-lay="${n}" data-i="${h(it.id)}" aria-pressed="${x.lay === n}">${l}</button>`).join('')}</div>${(x.blocks || []).length >= 2 ? `<span class="small muted">${Math.min(3, x.blocks.length)} mini-contenus</span>` : ''}
       <div class="small"><b>${i + 1}. ${h(x.title || 'Sans titre')}</b><br><span class="muted">${h(x.cat)}</span></div>
       ${((x.blocks || []).length >= 2 ? x.blocks.some(b => b.img && !ptLocal(b.img)) : x.pic && x.img && !ptLocal(x.img)) ? '<p class="small muted">Photo pas encore publiée sur le site de l’écran : le PNG aura un aplat de couleur à la place.</p>' : ''}
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm alt" type="button" data-pt-ed="${h(it.id)}" aria-expanded="${open}">${open ? 'Fermer' : 'Retoucher'}</button>${x.off ? '' : `<button class="btn sm" type="button" data-pt-png="${h(it.id)}">Télécharger en PNG</button>`}</div>
@@ -1788,7 +1815,7 @@ function vEdition(id) {
       ${mode === 'mag' ? `<section class="mz-prev"><p class="kicker" style="margin-bottom:8px">Aperçu du magazine</p><div class="mz-frame" id="ed-mzbox"><iframe title="Aperçu du magazine de l’édition"></iframe></div></section>`
       : `<section class="panel pt-side">
         <p class="kicker">Écran DOOH doohyoulike · 1080 × 1920</p><h2 class="disp" style="font-size:22px">Écran cafétéria</h2><p class="small muted" id="pt-n" style="margin-top:2px"></p>
-        <p class="small muted" style="margin-top:8px">Les slides de l’écran TV déclinées en portrait, en trois mises en page au choix : <b>Photo + carte</b>, <b>Plein cadre</b> ou <b>Affiche</b>. Choisis-la sous chaque slide, ou pour toutes d’un coup. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Mises en page et retouches s’enregistrent avec l’édition.</p>
+        <p class="small muted" style="margin-top:8px">Les slides de l’écran TV déclinées en portrait, en trois mises en page au choix : <b>Photo + carte</b>, <b>Plein cadre</b> ou <b>Affiche</b> (pour un contenu à mini-contenus : <b>Cartes</b>, <b>Mosaïque</b> ou <b>Affiche</b>). Choisis-la sous chaque slide, ou pour toutes d’un coup. Retouche une slide si besoin (texte plus court, sans photo, sans QR code), puis télécharge-la en PNG. Mises en page et retouches s’enregistrent avec l’édition.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><span class="small"><b>Toutes les slides :</b></span>${PT_LAYS.map(([n, l]) => `<button class="btn sm alt" type="button" data-lay-all="${n}">${l}</button>`).join('')}<button class="btn sm" type="button" data-lay-all="mix" title="Alterne Photo + carte, Plein cadre et Affiche">Varier</button></div>
         <div class="pt-grid" id="pt-grid"></div>
       </section>`}
