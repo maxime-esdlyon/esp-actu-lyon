@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T08:32:44.607Z",
+ "generatedAt": "2026-12-11T08:52:29.690Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -164,7 +164,7 @@
    "resume": "L'Institut Lumière propose le jeudi 17 décembre 2026 à 18 h 30 une séance « Ça cartoon ! » consacrée à Tex Avery, présentée par Philippe Dana.",
    "cat": "evenements",
    "prio": "Normale",
-   "format": "",
+   "format": "plein",
    "qr": true,
    "link": "https://www.institut-lumiere.org/programmation",
    "qrLabel": "",
@@ -173,7 +173,7 @@
    "image": "../media/1_twCCmpi0hgdHI2VntVNdD1HesaqRnwC.jpg",
    "gallery": [],
    "blocks": [],
-   "pub": "2026-12-14",
+   "pub": "2026-12-11",
    "exp": "2026-12-18",
    "evt": "2026-12-17",
    "order": "",
@@ -265,6 +265,28 @@
    "exp": "2026-12-28",
    "evt": "",
    "order": "1",
+   "group": ""
+  },
+  {
+   "id": "c-tf-lyon-3",
+   "title": "Semaine de partiels pour les B2 COM : Bon courage !",
+   "chapo": "Dernière ligne droite avant les vacances pour les B2 COM.",
+   "resume": "",
+   "cat": "campus",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/17VAsUjLzizguQ1EfW-Ee7aDbSJg6r-Su.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-14",
+   "exp": "2026-12-18",
+   "evt": "2026-12-14",
+   "order": "",
    "group": ""
   },
   {
