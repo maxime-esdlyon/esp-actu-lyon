@@ -26,7 +26,7 @@ Plusieurs personnes peuvent travailler en même temps. L'outil vérifie toutes l
 
 | Rubrique | À quoi elle sert | Pour |
 |---|---|---|
-| **Accueil** | Compteurs par statut, contenus à relire, propositions de la veille (avec la date de l'événement en jaune), mini-aperçu de l'écran, temps forts | Les deux |
+| **Accueil** | « Ma semaine » : 4 cartes à faire (trier la veille, relire les contenus à valider, le Radar de la semaine, l'édition de la semaine en Magazine ou Écran cafétéria, ou la créer), l'écran du jour (aperçu + ordre de passage), les temps forts et les statuts (un clic ouvre la liste filtrée) | Les deux |
 | **Contenus** | Vue **Colonnes** (glisser une carte pour changer son statut) ou **Liste** (recherche et filtres) | Les deux |
 | **Calendrier** | Le mois semaine par semaine : glisser un contenu sur un jour le programme (l'expiration suit) ; 📅 = date d'un événement ; « À placer » = contenus sans date. À droite, les **temps forts** (jurys, partiels, événements) : « + Ajouter », clic pour modifier. Un temps fort n'est jamais affiché seul à l'écran : depuis sa fiche, « Créer le brouillon pour l'écran » prépare un contenu lié, qui passe à l'écran une fois validé (« TV » = contenu lié validé) | Les deux |
 | **Flash Info** | Messages prioritaires, immédiats ou programmés | Écran TV |
