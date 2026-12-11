@@ -130,13 +130,22 @@ main{padding-bottom:80px;min-height:70vh}
 
 /* Écrans de la boucle (Diffusion TV) */
 .scr{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.scr li{display:grid;grid-template-columns:176px 92px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px}
+.scr li{display:grid;grid-template-columns:176px 92px minmax(0,1fr) fit-content(430px);gap:14px;align-items:center;background:var(--soft);border-radius:16px;padding:10px 14px}
 /* Miniature d'un écran (16:9), dans l'esprit de la mise en page TV */
 .mini{width:176px;aspect-ratio:16/9;background:#F1EEE4;border-radius:8px;padding:4px;display:grid;gap:3px;box-shadow:inset 0 0 0 1px rgba(14,14,14,.12);overflow:hidden}
 .mini.one{grid-template-columns:1.25fr 1fr}
 .mini.duo{grid-template-columns:1fr 1fr}
 .mini.multi{grid-template-columns:1.18fr 1fr;grid-template-rows:1fr 1fr}.mini.multi .mt:first-child{grid-row:span 2}
 .mini.solo{grid-template-columns:1fr}
+/* Miniatures des mises en page au choix (Magazine, Dégradé, Bandeau, Affiche) */
+.mini.ml{position:relative;display:block;padding:0;background:#FBFAF6}
+.ml .im{position:absolute;overflow:hidden;background:var(--acc)}.ml .im img{width:100%;height:100%;object-fit:cover;display:block}
+.ml .bd{position:absolute;display:none}
+.ml b{position:absolute;font-family:var(--f-display);font-weight:700;font-size:8px;line-height:1.08;text-transform:uppercase;overflow:hidden;max-height:62%}
+.ml-magazine .im{left:0;top:0;bottom:0;width:52%}.ml-magazine b{left:55%;right:5px;top:9px;color:var(--ink);border-left:3px solid var(--acc);padding-left:4px}
+.ml-degrade .im{inset:0}.ml-degrade .bd{display:block;inset:0;background:linear-gradient(90deg,rgba(14,14,14,.88),rgba(14,14,14,0) 75%)}.ml-degrade b{left:7px;bottom:7px;width:58%;color:#fff}
+.ml-bandeau .im{left:0;right:0;top:0;height:56%}.ml-bandeau .bd{display:block;left:0;right:0;bottom:0;height:44%;background:var(--acc)}.ml-bandeau b{left:7px;bottom:7px;width:60%;color:var(--fg)}
+.mini.ml-affiche{background:var(--acc)}.ml-affiche .im{right:9px;top:50%;transform:translateY(-50%);width:33%;aspect-ratio:1;border-radius:50%;border:2px solid var(--fg)}.ml-affiche b{left:9px;top:28%;width:54%;font-size:9px;color:var(--fg)}
 .gen{display:grid;gap:10px;margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--yellow) 30%,#fff)}
 .gen b{display:block;font-size:15px;margin-bottom:2px}
 .gen-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
@@ -412,6 +421,7 @@ function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.classNa
 const STATUTS = ['Brouillon', 'À traiter', 'À valider', 'Programmé', 'Publié'];
 // Mises en page d'une info seule sur l'écran TV (colonne format_tv), en plus de « Normale » et « Photo plein écran ».
 const TV_LAYS = [['Magazine', 'Magazine'], ['Dégradé', 'Plein écran dégradé'], ['Bandeau', 'Bandeau'], ['Affiche', 'Affiche']];
+const TV_LAY_IDS = ['magazine', 'degrade', 'bandeau', 'affiche'];
 const ST_COL = { 'Brouillon': '#d8d4c8', 'À traiter': '#B494DC', 'Sélectionné': '#d9c9ee', 'En préparation': '#F0EB1E', 'À valider': '#B16800', 'Programmé': '#0E0E0E', 'Publié': '#D20014' };
 const PRIOS = ['Basse', 'Normale', 'Haute', 'Urgente'];
 const SUPPORTS = ['NEWS', 'TV', 'NEWS + TV'];
@@ -1943,6 +1953,15 @@ function bindScreens(tv) {
   const edNow = (S.db.editions || []).find(e => ['publiee', 'programmee'].includes(norm(e.statut)) && (!e.date_debut || e.date_debut <= td) && (!e.date_fin || e.date_fin >= td));
   const manual = scr.some(s => s.its.some(it => { const r = S.db.items.find(x => x.id === it.id); return r && String(r.ordre || '') !== ''; }));
   const label = s => s.kind === 'blocs' ? s.its[0].blocks.length + ' mini-contenus' : s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
+  const raw = id => S.db.items.find(x => x.id === id);
+  // Mise en page d'un écran à une info (colonne format_tv) : menu + bouton Aperçu (rendu réel de l'écran).
+  const layOf = r => norm(r.format_tv).startsWith('plein') ? 'Plein écran' : (TV_LAYS.find(([k]) => norm(k) === norm(r.format_tv)) || [''])[0];
+  const layMenu = s => {
+    if (s.its.length !== 1 || !['one', 'fixed', 'full'].includes(s.kind)) return '';
+    const r = raw(s.its[0].id); if (!r) return '';
+    const cur = layOf(r);
+    return `<select class="inp" data-lay="${h(r.id)}" aria-label="Mise en page de « ${h(r.titre)} »" style="padding:6px 10px;font-size:13px;max-width:200px">${[['', 'Mise en page : Normale'], ['Plein écran', 'Photo plein écran']].concat(TV_LAYS).map(([v, l]) => `<option value="${h(v)}" ${v === cur ? 'selected' : ''}>${h(l)}</option>`).join('')}</select><button class="btn sm alt" type="button" data-pvi="${h(r.id)}" title="Voir l’écran tel qu’il passera">Aperçu</button>`;
+  };
   // Miniature de l'écran : même découpage que la TV (1 info : texte + photo ; 2 : côte à côte ; 3 : une grande + deux petites).
   const tile = (it, cls) => {
     const r = S.db.items.find(x => x.id === it.id) || {}, c = catOf(r.categorie), g = parseGal(r.galerie);
@@ -1954,6 +1973,12 @@ function bindScreens(tv) {
     const n = s.its.length;
     if (s.kind === 'blocs') { const it = s.its[0], r = S.db.items.find(x => x.id === it.id) || {}, c = catOf(r.categorie); return `<span class="mini bl" style="--n:${it.blocks.length}" aria-hidden="true"><span class="mt txt hd"><b>${h(it.title || '')}</b></span>${it.blocks.map(b => `<span class="mt ${b.image && yes(r.filtre_photo) ? 'duo-f' : ''}" style="--acc:${h(c.couleur)}"><span class="im">${b.image ? `<img src="${h(b.image)}" alt="" loading="lazy">` : ''}</span><b>${h(b.title)}</b></span>`).join('')}</span>`; }
     if (s.kind === 'gal' || s.kind === 'full') return `<span class="mini solo" aria-hidden="true">${tile(s.its[0], 'ov')}</span>`;
+    // Info seule avec une mise en page choisie : miniature dessinée comme l'écran (Magazine, Dégradé, Bandeau, Affiche).
+    if (n === 1 && TV_LAY_IDS.includes(norm(s.its[0].format))) {
+      const it = s.its[0], r = raw(it.id) || {}, c = catOf(r.categorie), col = c.couleur || '#F0EB1E', g = parseGal(r.galerie);
+      const id = r.image_id || ((g.find(x => x.k === 'i') || {}).id) || '';
+      return `<span class="mini ml ml-${norm(it.format)}" style="--acc:${h(col)};--fg:${ptOn(col)}" aria-hidden="true"><span class="im">${id ? `<img src="${h(mediaSrc(id, 300))}" alt="" loading="lazy">` : ''}</span><i class="bd"></i><b>${h(it.title || '')}</b></span>`;
+    }
     if (n === 1) { const it = s.its[0]; return `<span class="mini one" aria-hidden="true"><span class="mt txt"><b>${h(it.title || '')}</b></span>${tile(it, 'ov').replace(/<b>.*?<\/b>/, '')}</span>`; }
     return `<span class="mini ${n === 2 ? 'duo' : 'multi'}" aria-hidden="true">${s.its.map(it => tile(it)).join('')}</span>`;
   };
@@ -1962,9 +1987,18 @@ function bindScreens(tv) {
     ${!edNow && manual ? `<p class="small ed-only" style="margin-top:6px">Ordre choisi à la main : les nouveaux contenus arrivent en fin de boucle. <button type="button" class="linkbtn" id="scr-auto">Revenir à l’ordre automatique</button> (priorité, puis le plus récent).</p>` : ''}
     ${scr.length ? `<ol class="scr">${scr.map((s, i) => `<li class="${s.its.length > 1 ? 'grp' : ''}">${mini(s)}<span class="n">Écran ${i + 1}<br><small>${label(s)}</small></span>
       <span class="ti">${s.its.map(it => `<span title="${h(it.title)}">${s.its.length > 1 ? `<button type="button" class="ghost ed-only" data-out="${h(it.id)}" aria-label="Retirer « ${h(it.title)} » de cet écran" title="Retirer de cet écran" style="text-decoration:none;margin-right:4px">✕</button>` : ''}${h(it.title || '(sans titre)')}</span>`).join('')}</span>
-      <span class="ac ed-only"><button class="btn sm alt" type="button" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Monter l’écran ${i + 1}" title="Passer plus tôt">▲</button><button class="btn sm alt" type="button" data-mv="${i}" data-d="1" ${i < scr.length - 1 ? '' : 'disabled'} aria-label="Descendre l’écran ${i + 1}" title="Passer plus tard">▼</button>${joinMenu(s, i)}${s.its.length > 1 ? `<button class="btn sm alt" type="button" data-split="${i}">Tout séparer</button>` : ''}</span></li>`).join('')}</ol>`
+      <span class="ac ed-only"><button class="btn sm alt" type="button" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Monter l’écran ${i + 1}" title="Passer plus tôt">▲</button><button class="btn sm alt" type="button" data-mv="${i}" data-d="1" ${i < scr.length - 1 ? '' : 'disabled'} aria-label="Descendre l’écran ${i + 1}" title="Passer plus tard">▼</button>${layMenu(s)}${joinMenu(s, i)}${s.its.length > 1 ? `<button class="btn sm alt" type="button" data-split="${i}">Tout séparer</button>` : ''}</span></li>`).join('')}</ol>`
     : '<p class="muted" style="margin-top:10px">Aucun contenu à l’écran à cette date.</p>'}`;
-  const raw = id => S.db.items.find(x => x.id === id);
+  $$('[data-lay]', box).forEach(b => b.onchange = async () => {
+    const r = raw(b.dataset.lay); if (!r) return;
+    if (b.value === 'Plein écran' && !r.image_id) { toast('La photo plein écran demande une photo principale : ajoute-la dans la fiche du contenu.', true); b.value = layOf(r); return; }
+    b.disabled = true;
+    const res = await save('items', Object.assign({}, r, { format_tv: b.value }), { expected: r.modifie_le });
+    if (res.ok) toast('Mise en page « ' + (b.selectedOptions[0].textContent.replace('Mise en page : ', '')) + ' » pour « ' + (r.titre || 'ce contenu') + ' ».' + (LIVE ? ' La télé suit à la prochaine publication.' : ''));
+    else if (res.conflict) toast('« ' + (r.titre || '') + ' » vient d’être modifié par ' + (res.current.modifie_par || 'un·e collègue') + ' : actualise.', true);
+    vDiffusion();
+  });
+  $$('[data-pvi]', box).forEach(b => b.onclick = () => { const r = raw(b.dataset.pvi); if (r) previewModal(Object.assign({}, r)); });
   const apply = async (ids, val) => {
     for (const id of ids) {
       const r = raw(id); if (!r) continue;
