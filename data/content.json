@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T08:52:29.690Z",
+ "generatedAt": "2026-12-11T09:22:35.647Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -379,6 +379,41 @@
    "exp": "2026-12-13",
    "evt": "",
    "order": "3",
+   "group": ""
+  },
+  {
+   "id": "c-mxiqa75m8xdv",
+   "title": "3 comptes insta sur le motion design",
+   "chapo": "S'inspirer avec 3 comptes insta de studios de motion design",
+   "resume": "",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "../media/18hfiTmpQ3sdksBwPb204DvHDhT6nxdgu.jpg",
+   "gallery": [],
+   "blocks": [
+    {
+     "title": "@buck.u.back — BUCK",
+     "text": "Un studio incontournable. Identités animées, publicité, animation 2D et 3D, storytelling.",
+     "image": "../media/1OtJL0DkGWWUNxv0eOAPCWnRVBwwM_Xfz.jpg",
+     "link": ""
+    },
+    {
+     "title": "motiondesigners",
+     "text": "Une grande communauté qui partage des créations de motion designers du monde entier.",
+     "image": "",
+     "link": ""
+    }
+   ],
+   "pub": "2026-12-11",
+   "exp": "2027-01-08",
+   "evt": "",
+   "order": "",
    "group": ""
   }
  ],
