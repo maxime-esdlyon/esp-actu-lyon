@@ -298,6 +298,7 @@ main{padding-bottom:80px;min-height:70vh}
 .pt-bt h3{margin:0;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:calc(52px * var(--bs));line-height:1.1;overflow-wrap:normal;word-break:normal;white-space:normal}
 .pt-bt p{margin:0;font-family:var(--f-serif);font-size:calc(32px * var(--bs));line-height:1.4}
 .pt-qr.sm{width:164px;padding:10px 10px 6px;border-radius:18px}.pt-qr.sm svg{width:140px;height:140px}.pt-qr.sm span{font-size:15px}
+.pt-hd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:28px}.pt-hx{display:flex;flex-direction:column;gap:22px;min-width:0}
 /* Mini-contenus, mise en page « Mosaïque » : tuiles avec grande photo */
 .pt-mos{flex:1 1 0;min-height:0;display:grid;gap:24px;grid-template-columns:1fr 1fr}
 .pt.n3 .pt-mos{grid-template-rows:1.15fr 1fr}.pt.n3 .pt-mos .pt-tile:first-child{grid-column:span 2}
@@ -449,6 +450,9 @@ const STATUTS = ['Brouillon', 'À traiter', 'À valider', 'Programmé', 'Publié
 // Mises en page d'une info seule sur l'écran TV (colonne format_tv), en plus de « Normale » et « Photo plein écran ».
 const TV_LAYS = [['Magazine', 'Magazine'], ['Dégradé', 'Plein écran dégradé'], ['Bandeau', 'Bandeau'], ['Affiche', 'Affiche']];
 const TV_LAY_IDS = ['magazine', 'degrade', 'bandeau', 'affiche'];
+// Contenu à 2 ou 3 mini-contenus : Normale (tuiles photo), Cartes ou Affiche.
+const TV_BLAYS = [['Cartes', 'Cartes'], ['Affiche', 'Affiche']];
+const FICHE_LAYS = TV_LAYS.concat([['Cartes', 'Cartes (mini-contenus)']]);
 const ST_COL = { 'Brouillon': '#d8d4c8', 'À traiter': '#B494DC', 'Sélectionné': '#d9c9ee', 'En préparation': '#F0EB1E', 'À valider': '#B16800', 'Programmé': '#0E0E0E', 'Publié': '#D20014' };
 const PRIOS = ['Basse', 'Normale', 'Haute', 'Urgente'];
 const SUPPORTS = ['NEWS', 'TV', 'NEWS + TV'];
@@ -475,7 +479,7 @@ function buildPublic(db, opt) {
   const src = (id, kind) => !id ? '' : /^(https?:|data:|\.\.?\/)/.test(id) ? id : media(id, kind);
   const cats = (db.categories || []).filter(c => c.id).map(c => ({ id: String(c.id), label: c.libelle || c.id, color: c.couleur || '#F0EB1E' }));
   const catId = v => { const n = N(v); const c = cats.find(c => N(c.id) === n || N(c.label) === n); return c ? c.id : 'campus'; };
-  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ['magazine', 'degrade', 'bandeau', 'affiche'].includes(n) ? n : ''; };
+  const fmt = v => { const n = N(v); return n === 'seule' ? 'seule' : n.indexOf('group') === 0 ? 'groupe' : n.indexOf('plein') === 0 ? 'plein' : ['magazine', 'degrade', 'bandeau', 'affiche', 'cartes'].includes(n) ? n : ''; };
   const gal = c => String(c || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
     const i = x.indexOf('|'), id = (i < 0 ? x : x.slice(0, i)).trim(), cap = i < 0 ? '' : x.slice(i + 1).trim();
     const v = id.indexOf('v:') === 0;
@@ -1006,7 +1010,7 @@ function openItem(id, preset) {
   let gal = parseGal(v.galerie);
   const blocs = (() => { let a = []; try { a = JSON.parse(v.blocs || '[]'); } catch (e) {} a = (Array.isArray(a) ? a : []).slice(0, 3).map(b => ({ t: b.t || '', x: b.x || '', img: b.img || '', l: b.l || '' })); while (a.length < 3) a.push({ t: '', x: '', img: '', l: '' }); return a; })();
   const team = S.db.team.map(p => p.nom).filter(Boolean);
-  const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : (TV_LAYS.find(([k]) => norm(k) === norm(v.format_tv)) || [''])[0];
+  const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : (FICHE_LAYS.find(([k]) => norm(k) === norm(v.format_tv)) || [''])[0];
   const locked = isContrib() && !isNew && !['Brouillon', 'À traiter'].includes(stOf(v.statut));
   const stList = isContrib() ? ['Brouillon', 'À traiter'] : STATUTS;
   if (v.statut && !STATUTS.includes(v.statut) && !locked) v.statut = stOf(v.statut);
@@ -1035,7 +1039,7 @@ function openItem(id, preset) {
         <div class="field"><label for="i-evt">Date de l’événement</label><input type="date" id="i-evt" class="inp" value="${h(v.date_evenement)}"><span class="hint">Affichée en bas de l’écran de l’info.</span></div>
       </div><p class="hint small" style="margin-top:8px">L’écran affiche le contenu entre ces dates s’il est « Programmé » ou « Publié ». Pense à une date d’expiration pour un événement.</p></fieldset>
       <fieldset><legend>Écran TV</legend><div class="grid2">
-        <div class="field full"><span class="lab">Mise en page sur l’écran</span>${radios('i-fmt', [['', 'Normale'], ['Plein écran', 'Photo plein écran']].concat(TV_LAYS), ['Plein écran'].concat(TV_LAYS.map(x => x[0])).includes(fmtv) ? fmtv : '')}<span class="hint">Normale : carte de couleur à gauche, photo à droite. Magazine : photo à gauche, page claire à droite. Plein écran dégradé : photo sur tout l’écran, titre en blanc. Bandeau : photo en haut, bande de couleur en bas. Affiche : fond de couleur, grand titre, photo ronde. Le bouton « Aperçu » montre le résultat. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… » (la mise en page ne s’applique qu’à une info seule). Une galerie a toujours son propre écran.</span></div>
+        <div class="field full"><span class="lab">Mise en page sur l’écran</span>${radios('i-fmt', [['', 'Normale'], ['Plein écran', 'Photo plein écran']].concat(FICHE_LAYS), ['Plein écran'].concat(FICHE_LAYS.map(x => x[0])).includes(fmtv) ? fmtv : '')}<span class="hint">Normale : carte de couleur à gauche, photo à droite. Magazine : photo à gauche, page claire à droite. Plein écran dégradé : photo sur tout l’écran, titre en blanc. Bandeau : photo en haut, bande de couleur en bas. Affiche : fond de couleur, grand titre, photo ronde. Pour un contenu à 2 ou 3 mini-contenus : Normale (tuiles photo), Cartes (titre à gauche, une carte par mini-contenu) ou Affiche (fond de couleur, photos rondes) ; les autres choix ne s’y appliquent pas. Le bouton « Aperçu » montre le résultat. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… » (la mise en page ne s’applique qu’à une info seule). Une galerie a toujours son propre écran.</span></div>
         <div class="field"><span class="lab">Filtre coloré ESP sur la photo</span>${radios('i-fil', [['NON', 'Non (couleurs d’origine)'], ['OUI', 'Oui']], yes(v.filtre_photo) ? 'OUI' : 'NON')}</div>
         <div class="field"><span class="lab">Cadrage</span>${radios('i-fit', [['NON', 'Recadrée (remplit le cadre)'], ['OUI', 'Photo entière']], yes(v.photo_entiere) ? 'OUI' : 'NON')}</div>
         <div class="field full"><span class="lab">Photo principale</span><div class="media-ed"><div id="i-img"></div><div style="display:grid;gap:6px"><label class="btn sm alt">Choisir une photo<input type="file" id="i-file" accept="image/*" hidden></label><button type="button" class="btn sm alt" id="i-noimg">Retirer</button><span class="hint">Réduite à 1600 px. Sans photo, une illustration aux couleurs de la catégorie est générée.</span></div></div></div>
@@ -1579,12 +1583,14 @@ function ptSlide(x) {
     const im = b => b.img ? `<img src="${h(b.img)}" alt="">` : '';
     const txt = b => `<div class="pt-bt"><h3>${h(b.t)}</h3>${b.x ? `<p>${h(String(b.x).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>`;
     const bqr = b => b.l ? ptQR(b.l, 'Scanner').replace('class="pt-qr"', 'class="pt-qr sm"') : '';
-    const head = `<div class="pt-card" style="background:${h(bg)};color:${fg}">${tag}${title}${lead}</div>`;
+    // QR code du contenu lui-même (en plus de ceux des mini-contenus), à droite du titre.
+    const mqr = x.qr ? ptQR(x.link, x.qrl).replace('class="pt-qr"', 'class="pt-qr sm"') : '';
+    const head = `<div class="pt-card pt-hd" style="background:${h(bg)};color:${fg}"><div class="pt-hx">${tag}${title}${lead}</div>${mqr}</div>`;
     // Mosaïque : tuiles avec grande photo (3 blocs : une large en haut, deux côte à côte).
     if (lay === 2) return `<div class="pt pb pb2 n${n}" data-pt="${h(x.id)}">${bar}<div class="pt-bodyb">${head}
       <div class="pt-mos">${bl.map(b => `<div class="pt-tile"><div class="pt-ti" style="background:${h(bg)}">${im(b)}${bqr(b)}</div>${txt(b)}</div>`).join('')}</div></div></div>`;
     // Affiche : fond de la couleur de la catégorie, grand titre, photos rondes séparées par des filets.
-    if (lay === 3) return `<div class="pt pb pb3 n${n}" data-pt="${h(x.id)}" style="background:${h(bg)};color:${fg}">${bar}<div class="pt-bodyb">${tag}${title}${lead}
+    if (lay === 3) return `<div class="pt pb pb3 n${n}" data-pt="${h(x.id)}" style="background:${h(bg)};color:${fg}">${bar}<div class="pt-bodyb"><div class="pt-hd"><div class="pt-hx">${tag}${title}${lead}</div>${mqr}</div>
       <div class="pt-rows">${bl.map(b => `<div class="pt-row"><div class="pt-bi" style="background:${h(bg)}">${im(b)}</div>${txt(b)}${bqr(b)}</div>`).join('')}</div></div></div>`;
     // Cartes : carte de titre, puis une carte blanche par mini-contenu.
     return `<div class="pt pb n${n}" data-pt="${h(x.id)}">${bar}
@@ -2012,12 +2018,13 @@ function bindScreens(tv) {
   const label = s => s.kind === 'blocs' ? s.its[0].blocks.length + ' mini-contenus' : s.kind === 'gal' ? 'galerie' : s.kind === 'full' ? 'photo plein écran' : s.its.length > 1 ? s.its.length + ' infos ensemble' : '1 info';
   const raw = id => S.db.items.find(x => x.id === id);
   // Mise en page d'un écran à une info (colonne format_tv) : menu + bouton Aperçu (rendu réel de l'écran).
-  const layOf = r => norm(r.format_tv).startsWith('plein') ? 'Plein écran' : (TV_LAYS.find(([k]) => norm(k) === norm(r.format_tv)) || [''])[0];
+  const layOf = r => norm(r.format_tv).startsWith('plein') ? 'Plein écran' : (FICHE_LAYS.find(([k]) => norm(k) === norm(r.format_tv)) || [''])[0];
   const layMenu = s => {
-    if (s.its.length !== 1 || !['one', 'fixed', 'full'].includes(s.kind)) return '';
+    if (s.its.length !== 1 || !['one', 'fixed', 'full', 'blocs'].includes(s.kind)) return '';
     const r = raw(s.its[0].id); if (!r) return '';
     const cur = layOf(r);
-    return `<select class="inp" data-lay="${h(r.id)}" aria-label="Mise en page de « ${h(r.titre)} »" style="padding:6px 10px;font-size:13px;max-width:200px">${[['', 'Mise en page : Normale'], ['Plein écran', 'Photo plein écran']].concat(TV_LAYS).map(([v, l]) => `<option value="${h(v)}" ${v === cur ? 'selected' : ''}>${h(l)}</option>`).join('')}</select><button class="btn sm alt" type="button" data-pvi="${h(r.id)}" title="Voir l’écran tel qu’il passera">Aperçu</button>`;
+    const opts = s.kind === 'blocs' ? [['', 'Mise en page : Normale']].concat(TV_BLAYS) : [['', 'Mise en page : Normale'], ['Plein écran', 'Photo plein écran']].concat(TV_LAYS);
+    return `<select class="inp" data-lay="${h(r.id)}" aria-label="Mise en page de « ${h(r.titre)} »" style="padding:6px 10px;font-size:13px;max-width:200px">${opts.map(([v, l]) => `<option value="${h(v)}" ${v === cur ? 'selected' : ''}>${h(l)}</option>`).join('')}</select><button class="btn sm alt" type="button" data-pvi="${h(r.id)}" title="Voir l’écran tel qu’il passera">Aperçu</button>`;
   };
   // Miniature de l'écran : même découpage que la TV (1 info : texte + photo ; 2 : côte à côte ; 3 : une grande + deux petites).
   const tile = (it, cls) => {
