@@ -648,6 +648,7 @@ function ensureWeeklyRadar_(log) {
     date_creation: today, date_publication: today, date_expiration: ymd_(sunday),
     mots_cles: 'radar, espub' + (a.coeur ? ', coup de cœur' : ''), archive: 'NON',
     qr_tv: 'OUI', legende_qr: 'Lire l’article sur espub.org', filtre_photo: 'NON', photo_entiere: 'NON',
+    format_tv: 'Magazine', // mise en page proposée d'abord pour le Radar (modifiable dans la fiche ou la boucle)
     notes_internes: 'Proposé automatiquement depuis le Radar de l’ESP (article du ' + a.date + (a.coeur ? ', marqué d’un cœur' : ', aucun article avec cœur disponible') + ') : ' + a.url +
       '\nÀ relire puis passer en Programmé pour l’afficher. Pour ne pas l’afficher : Archiver (une suppression le ferait recréer).',
     modifie_le: nowLocal_(), modifie_par: 'Radar automatique'
