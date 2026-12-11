@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-10T16:22:40.550Z",
+ "generatedAt": "2026-12-11T08:23:08.290Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -37,7 +37,7 @@
    "resume": "",
    "cat": "evenements",
    "prio": "Haute",
-   "format": "",
+   "format": "degrade",
    "qr": false,
    "link": "",
    "qrLabel": "",
@@ -274,7 +274,7 @@
    "resume": "Des affiches peintes aux campagnes générées par intelligence artificielle, de la réclame radiophonique aux vidéos virales sur TikTok, la publicité française n’a cessé de se réinventer.",
    "cat": "radar",
    "prio": "Normale",
-   "format": "",
+   "format": "magazine",
    "qr": true,
    "link": "https://espub.org/actualites/histoire-publicite-france",
    "qrLabel": "Lire l’article sur espub.org",
