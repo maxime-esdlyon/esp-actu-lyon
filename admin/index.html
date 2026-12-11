@@ -103,6 +103,23 @@ main{padding-bottom:80px;min-height:70vh}
 
 /* Tableau de bord */
 .dash{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+/* Accueil « Ma semaine » : 4 cartes à faire, écran du jour, statuts */
+.todos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.todo{display:flex;flex-direction:column;gap:8px;min-height:190px}
+.todo .n{font-family:var(--f-display);font-size:44px;line-height:1}
+.todo>.btn,.todo>span:last-child{margin-top:auto;align-self:flex-start}
+.todo.done{opacity:.6}
+.todo .thumb,.todo img{flex:none}
+.mini.tvbox{width:100%;padding:0;display:block;aspect-ratio:16/9;background:#000;border-radius:14px;box-shadow:none}
+.d-live{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.d-loop{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.d-loop li{display:flex;gap:10px;align-items:center;font-size:13.5px;cursor:pointer;min-width:0}
+.d-loop li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-st{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.d-st .stat{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:13.5px}
+.d-st .stat b{font-family:var(--f-display);font-size:18px}
+@media(max-width:1100px){.todos{grid-template-columns:repeat(2,minmax(0,1fr))}.d-live{grid-template-columns:1fr}}
+@media(max-width:600px){.todos{grid-template-columns:1fr}}
 @media(max-width:1000px){.dash{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;text-align:left}
@@ -864,27 +881,55 @@ function vDash() {
   const tfs = S.db.tempsForts.filter(x => (x.date_fin || x.date_debut) >= t).sort((a, b) => a.date_debut.localeCompare(b.date_debut)).slice(0, 5);
   const fl = S.db.flashes.filter(flashActive);
   const li = it => `<li data-open="${h(it.id)}">${thumb(it, 200)}<div><div class="t">${h(it.titre)}</div><div class="meta">${chipCat(it)} ${kdChip(it)} <span class="small muted">${h(stOf(it.statut))}${isProp(it) && it.date_creation ? ' · proposé le ' + fmtD(String(it.date_creation).slice(0, 10)) : it.date_publication ? ' · ' + fmtD(it.date_publication) : ''}</span></div></div><span>${badges(it)}</span></li>`;
+  // Accueil « Ma semaine » : les 4 choses à faire cette semaine, puis l'écran du jour, les temps forts et les statuts.
+  const mon = mondayOf(t), wn = weekNum(mon);
+  const radar = its.filter(i => norm(catOf(i.categorie).id) === 'radar').sort((a, b) => String(b.date_publication || b.date_creation).localeCompare(String(a.date_publication || a.date_creation)))[0];
+  const edW = S.db.editions.find(x => x.date_debut && x.date_debut <= t && (x.date_fin || addDays(x.date_debut, 6)) >= t && norm(x.statut) !== 'archivee');
+  const names = l => l.slice(0, 3).map(i => h(i.titre)).join(' · ') + (l.length > 3 ? '…' : '');
+  const pubD = S.db.items; // pour la boucle : même règle que l'écran (Diffusion TV)
+  let loop = [];
+  try { const pub = buildPublic(S.db, { mediaUrl: previewMedia }); loop = tvScreens(pub.content.items, t); } catch (e) { loop = []; }
+  const layName = r => { const f = norm(r.format_tv); return f.startsWith('plein') ? 'Plein écran' : (FICHE_LAYS.find(([k]) => norm(k) === f) || ['', ''])[1].replace(' (mini-contenus)', ''); };
+  const card = (cls, kick, body, btn) => `<section class="panel todo ${cls}"><span class="kicker">${kick}</span>${body}${btn}</section>`;
+  const allProps = its.filter(i => isProp(i) && stOf(i.statut) === 'À traiter');
   $('#app').innerHTML = `<div class="wrap">
-    <div class="head"><div><p class="kicker">${h(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p><h1>Bonjour${S.me.name ? ' ' + h(S.me.name.split(' ')[0]) : ''}</h1></div>
+    <div class="head"><div><p class="kicker">${h(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }))} · semaine ${wn}</p><h1>Bonjour${S.me.name ? ' ' + h(S.me.name.split(' ')[0]) : ''}</h1></div>
       <div class="tools"><button class="btn alt" data-new="1">+ Nouveau contenu</button><button class="btn red ed-only" data-go="flash">⚡ Flash Info</button><button class="btn ed-only" id="d-pub">Publier sur l’écran</button></div></div>
-    <div class="stats">${STATUTS.map(s => `<button class="stat" data-st="${h(s)}"><b>${by(s).length}</b><span><i class="sdot" style="background:${ST_COL[s]}"></i>${h(s)}</span></button>`).join('')}</div>
+    <p class="kicker" style="margin-bottom:10px">À faire cette semaine</p>
+    <div class="todos">
+      ${card('l' + (allProps.length ? '' : ' done'), 'Veille du lundi', `<b class="n">${allProps.length}</b><b>proposition${allProps.length > 1 ? 's' : ''} à trier</b><span class="small muted">${allProps.length ? names(allProps) : 'Tout est trié.'}</span>`, `<button class="btn sm" type="button" data-todo="À traiter">Trier</button>`)}
+      ${card(by('À valider').length ? '' : 'done', 'À relire', `<b class="n">${by('À valider').length}</b><b>contenu${by('À valider').length > 1 ? 's' : ''} à valider</b><span class="small muted">${by('À valider').length ? names(by('À valider')) : 'Rien en attente.'}</span>`, `<button class="btn sm" type="button" data-todo="À valider">Relire</button>`)}
+      ${card('k', 'Radar ESP. de la semaine', radar ? `<div style="display:flex;gap:10px;align-items:center">${thumb(radar, 200)}<b>${h(radar.titre)}</b></div><span><span class="chip" style="background:${['Programmé', 'Publié'].includes(stOf(radar.statut)) ? 'var(--red)' : 'var(--lav)'};color:#fff">${h(stOf(radar.statut))}${layName(radar) ? ' · ' + h(layName(radar)) : ''}</span></span>` : '<span class="small" style="opacity:.7">Pas encore proposé cette semaine (le script relit le Radar toutes les 3 h).</span>', radar ? `<button class="btn sm yel" type="button" data-open="${h(radar.id)}">${['Programmé', 'Publié'].includes(stOf(radar.statut)) ? 'Voir' : 'Relire et valider'}</button>` : '')}
+      ${card('', 'Semaine ' + wn, `<b>Magazine &amp; écran cafétéria</b><span class="small muted">${edW ? `« ${h(edW.titre)} » · ${h(edW.statut || 'Brouillon')}` : 'Édition pas encore créée.'}</span>`, edW ? `<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><button class="btn sm" type="button" data-ed-go="mag">Magazine</button><button class="btn sm alt" type="button" data-ed-go="caf">Écran cafétéria</button></span>` : `<button class="btn sm" type="button" data-ed-go="new">Créer l’édition</button>`)}
+    </div>
     <div class="dash">
       <div style="display:grid;gap:22px;align-content:start">
-        <section class="panel"><h2 class="disp" style="font-size:22px">À relire et valider</h2><p class="small muted">Contenus « À valider ».</p>
-          ${toCheck.length ? `<ul class="list" style="margin-top:10px">${toCheck.map(li).join('')}</ul>` : '<p class="muted" style="margin-top:10px">Rien en attente. 🎉</p>'}</section>
-        ${props.length ? `<section class="panel l"><h2 class="disp" style="font-size:22px">Propositions de la veille</h2><p class="small muted">Vérifier la source, les dates et le lien avant de sélectionner.</p><ul class="list" style="margin-top:10px">${props.map(li).join('')}</ul></section>` : ''}
+        <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px"><h2 class="disp" style="font-size:22px">À l’écran aujourd’hui</h2><button class="btn sm alt" data-go="diffusion">Diffusion TV →</button></div>
+          <div class="d-live"><div class="mini tvbox" id="d-mini"></div>
+            <ol class="d-loop">${loop.slice(0, 7).map((s, k) => { const r = S.db.items.find(x => x.id === s.its[0].id) || {}; return `<li data-open="${h(r.id || '')}">${thumb(r, 120)}<span><b>${k + 1}.</b> ${h(s.its.map(x => x.title).join(' + '))}</span></li>`; }).join('')}${loop.length > 7 ? `<li class="small muted">+ ${loop.length - 7} autre(s)</li>` : ''}</ol></div>
+          <p class="small muted" style="margin-top:8px">${loop.length} écran${loop.length > 1 ? 's' : ''} dans la boucle aujourd’hui (temps forts et horoscope en plus)${fl.length ? ` · <b style="color:var(--red)">${fl.length} flash actif</b>` : ''}.</p></section>
       </div>
       <div style="display:grid;gap:22px;align-content:start">
-        <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 class="disp" style="font-size:22px">L’écran en ce moment</h2><button class="btn sm alt" data-go="diffusion">Aperçu</button></div>
-          <div class="mini" id="d-mini"></div><p class="small muted" style="margin-top:8px">${live.length} contenu${live.length > 1 ? 's' : ''} à l’écran aujourd’hui${fl.length ? ` · <b style="color:var(--red)">${fl.length} flash actif</b>` : ''}.</p></section>
         <section class="panel k"><h2 class="disp" style="font-size:22px;color:var(--yellow)">Temps forts</h2>
           ${tfs.length ? `<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px">${tfs.map(x => `<li style="display:grid;grid-template-columns:88px 1fr;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:8px"><b class="disp">${fmtD(x.date_debut)}</b><span>${h(x.titre)} ${tfOnTv(x) ? '<span class="badge b-tv">TV</span>' : ''}</span></li>`).join('')}</ul>` : '<p style="opacity:.7;margin-top:8px">Aucun temps fort à venir.</p>'}
           <button class="btn sm yel" style="margin-top:14px" data-go="calendar">Gérer les temps forts</button></section>
+        <section class="panel"><h2 class="disp" style="font-size:22px">Statuts</h2>
+          <div class="d-st">${STATUTS.map(s => `<button class="stat" type="button" data-st="${h(s)}"><i class="sdot" style="background:${ST_COL[s]}"></i><b>${by(s).length}</b> ${h(s.toLowerCase() + (by(s).length > 1 && /^(brouillon|programmé|publié)$/i.test(s) ? 's' : ''))}</button>`).join('')}</div></section>
       </div>
     </div></div>`;
   bindCommon();
   $('#d-pub').onclick = () => publish('all');
-  $$('.stat').forEach(b => b.onclick = () => { S.filters.st = b.dataset.st; S.contentsMode = 'list'; go('contents'); });
+  const toList = st => { S.filters.st = st; S.contentsMode = 'list'; go('contents'); };
+  $$('.stat').forEach(b => b.onclick = () => toList(b.dataset.st));
+  $$('[data-todo]').forEach(b => b.onclick = () => toList(b.dataset.todo));
+  // Édition de la semaine : l'ouvrir (magazine ou écran cafétéria) ou la créer du lundi au dimanche.
+  $$('[data-ed-go]').forEach(b => b.onclick = async () => {
+    const mode = b.dataset.edGo;
+    if (mode !== 'new' && edW) { S.edOpen = edW.id; S.edDraft = null; S.edMode = mode; return go('editions'); }
+    const e = { id: uid('e'), titre: 'Édition de la semaine ' + wn, numero_semaine: String(wn), date_debut: mon, date_fin: addDays(mon, 6), statut: 'Brouillon', contenus_ordonnes: '', cree_le: isoMin(new Date()), texte_editorial: '', contenu_une_id: '', magazine: '' };
+    b.disabled = true;
+    if ((await save('editions', e)).ok) { S.edOpen = e.id; S.edDraft = null; S.edMode = 'mag'; go('editions'); } else b.disabled = false;
+  });
   mountMini($('#d-mini'));
 }
 function bindCommon(root) {
