@@ -192,6 +192,7 @@ Les photos de la newsletter sont celles publiées pour l'écran, lisibles par to
 
 Le bouton **Écran cafétéria** d'une édition (dans la liste, ou sous son titre) décline les slides en format portrait 1080 × 1920 pour l'autre écran (alimenté via app.doohyoulike.com), en trois mises en page : **Photo + carte** (photo en haut, carte de la couleur de la catégorie en bas), **Plein cadre** (photo sur toute la hauteur, carte posée en bas) et **Affiche** (fond de la couleur de la catégorie, grand titre, photo encadrée). Chaque slide garde la pastille, le titre, l'accroche et le QR code. Ce sont les contenus cochés pour le magazine, dans le même ordre, sans les contenus « magazine seulement ».
 
+- **Mini-contenus** : un contenu à 2 ou 3 mini-contenus (ex. 3 comptes Instagram à suivre) a sa propre mise en page portrait : carte de titre en haut, puis une carte par mini-contenu (image, nom, phrase, QR code de son lien).
 - **Mise en page** : choisis-la sous chaque slide, ou pour toutes d'un coup (« Toutes les slides : Photo + carte, Plein cadre, Affiche » ; **Varier** alterne les trois). Par défaut : Photo + carte.
 - **Retoucher** : titre et accroche plus courts, photo ou QR code retirés, ou « Pas de slide portrait ». Valable pour l'écran cafétéria seulement : la fiche, l'écran TV et le magazine ne changent pas. Le texte se réduit tout seul s'il est trop long.
 - **Télécharger en PNG** (une slide) ou **Tout télécharger en PNG** : si le navigateur demande d'autoriser plusieurs téléchargements, accepte. Dépose ensuite les PNG sur app.doohyoulike.com.
