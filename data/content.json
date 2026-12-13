@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-11T10:22:25.526Z",
+ "generatedAt": "2026-12-13T23:02:43.319Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -133,29 +133,6 @@
    "evt": "",
    "order": "9",
    "group": ""
-  },
-  {
-   "id": "h-2026-12-07",
-   "title": "Horoscope · 7 au 13 déc",
-   "chapo": "Les astres ont parlé (après trois cafés).",
-   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 7 décembre au dimanche 13 décembre.",
-   "cat": "horoscope",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "image": "",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-07",
-   "exp": "2026-12-13",
-   "evt": "",
-   "order": "",
-   "group": "",
-   "text": "Bélier : Ton taux d’engagement grimpe. Ton sommeil, moins.\nTaureau : Batterie à 2 %, rendu à 100 %. Tu gères.\nGémeaux : Tu boucles tout mardi. Personne ne sait comment.\nCancer : Les astres prévoient 5 cafés et une idée de génie.\nLion : Ton ordi tiendra jusqu’au rendu. Croise les doigts.\nVierge : Ton compte en banque te conseille une soirée pâtes.\nBalance : Ton fichier final_v3_OK_def sauve la journée.\nScorpion : Ton travail de groupe avance… surtout grâce à toi.\nSagittaire : Ton planning est plein. Ton énergie aussi.\nCapricorne : Le client veut « une petite modif ». Spoiler : non.\nVerseau : Une bonne nouvelle arrive lundi. Une vraie.\nPoissons : Le bug de jeudi se règle tout seul. Les astres veillent."
   },
   {
    "id": "p-20261207-4",
@@ -360,28 +337,6 @@
    "group": ""
   },
   {
-   "id": "radar-2026-12-07",
-   "title": "Histoire de la publicité en France : 100 ans de campagnes qui ont marqué leur époque",
-   "chapo": "Des affiches peintes aux campagnes générées par intelligence artificielle, de la réclame radiophonique aux vidéos virales sur TikTok, la…",
-   "resume": "Des affiches peintes aux campagnes générées par intelligence artificielle, de la réclame radiophonique aux vidéos virales sur TikTok, la publicité française n’a cessé de se réinventer.",
-   "cat": "radar",
-   "prio": "Normale",
-   "format": "magazine",
-   "qr": true,
-   "link": "https://espub.org/actualites/histoire-publicite-france",
-   "qrLabel": "Lire l’article sur espub.org",
-   "filter": false,
-   "fit": false,
-   "image": "../media/14gf-p6lLRy-UGvZs3YOHe--3YG7HAKVh.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-10",
-   "exp": "2026-12-13",
-   "evt": "",
-   "order": "3",
-   "group": ""
-  },
-  {
    "id": "c-mxiqa75m8xdv",
    "title": "3 comptes insta sur le motion design à suivre absolument !",
    "chapo": "S'inspirer avec 3 comptes insta de studios de motion design",
@@ -421,6 +376,29 @@
    "evt": "",
    "order": "11",
    "group": ""
+  },
+  {
+   "id": "h-2026-12-14",
+   "title": "Horoscope · 14 au 20 déc",
+   "chapo": "Ton avenir en 12 signes, sans spoiler les partiels.",
+   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 14 décembre au dimanche 20 décembre.",
+   "cat": "horoscope",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "image": "",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-14",
+   "exp": "2026-12-20",
+   "evt": "",
+   "order": "",
+   "group": "",
+   "text": "Bélier : Les étoiles t’adorent. Ton prof aussi, presque.\nTaureau : Les étoiles valident une sieste stratégique vendredi.\nGémeaux : Le brief change mercredi. Ton idée reste la bonne.\nCancer : Ton export sera fini lundi. Enfin, presque.\nLion : Une playlist parfaite va booster ton rendu.\nVierge : Une pause s’impose mardi. Les astres insistent.\nBalance : Un croissant offert vendredi va changer ta journée.\nScorpion : Respire : le wifi revient dans 2 minutes.\nSagittaire : Ta reco fait l’unanimité. Même toi, tu n’y croyais pas.\nCapricorne : Ton avenir est brillant. Ta to-do list, moins.\nVerseau : Ton rendu va briller, même envoyé à 23 h 59.\nPoissons : Tu vas tout donner… dès la semaine prochaine."
   }
  ],
  "tempsForts": [],
