@@ -182,6 +182,7 @@ main{padding-bottom:80px;min-height:70vh}
 .blocs-ed .th{width:110px;height:110px}
 .blocs-ed .f{display:grid;gap:6px;min-width:0}
 .blocs-ed .b{display:flex;gap:6px;flex-wrap:wrap}
+.blocs-ed .b2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mt{position:relative;border-radius:5px;overflow:hidden;background:var(--acc,#fff);min-height:0;display:flex;flex-direction:column}
 .mt .im{flex:1;min-height:0;position:relative;background:var(--acc)}
 .mt .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -311,6 +312,8 @@ main{padding-bottom:80px;min-height:70vh}
 .pt-bi{width:calc(210px * var(--bs));aspect-ratio:1;border-radius:32px;overflow:hidden;position:relative;border:4px solid var(--ink)}
 .pt.n2 .pt-bi{width:calc(250px * var(--bs))}
 .pt-bi img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pt-kw{font-family:var(--f-display);font-weight:600;font-size:34px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;opacity:.85}
+.pt-bt .pt-kw{font-size:calc(26px * var(--bs))}
 .pt-bt{display:flex;flex-direction:column;gap:14px;min-width:0;max-height:100%;overflow:hidden}
 .pt-bt h3{margin:0;font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:calc(52px * var(--bs));line-height:1.1;overflow-wrap:normal;word-break:normal;white-space:normal}
 .pt-bt p{margin:0;font-family:var(--f-serif);font-size:calc(32px * var(--bs));line-height:1.4}
@@ -504,7 +507,7 @@ function buildPublic(db, opt) {
   }).filter(g => g.src);
   const blk = c => { let a = []; try { a = JSON.parse(String(c || '[]')); } catch (e) { a = []; }
     return (Array.isArray(a) ? a : []).filter(b => b && String(b.t || '').trim()).slice(0, 3)
-      .map(b => ({ title: String(b.t).trim(), text: String(b.x || ''), image: src(b.img, 'image'), link: String(b.l || '').trim() })); };
+      .map(b => ({ title: String(b.t).trim(), text: String(b.x || ''), image: src(b.img, 'image'), link: String(b.l || '').trim(), kind: String(b.n || '').trim(), where: String(b.o || '').trim() })); };
   // Ordre défini par l'édition en cours (Publiée ou Programmée, dates couvrant aujourd'hui)
   const order = {};
   (db.editions || []).filter(e => ['publiee', 'programmee'].indexOf(N(e.statut)) >= 0 && (!e.date_debut || e.date_debut <= td) && (!e.date_fin || e.date_fin >= td))
@@ -518,7 +521,7 @@ function buildPublic(db, opt) {
       const o = {
         id: r.id, title: r.titre || '', chapo: r.accroche || '', resume: r.resume_court || '', cat: c,
         prio: r.priorite || 'Normale', format: fmt(r.format_tv), qr: Y(r.qr_tv) && !!r.lien_externe, link: r.lien_externe || '',
-        qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere),
+        qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere), kind: r.nature || '', where: r.ou_trouver || '',
         image: src(r.image_id, 'image'), gallery: gal(r.galerie), blocks: blk(r.blocs),
         pub: only ? '' : (r.date_publication || ''), exp: only ? '' : (r.date_expiration || ''), evt: r.date_evenement || '',
         order: (r.id in order) ? String(order[r.id]) : String(r.ordre || ''),
@@ -1053,7 +1056,7 @@ function openItem(id, preset) {
   const v = Object.assign({ id: uid('c'), statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', categorie: (cats()[0] || {}).id, date_creation: today(), archive: 'NON', filtre_photo: 'NON', photo_entiere: 'NON', qr_tv: 'NON', format_tv: '' }, base || {}, preset || {});
   const expected = base ? base.modifie_le : '';
   let gal = parseGal(v.galerie);
-  const blocs = (() => { let a = []; try { a = JSON.parse(v.blocs || '[]'); } catch (e) {} a = (Array.isArray(a) ? a : []).slice(0, 3).map(b => ({ t: b.t || '', x: b.x || '', img: b.img || '', l: b.l || '' })); while (a.length < 3) a.push({ t: '', x: '', img: '', l: '' }); return a; })();
+  const blocs = (() => { let a = []; try { a = JSON.parse(v.blocs || '[]'); } catch (e) {} a = (Array.isArray(a) ? a : []).slice(0, 3).map(b => ({ t: b.t || '', x: b.x || '', n: b.n || '', o: b.o || '', img: b.img || '', l: b.l || '' })); while (a.length < 3) a.push({ t: '', x: '', n: '', o: '', img: '', l: '' }); return a; })();
   const team = S.db.team.map(p => p.nom).filter(Boolean);
   const fmtv = norm(v.format_tv).startsWith('group') ? 'Groupée' : norm(v.format_tv).startsWith('plein') ? 'Plein écran' : norm(v.format_tv) === 'seule' ? 'Seule' : (FICHE_LAYS.find(([k]) => norm(k) === norm(v.format_tv)) || [''])[0];
   const locked = isContrib() && !isNew && !['Brouillon', 'À traiter'].includes(stOf(v.statut));
@@ -1069,6 +1072,9 @@ function openItem(id, preset) {
       <div class="grid2" style="margin-top:16px">
         <div class="field full"><label for="i-titre">Titre *</label><input id="i-titre" class="inp" required maxlength="120" value="${h(v.titre)}" placeholder="Court, lisible de loin"><span class="count" data-c="i-titre" data-max="70"></span></div>
         <div class="field full"><label for="i-acc">Accroche (affichée sur l’écran)</label><textarea id="i-acc" class="inp" rows="2" style="min-height:64px">${h(v.accroche)}</textarea><span class="count" data-c="i-acc" data-max="200"></span></div>
+        <div class="field"><label for="i-nat">Nature <span class="hint">(film, podcast, livre…)</span></label><input id="i-nat" class="inp" list="nat-l" maxlength="30" value="${h(v.nature)}" placeholder="Film, documentaire, podcast…"></div>
+        <div class="field"><label for="i-ou">Où le trouver</label><input id="i-ou" class="inp" maxlength="40" value="${h(v.ou_trouver)}" placeholder="Netflix, Spotify, médiathèque…"></div>
+        <datalist id="nat-l">${NATURES.map(n => `<option value="${h(n)}">`).join('')}</datalist>
         <div class="field full"><label for="i-res">Résumé court</label><input id="i-res" class="inp" value="${h(v.resume_court)}"></div>
         <div class="field full"><label for="i-desc">Description <span class="hint">(pour l’horoscope : une ligne par signe « Bélier : texte »)</span></label><textarea id="i-desc" class="inp" rows="4">${h(v.description)}</textarea></div>
         <div class="field full"><span class="lab">Catégorie</span><div class="catpick">${cats().filter(c => c.id !== 'horoscope' || catOf(v.categorie).id === 'horoscope').map(c => `<label><input type="radio" name="i-cat" value="${h(c.id)}" ${catOf(v.categorie).id === c.id ? 'checked' : ''}><span><b><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</b>${c.description ? `<small>${h(c.description)}</small>` : ''}</span></label>`).join('')}</div></div>
@@ -1101,7 +1107,7 @@ function openItem(id, preset) {
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm alt">+ Photos<input type="file" id="i-gphoto" accept="image/*" multiple hidden></label><label class="btn sm alt">+ Vidéo<input type="file" id="i-gvideo" accept="video/mp4,video/webm" hidden></label></div>
       </fieldset>
       <fieldset><legend>Mini-contenus (2 ou 3 sur le même écran)</legend>
-        <p class="hint small">Pour un écran du type « 3 comptes Instagram à suivre » : remplis 2 ou 3 blocs. Le titre et l’accroche du contenu s’affichent en bandeau, les blocs côte à côte en dessous, chacun avec sa photo et un QR code si tu mets un lien. Laisse vide pour un contenu classique.</p>
+        <p class="hint small">Pour un écran du type « 3 comptes Instagram à suivre » : remplis 2 ou 3 blocs. Le titre et l’accroche du contenu s’affichent en bandeau, les blocs côte à côte en dessous, chacun avec sa photo et un QR code si tu mets un lien. Pour un film, un podcast ou un livre, précise sa nature et où le trouver : ils s’affichent au-dessus du nom. Laisse vide pour un contenu classique.</p>
         <ul class="blocs-ed" id="i-blocs"></ul>
       </fieldset>
       <fieldset><legend>Notes internes</legend><textarea id="i-notes" class="inp" rows="3" placeholder="Jamais affichées à l’écran">${h(v.notes_internes)}</textarea></fieldset>
@@ -1136,6 +1142,7 @@ function openItem(id, preset) {
     $('#i-blocs', el).innerHTML = blocs.map((b, k) => `<li><div>${thumb({ categorie: v.categorie, image_id: b.img, filtre_photo: el.querySelector('[name=i-fil]:checked').value }, 200)}</div>
       <div class="f"><input class="inp" data-bt="${k}" value="${h(b.t)}" placeholder="Bloc ${k + 1} · titre (ex. @compte)"><span class="count ${b.t.length > BL_T ? 'over' : ''}" data-ct="${k}">${b.t.length} / ${BL_T}</span>
       <input class="inp" data-bx="${k}" value="${h(b.x)}" placeholder="Texte court (une phrase)"><span class="count ${b.x.length > BL_X ? 'over' : ''}" data-cx="${k}">${b.x.length} / ${BL_X}</span>
+      <div class="b2"><input class="inp" data-bnat="${k}" list="nat-l" maxlength="30" value="${h(b.n)}" placeholder="Nature (film, podcast…)" aria-label="Bloc ${k + 1} · nature"><input class="inp" data-bou="${k}" maxlength="40" value="${h(b.o)}" placeholder="Où le trouver (Netflix…)" aria-label="Bloc ${k + 1} · où le trouver"></div>
       <input class="inp" type="url" data-bl="${k}" value="${h(b.l)}" placeholder="Lien pour le QR code (facultatif) https://">
       <div class="b"><label class="btn sm alt">Photo<input type="file" data-bf="${k}" accept="image/*" hidden></label>${b.img ? `<button type="button" class="btn sm alt" data-bn="${k}">Retirer la photo</button>` : ''}${k ? `<button type="button" class="btn sm alt" data-bu="${k}" aria-label="Monter le bloc ${k + 1}">▲</button>` : ''}</div></div></li>`).join('');
     // Compteurs : rouge quand ça dépasse ; l'enregistrement est alors refusé (le texte n'est jamais coupé en silence)
@@ -1143,12 +1150,14 @@ function openItem(id, preset) {
     $$('[data-bt]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bt].t = i.value; cnt('[data-ct="' + i.dataset.bt + '"]', i.value.length, BL_T); });
     $$('[data-bx]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bx].x = i.value; cnt('[data-cx="' + i.dataset.bx + '"]', i.value.length, BL_X); });
     $$('[data-bl]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bl].l = i.value);
+    $$('[data-bnat]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bnat].n = i.value);
+    $$('[data-bou]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bou].o = i.value);
     $$('[data-bf]', el).forEach(i => i.onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { blocs[+i.dataset.bf].img = r.id; drawBlocs(); } });
     $$('[data-bn]', el).forEach(b => b.onclick = () => { blocs[+b.dataset.bn].img = ''; drawBlocs(); });
     $$('[data-bu]', el).forEach(b => b.onclick = () => { const k = +b.dataset.bu; [blocs[k - 1], blocs[k]] = [blocs[k], blocs[k - 1]]; drawBlocs(); });
   };
   drawBlocs(); $$('[name=i-fil]', el).forEach(r => r.addEventListener('change', drawBlocs));
-  const blocsCell = () => { const a = blocs.filter(b => b.t.trim()).map(b => { const o = { t: b.t.trim() }; if (b.x.trim()) o.x = b.x.trim(); if (b.img) o.img = b.img; if (b.l.trim()) o.l = b.l.trim(); return o; }); return a.length ? JSON.stringify(a) : ''; };
+  const blocsCell = () => { const a = blocs.filter(b => b.t.trim()).map(b => { const o = { t: b.t.trim() }; if (b.x.trim()) o.x = b.x.trim(); if (b.n.trim()) o.n = b.n.trim(); if (b.o.trim()) o.o = b.o.trim(); if (b.img) o.img = b.img; if (b.l.trim()) o.l = b.l.trim(); return o; }); return a.length ? JSON.stringify(a) : ''; };
   $('#i-gphoto', el).onchange = async e => { for (const f of e.target.files) { const r = await uploadFile(f, 'image'); if (r) { gal.push({ k: 'i', id: r.id, cap: '' }); drawGal(); } } e.target.value = ''; };
   $('#i-gvideo', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20 * 1024 * 1024) return toast('Vidéo trop lourde (20 Mo maximum).', true); const r = await uploadFile(f, 'video'); if (r) { gal.push({ k: 'v', id: r.id, cap: '' }); drawGal(); } e.target.value = ''; };
 
@@ -1182,7 +1191,7 @@ function openItem(id, preset) {
       titre: val('#i-titre'), accroche: val('#i-acc'), resume_court: val('#i-res'), description: $('#i-desc', el).value,
       categorie: rad('i-cat'), statut: val('#i-st'), priorite: val('#i-prio'), support: val('#i-sup'), responsable: val('#i-resp'), mots_cles: val('#i-tags'),
       date_publication: val('#i-pub'), date_expiration: val('#i-exp'), date_evenement: val('#i-evt'),
-      format_tv: rad('i-fmt'), filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'),
+      format_tv: rad('i-fmt'), filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'), nature: val('#i-nat'), ou_trouver: val('#i-ou'),
       lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value, galerie: galCell(gal), blocs: blocsCell(),
       semaine: val('#i-pub') ? val('#i-pub').slice(0, 4) + '-S' + pad(weekNum(val('#i-pub'))) : (v.semaine || '')
     });
@@ -1229,7 +1238,9 @@ function openItem(id, preset) {
   setTimeout(() => $('#i-titre', el).focus(), 50);
 }
 /* Historique des versions d'un élément (lu dans l'onglet « Historique ») */
-const H_LABEL = { titre: 'titre', accroche: 'accroche', resume_court: 'résumé', description: 'description', categorie: 'catégorie', statut: 'statut', priorite: 'priorité', support: 'support', image_id: 'photo', lien_externe: 'lien', date_publication: 'publication', date_expiration: 'expiration', date_evenement: 'événement', responsable: 'responsable', notes_internes: 'notes', archive: 'archive', format_tv: 'format', qr_tv: 'QR', filtre_photo: 'filtre', galerie: 'galerie', blocs: 'mini-contenus', photo_entiere: 'cadrage', legende_qr: 'texte du QR', mots_cles: 'mots-clés', source: 'source' };
+// Natures proposées (liste libre : on peut taper autre chose).
+const NATURES = ['Film', 'Série', 'Documentaire', 'Podcast', 'Livre', 'BD', 'Album', 'Exposition', 'Spectacle', 'Compte Instagram', 'Chaîne YouTube', 'Site web', 'Jeu vidéo', 'Application'];
+const H_LABEL = { titre: 'titre', accroche: 'accroche', resume_court: 'résumé', description: 'description', categorie: 'catégorie', statut: 'statut', priorite: 'priorité', support: 'support', image_id: 'photo', lien_externe: 'lien', date_publication: 'publication', date_expiration: 'expiration', date_evenement: 'événement', responsable: 'responsable', notes_internes: 'notes', archive: 'archive', format_tv: 'format', qr_tv: 'QR', filtre_photo: 'filtre', galerie: 'galerie', blocs: 'mini-contenus', photo_entiere: 'cadrage', legende_qr: 'texte du QR', nature: 'nature', ou_trouver: 'où le trouver', mots_cles: 'mots-clés', source: 'source' };
 const H_ACTION = { creation: 'Création', modification: 'Modification', suppression: 'Suppression' };
 function changedFields(a, b) {
   if (!a || !b) return [];
@@ -1413,7 +1424,7 @@ function magArticle(it) {
   return {
     id: it.id, title: it.titre || '', chapo: it.accroche || it.resume_court || '', text: it.description || '',
     cat: c.libelle || '', color: c.couleur || '#F0EB1E', evt: it.date_evenement || '', link: it.lien_externe || '',
-    img: magImg(it.image_id || ((g.find(x => x.k === 'i') || {}).id) || ''), blocks: bl.filter(x => x && x.t).map(x => ({ t: x.t, x: x.x || '', l: x.l || '', img: magImg(x.img || '') }))
+    img: magImg(it.image_id || ((g.find(x => x.k === 'i') || {}).id) || ''), blocks: bl.filter(x => x && x.t).map(x => ({ t: x.t, x: x.x || '', n: x.n || '', o: x.o || '', l: x.l || '', img: magImg(x.img || '') }))
   };
 }
 const magPara = t => String(t || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => `<p>${h(p).replace(/\n/g, '<br>')}</p>`).join('');
@@ -1595,7 +1606,7 @@ const ptLocal = u => !u || /^data:/.test(u) || u.indexOf(location.origin + '/') 
 function ptArticle(it, ed) {
   const b = magArticle(it);
   const x = Object.assign({ id: it.id, title: b.title, chapo: it.accroche || it.resume_court || '', cat: b.cat, color: b.color, img: b.img, evt: b.evt, link: b.link,
-    qrl: it.legende_qr || 'Scanner pour en savoir plus', pic: true, qr: norm(it.qr_tv) === 'oui' && !!b.link, off: false, lay: 1, blocks: b.blocks || [] }, ed || {});
+    qrl: it.legende_qr || 'Scanner pour en savoir plus', pic: true, qr: norm(it.qr_tv) === 'oui' && !!b.link, kind: it.nature || '', where: it.ou_trouver || '', off: false, lay: 1, blocks: b.blocks || [] }, ed || {});
   if (!x.link) x.qr = false;
   x.lay = [1, 2, 3].includes(+x.lay) ? +x.lay : 1;
   return x;
@@ -1618,7 +1629,8 @@ function ptSlide(x) {
   const ill = `<svg viewBox="0 0 900 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="900" height="600" fill="${h(bg)}"/><circle cx="640" cy="260" r="230" fill="${fg}" opacity=".85"/><rect x="60" y="330" width="360" height="360" rx="60" fill="#FBFAF6" opacity=".35" transform="rotate(-12 240 510)"/></svg>`;
   const bar = '<div class="pt-bar"><span class="pt-b"><i>ESP.</i>Actu Lyon</span><small>Campus de Lyon</small></div>';
   const pic = cls => `<div class="pt-pic ${cls || ''}" style="background:${h(bg)}">${ill}${x.pic && x.img ? `<img src="${h(x.img)}" alt="">` : ''}</div>`;
-  const tag = `<span class="pt-tag">${h(x.cat)}</span>`, title = `<h2 class="pt-h" style="font-size:${hs}px">${h(x.title)}</h2>`;
+  const ptKw = (k, w) => (k || w) ? `<span class="pt-kw">${h([k, w].filter(Boolean).join(' · '))}</span>` : '';
+  const tag = `<span class="pt-tag">${h(x.cat)}</span>${ptKw(x.kind, x.where)}`, title = `<h2 class="pt-h" style="font-size:${hs}px">${h(x.title)}</h2>`;
   const lead = x.chapo ? `<p class="pt-lead">${h(x.chapo)}</p>` : '', kick = `<span class="pt-kick">${h(x.evt ? fmtD(x.evt) : 'ESP Lyon')}</span>`;
   const qr = x.qr ? ptQR(x.link, x.qrl) : '';
   // Contenu à 2 ou 3 mini-contenus (ex. 3 comptes Instagram) : carte de titre en haut, une carte par mini-contenu
@@ -1626,7 +1638,7 @@ function ptSlide(x) {
   if ((x.blocks || []).length >= 2) {
     const bl = x.blocks.slice(0, 3), n = bl.length;
     const im = b => b.img ? `<img src="${h(b.img)}" alt="">` : '';
-    const txt = b => `<div class="pt-bt"><h3>${h(b.t)}</h3>${b.x ? `<p>${h(String(b.x).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>`;
+    const txt = b => `<div class="pt-bt">${ptKw(b.n, b.o)}<h3>${h(b.t)}</h3>${b.x ? `<p>${h(String(b.x).replace(/ ([!?:;»])/g, ' $1'))}</p>` : ''}</div>`;
     const bqr = b => b.l ? ptQR(b.l, 'Scanner').replace('class="pt-qr"', 'class="pt-qr sm"') : '';
     // QR code du contenu lui-même (en plus de ceux des mini-contenus), à droite du titre.
     const mqr = x.qr ? ptQR(x.link, x.qrl).replace('class="pt-qr"', 'class="pt-qr sm"') : '';
