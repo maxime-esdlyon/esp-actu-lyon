@@ -334,6 +334,14 @@ details.fi-card[open]>summary::after{content:'▴'}
 .fi-chk .ko i{background:var(--yellow);color:var(--ink)}
 .fi-chk .info i{background:#555;color:#fff}
 .fi-side .coms li{color:var(--ink)}
+.fi-radar{border-color:var(--ink)}
+.fi-rhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fi-rhead a{color:var(--mute);word-break:break-all}
+.fi-rl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:420px;overflow:auto}
+.fi-rl li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px;border-radius:12px;background:var(--soft)}
+.fi-rl li.on{outline:2px solid var(--ink)}
+.fi-rl img,.fi-rl .ph{width:72px;height:48px;border-radius:8px;object-fit:cover;background:#ccc;display:block}
+.fi-rl b{display:block;font-size:13.5px;line-height:1.3}
 .fi-side .opts span{color:var(--ink);padding:5px 12px}
 .fi-side .opts input:checked+span{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
 .fi-gen{padding:10px 16px}
@@ -748,6 +756,14 @@ const Demo = {
     d.access = l; this.put(d); return l;
   },
   async suggest(u, t) { const host = u.replace(/^https?:\/\/(www\.)?/, '').split(/[\/?#]/)[0]; return { titre: t || ('À compléter · ' + host), lien_externe: u, source: host, legende_qr: 'En savoir plus', notes: 'Mode démo : la lecture de la page (texte, photo, dates) se fait dans l’outil en ligne.' }; },
+  // Démo : quelques articles fictifs (l'outil en ligne lit espub.org/actualites).
+  async radar(op, slug) {
+    const L = [['exemple-campagne-affichage', 0, true, 'Une campagne d’affichage qui joue avec la ville', 'Retour sur une campagne qui détourne le mobilier urbain.'], ['exemple-ia-creation', 3, false, 'IA et création : ce qui change pour les agences', 'Trois agences racontent comment elles utilisent l’IA au quotidien.'], ['exemple-identite-musee', 6, true, 'La nouvelle identité d’un musée lyonnais', 'Typographie, couleurs, signalétique : décryptage d’une refonte.'], ['exemple-pub-tv', 12, false, 'Le spot TV dont tout le monde parle', 'Pourquoi ce film publicitaire a marqué la semaine.']]
+      .map(([sl, d, c, t, r]) => ({ slug: sl, url: 'https://espub.org/actualites/' + sl, date: addDays(today(), -d), coeur: c, titre: t, resume: r, image: '', deja: '' }));
+    if (op === 'list') return L;
+    const a = L.find(x => x.slug === slug); if (!a) throw new Error('Article introuvable.');
+    return { titre: a.titre, accroche: a.resume, resume_court: a.resume, description: a.resume, image_id: '', lien_externe: a.url, mots_cles: 'radar, espub' + (a.coeur ? ', coup de cœur' : ''), date: a.date, coeur: a.coeur };
+  },
   async upload(f) {
     if (f.data.length > 2.5e6) throw new Error('En mode démo, les fichiers sont limités à ~2 Mo (stockés dans le navigateur).');
     const id = uid('m'); localStorage.setItem('espActu.media.' + id, 'data:' + f.mime + ';base64,' + f.data); return { id };
@@ -769,7 +785,7 @@ const API = LIVE ? {
   save: (k, o, e) => remote('save', k, o, e || ''), remove: (k, id) => remote('remove', k, id),
   upload: f => remote('upload', f), suggest: (u, t) => remote('suggest', u, t), publish: w => remote('publish', w || 'all'),
   settings: s => remote('settings', s), display: s => remote('display', s), history: (k, id) => remote('history', k, id),
-  access: (op, email, role) => remote('access', op, email, role)
+  access: (op, email, role) => remote('access', op, email, role), radar: (op, slug, id) => remote('radar', op, slug, id)
 } : Demo;
 
 /* URL d'un média pour l'affichage dans l'outil */
@@ -1194,6 +1210,7 @@ function openItem(id, preset) {
       <div><p class="fi-k">Ce contenu, c’est…</p>
         <div class="fi-fmt" role="radiogroup" aria-label="Format du contenu">${FI_MODES.map(([k, t, d]) => `<label><input type="radio" name="i-mode" value="${k}" ${k === mode ? 'checked' : ''}><span><b>${t}</b>${d}</span></label>`).join('')}</div>
         <p class="hint small" style="margin-top:6px">Seul le format choisi est enregistré : une galerie ou des mini-contenus remplis ailleurs ne sont pas gardés si tu passes à « Une info simple ».</p></div>
+      <section class="fi-card fi-radar" id="i-radar" hidden><div class="fi-rhead"><div><p class="fi-k" style="margin-bottom:4px">Article du Radar mis en avant</p><a id="i-rlink" class="small" target="_blank" rel="noopener"></a></div>${locked ? '' : '<button type="button" class="btn sm" id="i-rbtn">Changer d’article</button>'}</div><div id="i-rlist"></div></section>
       <section class="fi-card"><p class="fi-k" id="i-tlab">Texte</p><div class="grid2">
         <div class="field full"><label for="i-titre">Titre *</label><input id="i-titre" class="inp" required maxlength="120" value="${h(v.titre)}" placeholder="Court, lisible de loin"><span class="count" data-c="i-titre" data-max="70"></span></div>
         <div class="field full"><label for="i-acc">Accroche (affichée sur l’écran)</label><textarea id="i-acc" class="inp" rows="2" style="min-height:64px">${h(v.accroche)}</textarea><span class="count" data-c="i-acc" data-max="200"></span></div>
@@ -1461,6 +1478,42 @@ function openItem(id, preset) {
     $('#i-hbtn', el).onclick = () => showHistory($('#i-hist', el), 'items', v.id, () => { m.close(); render(); openItem(v.id); }, locked);
     $('#cform', el).onsubmit = async e => { e.preventDefault(); const t = $('#c-txt', el).value.trim(); if (!t) return; const c = { id: uid('k'), contenu_id: v.id, auteur: myName(), texte: t, date: isoMin(new Date()) }; if ((await save('comments', c)).ok) { $('#c-txt', el).value = ''; drawComs(); } };
   }
+  // Radar : choisir un autre article de espub.org (le serveur prépare titre, textes et photo ; on relit puis on enregistre).
+  const isRadar = () => { const c = el.querySelector('[name=i-cat]:checked'); return norm(catOf(c ? c.value : v.categorie).id) === 'radar'; };
+  const drawRadar = () => {
+    $('#i-radar', el).hidden = !isRadar();
+    const l = $('#i-link', el).value.trim(), a = $('#i-rlink', el);
+    a.textContent = l ? l.replace(/^https?:\/\/(www\.)?/, '') : 'aucun article';
+    if (l) a.href = l; else a.removeAttribute('href');
+  };
+  const pickRadar = async (x, btn) => {
+    btn.disabled = true; btn.textContent = 'Préparation…';
+    try {
+      const r = await API.radar('pick', x.slug, v.id), set = (sel, val) => { const f = $(sel, el); f.value = val || ''; };
+      const old = $('#i-link', el).value.trim();
+      set('#i-titre', r.titre); set('#i-acc', r.accroche); set('#i-res', r.resume_court); set('#i-desc', r.description); set('#i-link', r.lien_externe); set('#i-tags', r.mots_cles);
+      v.image_id = r.image_id || ''; drawImg();
+      const q = el.querySelector('[name=i-qr][value=OUI]'); if (q) q.checked = true;
+      if (!$('#i-qrl', el).value.trim()) $('#i-qrl', el).value = 'Lire l’article sur espub.org';
+      $('#i-notes', el).value = 'Article changé le ' + fmtD(today()) + ' par ' + myName() + ' : ' + r.lien_externe + (old ? ' (au lieu de ' + old + ')' : '') + '\n' + $('#i-notes', el).value;
+      $('#i-h', el).textContent = r.titre || 'Nouveau contenu';
+      $('#i-rlist', el).innerHTML = ''; counts(); drawRadar(); refresh();
+      toast('Article remplacé' + (r.image_id ? ' avec sa photo' : '') + ' : relis puis enregistre.');
+    } catch (e) { toast('Changement impossible : ' + (e.message || e), true); btn.disabled = false; btn.textContent = 'Choisir'; }
+  };
+  if ($('#i-rbtn', el)) $('#i-rbtn', el).onclick = async () => {
+    const box = $('#i-rlist', el);
+    if (box.innerHTML) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p class="small muted" style="margin-top:10px">Lecture de espub.org…</p>';
+    try {
+      const cur = $('#i-link', el).value.trim(), L = await API.radar('list', '', v.id);
+      if (!L.length) { box.innerHTML = '<p class="small muted" style="margin-top:10px">Aucun article récent sur espub.org.</p>'; return; }
+      box.innerHTML = `<p class="hint small" style="margin:10px 0 6px">Articles des 60 derniers jours, du plus récent au plus ancien. ♥ = « Notre sélection » sur le site.</p><ul class="fi-rl">${L.map((x, k) => `<li class="${x.url === cur ? 'on' : ''}">${x.image ? `<img src="${h(x.image)}" alt="" loading="lazy">` : '<span class="ph"></span>'}<div><b>${x.coeur ? '<span title="Notre sélection" style="color:var(--red)">♥</span> ' : ''}${h(x.titre)}</b><span class="small muted">${h(fmtD(x.date))}${x.deja ? ' · déjà passé : « ' + h(x.deja) + ' »' : ''}</span></div>${x.url === cur ? '<span class="chip">Actuel</span>' : `<button type="button" class="btn sm alt" data-rpick="${k}">Choisir</button>`}</li>`).join('')}</ul>`;
+      $$('[data-rpick]', box).forEach(b => b.onclick = () => pickRadar(L[+b.dataset.rpick], b));
+    } catch (e) { box.innerHTML = `<p class="small" style="color:var(--red);margin-top:10px">${h(e.message || e)}</p>`; }
+  };
+  $$('[name=i-cat]', el).forEach(r => r.addEventListener('change', drawRadar));
+  drawRadar();
   setMode(mode, true);
   drawPv();
   setTimeout(() => $('#i-titre', el).focus(), 50);
