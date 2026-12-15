@@ -102,6 +102,7 @@ const ROUTES = {
   upload:  { role: 'contributeur', fn: (f) => apiUpload_(f) },
   suggest: { role: 'contributeur', fn: (url, title) => apiSuggest_(url, title) },
   history: { role: 'contributeur', fn: (kind, id) => apiHistory_(kind, id) },
+  radar:   { role: 'contributeur', fn: (op, slug, id) => apiRadar_(op, slug, id) },
   remove:  { role: 'editeur',      fn: (kind, id) => apiRemove_(kind, id) },
   publish: { role: 'editeur',      fn: (what) => what === 'flash' ? publishFlash_() : publishAll_(displayName_()) },
   settings:{ role: 'admin',        fn: (s) => apiSettings_(s) },
@@ -610,6 +611,48 @@ function radarArticles_() {
 }
 
 /**
+ * Textes et image d'une fiche Radar à partir d'un article : titre et accroche raccourcis proprement,
+ * image de l'article copiée dans le dossier Drive des médias.
+ */
+function radarFields_(a, id, log) {
+  const cut = (x, max) => { x = String(x || '').trim(); if (x.length <= max) return x; const c = x.slice(0, max), i = c.lastIndexOf('. '); return i > max * 0.5 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, '') + '…'; };
+  let imageId = '';
+  if (a.image) {
+    try {
+      const res = UrlFetchApp.fetch(a.image, { muteHttpExceptions: true, followRedirects: true });
+      const blob = res.getBlob(), type = String(blob.getContentType() || '');
+      if (res.getResponseCode() < 400 && /^image\/(jpeg|png|webp)/.test(type) && blob.getBytes().length < 8 * 1024 * 1024) {
+        const f = mediaFolder_().createFile(blob.setName(id + ' - Radar ESP - ' + a.titre.slice(0, 60) + '.' + type.split('/')[1].replace('jpeg', 'jpg')));
+        f.setDescription('Actu Lyon · image de l’article ' + a.url + ' · récupérée automatiquement le ' + nowLocal_());
+        imageId = f.getId();
+      }
+    } catch (e) { if (log) log.push('Radar : image non récupérée (' + (e.message || e) + ').'); }
+  }
+  return { titre: cut(a.titre, 110), accroche: cut(a.resume, 140), resume_court: cut(a.resume, 220), description: a.resume,
+    image_id: imageId, lien_externe: a.url, mots_cles: 'radar, espub' + (a.coeur ? ', coup de cœur' : ''), date: a.date, coeur: a.coeur };
+}
+
+/**
+ * « Changer d'article » dans la fiche d'un Radar.
+ * list : articles récents de espub.org (60 jours), avec ceux déjà passés dans un autre contenu.
+ * pick : prépare les champs de la fiche pour l'article choisi (rien n'est enregistré : on relit puis on enregistre).
+ */
+function apiRadar_(op, slug, id) {
+  const list = radarArticles_().sort((x, y) => x.date < y.date ? 1 : x.date > y.date ? -1 : 0);
+  if (op === 'list') {
+    const since = ymd_(new Date(Date.now() - 60 * 86400000)), used = {};
+    readTab_(SpreadsheetApp.getActive(), 'items').forEach(r => { if (r.id === id) return; const k = String(r.lien_externe || '').match(/espub\.org\/actualites\/([^\/?#]+)/); if (k) used[k[1]] = r.titre || 1; });
+    return list.filter(x => x.date >= since).slice(0, 30).map(x => Object.assign({}, x, { deja: used[x.slug] ? String(used[x.slug]) : '' }));
+  }
+  if (op === 'pick') {
+    const a = list.find(x => x.slug === slug);
+    if (!a) throw new Error('Article introuvable sur espub.org (retiré du site ?).');
+    return radarFields_(a, String(id || 'radar'), null);
+  }
+  throw new Error('Action Radar inconnue.');
+}
+
+/**
  * Chaque semaine, propose dans « À traiter » une slide « Le radar ESP. de la semaine » (catégorie radar) :
  * l'article avec cœur le plus récent pas encore proposé, sinon le plus récent tout court (14 derniers jours).
  * Le site est relu au plus toutes les 3 heures tant que la slide de la semaine n'existe pas.
@@ -628,25 +671,13 @@ function ensureWeeklyRadar_(log) {
     .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
   const a = list.filter(x => x.coeur)[0] || list[0];
   if (!a) { if (log) log.push('Radar : aucun nouvel article sur espub.org.'); return false; }
-  const cut = (x, max) => { x = String(x || '').trim(); if (x.length <= max) return x; const c = x.slice(0, max), i = c.lastIndexOf('. '); return i > max * 0.5 ? c.slice(0, i + 1) : c.replace(/\s+\S*$/, '') + '…'; };
-  let imageId = '';
-  if (a.image) {
-    try {
-      const res = UrlFetchApp.fetch(a.image, { muteHttpExceptions: true, followRedirects: true });
-      const blob = res.getBlob(), type = String(blob.getContentType() || '');
-      if (res.getResponseCode() < 400 && /^image\/(jpeg|png|webp)/.test(type) && blob.getBytes().length < 8 * 1024 * 1024) {
-        const f = mediaFolder_().createFile(blob.setName(id + ' - Radar ESP - ' + a.titre.slice(0, 60) + '.' + type.split('/')[1].replace('jpeg', 'jpg')));
-        f.setDescription('Actu Lyon · image de l’article ' + a.url + ' · récupérée automatiquement le ' + nowLocal_());
-        imageId = f.getId();
-      }
-    } catch (e) { if (log) log.push('Radar : image non récupérée (' + (e.message || e) + ').'); }
-  }
+  const fx = radarFields_(a, id, log);
   const obj = {
-    id: id, titre: cut(a.titre, 110), accroche: cut(a.resume, 140), resume_court: cut(a.resume, 220), description: a.resume,
-    categorie: 'radar', statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', image_id: imageId,
+    id: id, titre: fx.titre, accroche: fx.accroche, resume_court: fx.resume_court, description: fx.description,
+    categorie: 'radar', statut: 'À traiter', priorite: 'Normale', support: 'NEWS + TV', image_id: fx.image_id,
     source: 'Le Radar ESP (espub.org)', lien_externe: a.url,
     date_creation: today, date_publication: today, date_expiration: ymd_(sunday),
-    mots_cles: 'radar, espub' + (a.coeur ? ', coup de cœur' : ''), archive: 'NON',
+    mots_cles: fx.mots_cles, archive: 'NON',
     qr_tv: 'OUI', legende_qr: 'Lire l’article sur espub.org', filtre_photo: 'NON', photo_entiere: 'NON',
     format_tv: 'Magazine', // mise en page proposée d'abord pour le Radar (modifiable dans la fiche ou la boucle)
     notes_internes: 'Proposé automatiquement depuis le Radar de l’ESP (article du ' + a.date + (a.coeur ? ', marqué d’un cœur' : ', aucun article avec cœur disponible') + ') : ' + a.url +
