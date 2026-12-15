@@ -70,6 +70,8 @@ Chaque proposition arrive avec une **photo libre de droits** déjà rangée dans
 
 ## 5. Remplir la fiche d'un contenu
 
+La fiche s'ouvre en grand. En haut, un bandeau reste visible : le titre, le statut en frise (clique sur une étape pour le changer), les dates, le responsable, le support, la priorité, et les boutons Brouillon et Enregistrer (« ⋯ » pour dupliquer, archiver ou supprimer). On commence par choisir ce qu'est le contenu : **une info simple** (un texte, une photo), **une galerie** ou **2 ou 3 mini-contenus**. La fiche n'affiche alors que ce qui sert à ce format, et seul le format choisi est enregistré. Les sections moins utilisées (lien et QR code, texte pour le magazine, notes) sont repliées : clique sur leur titre pour les ouvrir.
+
 **Raccourci : générer depuis un lien.** En haut de la fiche, colle le lien d'un événement, d'un article ou d'un concours (et un titre si tu veux), puis « Générer le contenu ». L'outil lit la page et préremplit le titre, l'accroche, le résumé, la description, la source, le lien et son QR code, la catégorie, les dates de l'événement quand la page les donne, et la photo de partage de la page (copiée dans Drive). Les champs déjà remplis ne sont pas écrasés. Relis toujours avant d'enregistrer : raccourcis l'accroche si besoin, et remplace la photo si ce n'est pas un visuel qu'on peut reprendre. Instagram, LinkedIn et les pages privées ne se laissent pas lire : on remplit alors la fiche à la main.
 
 - **Titre** court (70 caractères conseillés) et **accroche** d'une phrase : c'est ce qui s'affiche, lu de loin. Dans le magazine, l'accroche devient le chapô (en gras sous le titre).
@@ -91,12 +93,12 @@ Chaque proposition arrive avec une **photo libre de droits** déjà rangée dans
 - **Galerie** : ajoute photos et vidéos (MP4/WebM, 20 Mo max., sans le son), avec une légende chacune (projet, nom, promo). Elles défilent : 5 s par photo, une vidéo jusqu'à sa fin. Ordre réglable avec ▲▼.
 - **Mini-contenus** : 2 ou 3 blocs dans le même contenu (titre, phrase courte, photo, lien facultatif), par exemple « 3 comptes Instagram pub à suivre ». À l'écran, le titre du contenu s'affiche en haut, sans cadre, et les blocs côte à côte, chacun avec son QR code s'il a un lien ; les noms sont alignés et de même taille. Ce contenu a toujours son propre écran. La photo de chaque bloc s’affiche toujours entière (une affiche de film n’est pas coupée), sur un fond flou de la même image. Limites : 40 caractères pour le titre, 120 pour la phrase ; un compteur passe au rouge et l’enregistrement est refusé tant que ça dépasse. Un seul bloc rempli est refusé, et on choisit entre galerie et mini-contenus. Chaque bloc a aussi sa **nature** et son **où le trouver** (ex. Film · Netflix, Podcast · Spotify, Livre · Médiathèque), affichés au-dessus de son nom sur la TV et sur l'écran cafétéria.
 - **Notes internes** et **commentaires** : jamais affichés, ni à l'écran ni dans le magazine.
-- **Aperçu TV** : montre le contenu tel qu'il apparaîtra à l'écran, sans le publier.
+- **Aperçu en direct** : le panneau noir à droite de la fiche montre le contenu pendant que tu l'écris, au choix sur l'écran TV, l'écran cafétéria ou dans le magazine (« Agrandir » l'ouvre en grand). Dessous : la mise en page (seules celles qui vont avec le format sont proposées), le filtre et le cadrage des photos, puis la check-list « Prêt à passer à l'écran ? », qui dit ce qui manque (titre trop long, pas de date d'expiration, mini-contenu sans lien…). Rien n'est publié.
 - **Enregistrer en brouillon** : pour un contenu pas fini. Il passe au statut Brouillon (titre « Sans titre » s'il est vide) et n'est diffusé nulle part.
 
 Archiver retire un contenu de l'écran en le gardant ; Supprimer est définitif.
 
-**Historique** : en bas de la fiche, « Voir les versions » liste chaque enregistrement. Pour chacun, tu vois qui l'a fait, quand, et ce qui a changé. « Revenir à cette version » restaure une version ancienne ; la version actuelle reste dans l'historique. Tout est aussi conservé dans l'onglet « Historique » du Google Sheet, y compris les contenus supprimés.
+**Échanges et historique** : deux onglets du panneau de droite. « Échanges » pour les commentaires ; dans « Historique », « Voir les versions » liste chaque enregistrement. Pour chacun, tu vois qui l'a fait, quand, et ce qui a changé. « Revenir à cette version » restaure une version ancienne ; la version actuelle reste dans l'historique. Tout est aussi conservé dans l'onglet « Historique » du Google Sheet, y compris les contenus supprimés.
 
 ---
 
@@ -142,6 +144,7 @@ Chaque semaine, le script propose en « À traiter » un article du Radar de l'E
 
 - À l'écran : la pastille « Le radar ESP. de la semaine », le titre de l'article en grand, le résumé, le QR code et la photo. Il est proposé en mise en page **Magazine** ; tu peux en choisir une autre dans la fiche ou dans Diffusion TV → Écrans de la boucle.
 - Pour la diffuser : relis-la, puis passe-la en **Programmé**.
+- **Changer d'article** : si l'article proposé ne convient pas, ouvre la fiche du Radar. En haut, le bloc « Article du Radar mis en avant » montre l'article actuel ; « Changer d'article » liste les articles de espub.org des 60 derniers jours (♥ = « Notre sélection », « déjà passé » = déjà utilisé dans un autre contenu). « Choisir » remplace le titre, l'accroche, les textes, le lien, le QR code et la photo par ceux de l'article choisi, et note le changement dans les notes internes. Relis, puis enregistre : rien n'est modifié avant.
 - Pour ne pas l'afficher : **Archiver**. Une suppression la ferait recréer (avec un autre article).
 
 ---
