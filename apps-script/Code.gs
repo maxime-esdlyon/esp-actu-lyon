@@ -47,7 +47,7 @@ const TABS = {
 const COLUMNS = {
   items: ['id', 'titre', 'accroche', 'resume_court', 'description', 'categorie', 'statut', 'priorite', 'support', 'image_id', 'source', 'lien_externe',
     'date_creation', 'date_publication', 'date_expiration', 'mots_cles', 'responsable', 'notes_internes', 'archive', 'semaine', 'edition_id', 'ordre',
-    'modifie_le', 'modifie_par', 'date_evenement', 'rubrique_campus', 'format_tv', 'qr_tv', 'filtre_photo', 'galerie', 'photo_entiere', 'legende_qr', 'groupe_tv', 'blocs'],
+    'modifie_le', 'modifie_par', 'date_evenement', 'rubrique_campus', 'format_tv', 'qr_tv', 'filtre_photo', 'galerie', 'photo_entiere', 'legende_qr', 'groupe_tv', 'blocs', 'nature', 'ou_trouver'],
   editions: ['id', 'titre', 'numero_semaine', 'date_debut', 'date_fin', 'texte_editorial', 'contenu_une_id', 'statut', 'contenus_ordonnes', 'cree_le', 'publie_le', 'modifie_le', 'modifie_par', 'magazine'],
   comments: ['id', 'contenu_id', 'auteur', 'texte', 'date'],
   tempsForts: ['id', 'titre', 'date_debut', 'date_fin', 'couleur', 'note', 'modifie_par', 'afficher_tv', 'modifie_le'],
@@ -1033,7 +1033,7 @@ function buildPublic(db, opt) {
   }).filter(g => g.src);
   const blk = c => { let a = []; try { a = JSON.parse(String(c || '[]')); } catch (e) { a = []; }
     return (Array.isArray(a) ? a : []).filter(b => b && String(b.t || '').trim()).slice(0, 3)
-      .map(b => ({ title: String(b.t).trim(), text: String(b.x || ''), image: src(b.img, 'image'), link: String(b.l || '').trim() })); };
+      .map(b => ({ title: String(b.t).trim(), text: String(b.x || ''), image: src(b.img, 'image'), link: String(b.l || '').trim(), kind: String(b.n || '').trim(), where: String(b.o || '').trim() })); };
   // Ordre défini par l'édition en cours (Publiée ou Programmée, dates couvrant aujourd'hui)
   const order = {};
   (db.editions || []).filter(e => ['publiee', 'programmee'].indexOf(N(e.statut)) >= 0 && (!e.date_debut || e.date_debut <= td) && (!e.date_fin || e.date_fin >= td))
@@ -1047,7 +1047,7 @@ function buildPublic(db, opt) {
       const o = {
         id: r.id, title: r.titre || '', chapo: r.accroche || '', resume: r.resume_court || '', cat: c,
         prio: r.priorite || 'Normale', format: fmt(r.format_tv), qr: Y(r.qr_tv) && !!r.lien_externe, link: r.lien_externe || '',
-        qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere),
+        qrLabel: r.legende_qr || '', filter: Y(r.filtre_photo), fit: Y(r.photo_entiere), kind: r.nature || '', where: r.ou_trouver || '',
         image: src(r.image_id, 'image'), gallery: gal(r.galerie), blocks: blk(r.blocs),
         pub: only ? '' : (r.date_publication || ''), exp: only ? '' : (r.date_expiration || ''), evt: r.date_evenement || '',
         order: (r.id in order) ? String(order[r.id]) : String(r.ordre || ''),
