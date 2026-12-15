@@ -258,6 +258,92 @@ main{padding-bottom:80px;min-height:70vh}
 .mbody h2{font-family:var(--f-display);font-weight:700;font-size:30px;line-height:1.05;margin:6px 46px 4px 0}
 /* Magazine : réglages à gauche, aperçu à droite */
 .sheet.wide{width:min(1500px,100%)}
+/* Fiche contenu : bandeau, formulaire selon le format, panneau d'aperçu en direct */
+.sheet.fiche{width:min(1480px,100%)}
+.sheet.fiche .mbody{padding:0 24px 30px}
+.sheet.fiche .mx{position:fixed;z-index:6}
+.fiche [hidden]{display:none!important}
+.fi-band{position:sticky;top:0;z-index:4;background:var(--paper);padding:18px 0 12px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.fi-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.sheet.fiche .mbody h2{margin-right:0;font-size:28px}
+.fi-acts{display:flex;gap:8px;align-items:center;margin-right:48px;flex:none}
+.fi-more{position:relative}
+.fi-more summary{list-style:none;cursor:pointer}
+.fi-more summary::-webkit-details-marker{display:none}
+.fi-more>div{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;box-shadow:var(--sh);z-index:5;min-width:170px}
+.fi-line{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fi-st{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.fi-st button{border:0;background:var(--soft);border-radius:99px;padding:5px 12px;font:inherit;font-weight:600;font-size:12.5px;color:var(--ink);cursor:pointer}
+.fi-st button[aria-pressed=true]{background:var(--c);color:var(--t);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ink)}
+.fi-st button:disabled{opacity:.45;cursor:default}
+.fi-st button[aria-pressed=true]:disabled{opacity:1}
+.fi-chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.fi-chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:0;border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
+.fi-chip span{color:var(--mute);font-weight:500}
+.fi-chip input,.fi-chip select{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);padding:0;outline-offset:3px}
+.fi-chip input{width:100px}
+.fi-grid{display:grid;grid-template-columns:minmax(0,1fr) 500px;gap:20px;align-items:start}
+.fi-form{display:grid;gap:12px;min-width:0}
+.fi-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.fi-k{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+details.fi-card>summary{margin:0;cursor:pointer;list-style:none;display:flex;align-items:center}
+details.fi-card>summary::-webkit-details-marker{display:none}
+details.fi-card>summary::after{content:'▾';margin-left:8px;font-size:13px}
+details.fi-card[open]>summary::after{content:'▴'}
+.fi-sum{text-transform:none;letter-spacing:0;font-weight:500;font-size:12.5px;margin-left:auto}
+.fi-gen{margin-top:0}
+.fi-gen summary{cursor:pointer}
+.fi-fmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fi-fmt label{cursor:pointer;position:relative}
+.fi-fmt input{position:absolute;opacity:0}
+.fi-fmt span{display:block;height:100%;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;font-size:12.5px;color:var(--mute);line-height:1.35}
+.fi-fmt b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.fi-fmt input:checked+span{border:2px solid var(--ink);background:var(--soft);padding:9px 11px}
+.fi-fmt input:focus-visible+span{outline:3px solid var(--lav);outline-offset:2px}
+.fi-add{border:1.5px dashed var(--line);border-radius:12px;padding:10px;width:100%;background:none;font:inherit;font-weight:600;color:var(--mute);margin-top:10px;cursor:pointer}
+.fi-side{position:sticky;top:var(--fi-top,150px);max-height:calc(100vh - var(--fi-top,150px) - 16px);overflow:auto;background:var(--ink);color:var(--paper);border-radius:20px;padding:14px 18px 18px;display:grid;gap:12px}
+.fi-tabs{display:flex;gap:16px;border-bottom:1px solid #333;padding-bottom:8px}
+.fi-tabs button{border:0;background:none;color:#999;font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;padding:0}
+.fi-tabs button[aria-selected=true]{color:var(--yellow)}
+.fi-side [data-fpane]{display:grid;gap:12px}
+.fi-pvbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fi-side .seg{background:#2a2a2a}
+.fi-side .seg button{color:#aaa}
+.fi-side .seg button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
+.fi-big{border:1px solid #555;background:none;color:#ddd;border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.fi-tv{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.fi-tv iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.fi-ptw{display:flex;justify-content:center;background:#1d1d1d;border-radius:12px;padding:10px}
+.mz-frame.fi-mag{height:440px;border:0;border-radius:12px;position:relative;width:100%}
+.fi-mag iframe{position:absolute;left:0;top:0}
+.fi-side{grid-template-columns:minmax(0,1fr)}
+.fi-side [data-fpane]{min-width:0}
+.fi-tvset,.fi-chk{background:#1d1d1d;border-radius:14px;padding:12px 14px;display:grid;gap:10px}
+.fi-side .fi-k{color:#bbb;margin:0}
+.fi-lays{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.fi-lays button{border:0;background:none;color:#bbb;font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0;display:grid;gap:3px;text-align:center}
+.fi-lays svg{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;border:2px solid #444;background:#2a2a2a;color:var(--cat)}
+.fi-lays button[aria-pressed=true]{color:var(--yellow)}
+.fi-lays button[aria-pressed=true] svg{border-color:var(--yellow)}
+.fi-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi-two .lab{display:block;font-size:12px;color:#bbb;margin-bottom:4px;font-weight:600}
+.fi-chk ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fi-chk li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35}
+.fi-chk i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.fi-chk .ok i{background:#2f8a55;color:#fff}
+.fi-chk .ko i{background:var(--yellow);color:var(--ink)}
+.fi-chk .info i{background:#555;color:#fff}
+.fi-side .coms li{color:var(--ink)}
+.fi-side .opts span{color:var(--ink);padding:5px 12px}
+.fi-side .opts input:checked+span{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.fi-gen{padding:10px 16px}
+.fi-gen summary{display:flex;gap:8px;align-items:center;list-style:none}
+.fi-gen summary::-webkit-details-marker{display:none}
+.fi-gen summary::before{content:"+";font-weight:700}
+.fi-gen[open] summary::before{content:"–"}
+.fi-gen summary b{display:inline;margin:0}
+.fi-form .hint{color:var(--mute);font-size:12px}
+@media (max-width:1000px){.fi-grid{grid-template-columns:minmax(0,1fr)}.fi-two{grid-template-columns:1fr}.blocs-ed li{grid-template-columns:70px minmax(0,1fr)}.blocs-ed .th{width:70px;height:70px}.fi-side{position:static;max-height:none}.fi-fmt{grid-template-columns:1fr}.fi-chips{margin-left:0}.fi-top{flex-wrap:wrap}.fi-band{position:static}.fi-acts{margin-right:0}.sheet.fiche .mbody{padding:0 16px 24px}.sheet.fiche .mbody h2{margin-right:46px}}
 .mz-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:start}
 .mz-prev{position:sticky;top:0}
 .mz-frame{height:calc(100vh - 110px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#FBFAF6}
@@ -1049,6 +1135,22 @@ function modal(html, narrow) {
 const opt = (list, v) => list.map(x => `<option ${x === v ? 'selected' : ''}>${h(x)}</option>`).join('');
 const radios = (name, list, v) => `<div class="opts">${list.map(([val, lab]) => `<label><input type="radio" name="${name}" value="${h(val)}" ${val === v ? 'checked' : ''}><span>${h(lab)}</span></label>`).join('')}</div>`;
 
+// Fiche contenu : bandeau (statut, dates, responsable…), formulaire qui s'adapte au format
+// (info simple, galerie, 2 ou 3 mini-contenus) et panneau d'aperçu en direct avec check-list.
+const FI_MODES = [['simple', 'Une info simple', 'Un texte, une photo. Le cas le plus courant.'], ['gal', 'Une galerie', 'Plusieurs photos ou vidéos qui défilent.'], ['blocs', '2 ou 3 mini-contenus', 'Films, podcasts, livres, comptes… côte à côte.']];
+const FI_LAYS = { simple: [['', 'Normale'], ['Plein écran', 'Plein écran'], ['Magazine', 'Magazine'], ['Dégradé', 'Dégradé'], ['Bandeau', 'Bandeau'], ['Affiche', 'Affiche']], blocs: [['', 'Normale'], ['Cartes', 'Cartes'], ['Affiche', 'Affiche']] };
+// Petits schémas des mises en page (couleur de la catégorie = currentColor, photo = gris).
+const FI_SVG = {
+  simple: { '': '<rect x="2" y="2" width="30" height="32" rx="2" fill="currentColor"/><rect x="34" y="2" width="28" height="32" rx="2" fill="#9a968c"/>',
+    'Plein écran': '<rect x="2" y="2" width="60" height="32" rx="2" fill="#9a968c"/><rect x="6" y="24" width="26" height="5" fill="#fff"/>',
+    'Magazine': '<rect x="2" y="2" width="30" height="32" rx="2" fill="#9a968c"/><rect x="34" y="2" width="28" height="32" rx="2" fill="#F3F0E7"/><rect x="37" y="8" width="20" height="4" fill="currentColor"/>',
+    'Dégradé': '<rect x="2" y="2" width="60" height="32" rx="2" fill="#9a968c"/><rect x="2" y="18" width="60" height="16" fill="#0E0E0E" opacity=".55"/><rect x="6" y="25" width="30" height="4" fill="#fff"/>',
+    'Bandeau': '<rect x="2" y="2" width="60" height="20" rx="2" fill="#9a968c"/><rect x="2" y="23" width="60" height="11" rx="2" fill="currentColor"/>',
+    'Affiche': '<rect x="2" y="2" width="60" height="32" rx="2" fill="currentColor"/><rect x="6" y="9" width="26" height="5" fill="#fff"/><circle cx="48" cy="18" r="10" fill="#9a968c" stroke="#fff" stroke-width="1.5"/>' },
+  blocs: { '': '<rect x="2" y="2" width="60" height="9" rx="2" fill="currentColor"/><rect x="2" y="13" width="19" height="21" rx="2" fill="#9a968c"/><rect x="23" y="13" width="19" height="21" rx="2" fill="#9a968c"/><rect x="44" y="13" width="18" height="21" rx="2" fill="#9a968c"/>',
+    'Cartes': '<rect x="2" y="2" width="20" height="32" rx="2" fill="currentColor"/><rect x="24" y="2" width="12" height="32" rx="2" fill="#fff"/><rect x="38" y="2" width="12" height="32" rx="2" fill="#fff"/><rect x="52" y="2" width="10" height="32" rx="2" fill="#fff"/>',
+    'Affiche': '<rect x="2" y="2" width="60" height="32" rx="2" fill="currentColor"/><circle cx="16" cy="23" r="7" fill="#9a968c" stroke="#fff"/><circle cx="32" cy="23" r="7" fill="#9a968c" stroke="#fff"/><circle cx="48" cy="23" r="7" fill="#9a968c" stroke="#fff"/><rect x="10" y="5" width="44" height="5" fill="#fff"/>' }
+};
 function openItem(id, preset) {
   const isNew = !id;
   const base = id ? itemById(id) : null;
@@ -1063,103 +1165,226 @@ function openItem(id, preset) {
   const stList = isContrib() ? ['Brouillon', 'À traiter'] : STATUTS;
   if (v.statut && !STATUTS.includes(v.statut) && !locked) v.statut = stOf(v.statut);
   const coms = () => S.db.comments.filter(c => c.contenu_id === v.id).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  // Format du contenu : déduit de ce qui est rempli. Une info « Seule » ou « Groupée » garde ce réglage tant qu'on ne choisit pas une autre mise en page.
+  let mode = gal.length ? 'gal' : blocs.some(b => b.t.trim()) ? 'blocs' : 'simple';
+  let fmtSel = (fmtv === 'Seule' || fmtv === 'Groupée') ? v.format_tv : fmtv || '';
+  let nBl = Math.max(2, blocs.filter(b => b.t.trim()).length);
+  let pvMode = 'tv';
+  const st0 = stOf(v.statut);
   const m = modal(`
-    <p class="kicker">${isNew ? 'Nouveau contenu' : 'Fiche contenu'}${base && base.modifie_par ? ` · modifié par ${h(base.modifie_par)} le ${h(fmtDT(base.modifie_le))}` : ''}</p>
-    <h2 id="i-h">${h(v.titre || 'Nouveau contenu')}</h2>
-    ${locked ? '<p class="lock">Ce contenu est en cours de traitement par l’équipe éditoriale : tu peux le consulter et le commenter.</p>' : ''}
-    <form id="iform" autocomplete="off">
-      ${locked ? '' : `<div class="gen"><div><b>Générer depuis un lien</b><span class="hint">Colle le lien d’un événement, d’un article ou d’un concours (et un titre si tu veux) : l’outil lit la page et préremplit la fiche avec le titre, le texte, la photo et les dates. Tu relis avant d’enregistrer.</span></div><div class="gen-row"><input type="url" id="g-url" class="inp" placeholder="https://…" value="${h(isNew ? '' : (v.lien_externe || ''))}" aria-label="Lien à partir duquel générer le contenu"><input id="g-tit" class="inp" placeholder="Titre (facultatif)" aria-label="Titre (facultatif)"><button type="button" class="btn sm" id="g-go">Générer le contenu</button></div></div>`}
-      <div class="grid2" style="margin-top:16px">
+    <div class="fi-band">
+      <div class="fi-top"><div style="min-width:0"><p class="kicker">${isNew ? 'Nouveau contenu' : 'Fiche contenu'}${base && base.modifie_par ? ` · modifié par ${h(base.modifie_par)} le ${h(fmtDT(base.modifie_le))}` : ''}</p>
+        <h2 id="i-h">${h(v.titre || 'Nouveau contenu')}</h2></div>
+        <div class="fi-acts">${locked ? '' : '<button class="btn alt" type="button" id="i-draft" title="Contenu pas fini : statut Brouillon, rien n’est affiché à l’écran">Brouillon</button><button class="btn" type="submit" form="iform">Enregistrer</button>'}
+          ${isNew ? '' : `<details class="fi-more"><summary class="btn alt" aria-label="Autres actions">⋯</summary><div><button class="btn sm alt" type="button" id="i-dup">Dupliquer</button><button class="btn sm alt ed-only" type="button" id="i-arc">${yes(v.archive) ? 'Désarchiver' : 'Archiver'}</button><button class="btn sm dgr ed-only" type="button" id="i-del">Supprimer</button></div></details>`}</div></div>
+      <div class="fi-line">
+        <div class="fi-st" role="group" aria-label="Statut">${STATUTS.map((s, k) => `${k ? '<span aria-hidden="true">→</span>' : ''}<button type="button" data-fst="${h(s)}" aria-pressed="${s === st0}" style="--c:${ST_COL[s]};--t:${ptOn(ST_COL[s])}" ${locked || !stList.includes(s) ? 'disabled' : ''}>${h(s)}</button>`).join('')}<input type="hidden" id="i-st" value="${h(st0)}"></div>
+        <div class="fi-chips">
+          <button type="button" class="fi-chip" id="i-dchip" title="Voir les dates"></button>
+          <label class="fi-chip"><span>Resp.</span><input id="i-resp" list="team-l" value="${h(v.responsable)}" placeholder="personne" aria-label="Responsable"><datalist id="team-l">${team.map(n => `<option value="${h(n)}">`).join('')}</datalist></label>
+          <label class="fi-chip"><span>Support</span><select id="i-sup" aria-label="Support">${opt(SUPPORTS, SUPPORTS.find(s => norm(s) === norm(v.support)) || 'NEWS + TV')}</select></label>
+          <label class="fi-chip"><span>Priorité</span><select id="i-prio" aria-label="Priorité">${opt(PRIOS, v.priorite)}</select></label>
+        </div>
+      </div>
+      ${locked ? '<p class="lock">Ce contenu est en cours de traitement par l’équipe éditoriale : tu peux le consulter et le commenter.</p>' : isContrib() ? '<p class="hint small" style="margin-top:6px">Un·e éditeur·rice fera avancer le contenu.</p>' : ''}
+    </div>
+    <div class="fi-grid">
+    <form id="iform" class="fi-form" autocomplete="off">
+      ${locked ? '' : `<details class="gen fi-gen" ${isNew ? 'open' : ''}><summary><b>Générer depuis un lien</b></summary><span class="hint">Colle le lien d’un événement, d’un article ou d’un concours (et un titre si tu veux) : l’outil lit la page et préremplit la fiche avec le titre, le texte, la photo et les dates. Tu relis avant d’enregistrer.</span><div class="gen-row"><input type="url" id="g-url" class="inp" placeholder="https://…" value="${h(isNew ? '' : (v.lien_externe || ''))}" aria-label="Lien à partir duquel générer le contenu"><input id="g-tit" class="inp" placeholder="Titre (facultatif)" aria-label="Titre (facultatif)"><button type="button" class="btn sm" id="g-go">Générer le contenu</button></div></details>`}
+      <div><p class="fi-k">Ce contenu, c’est…</p>
+        <div class="fi-fmt" role="radiogroup" aria-label="Format du contenu">${FI_MODES.map(([k, t, d]) => `<label><input type="radio" name="i-mode" value="${k}" ${k === mode ? 'checked' : ''}><span><b>${t}</b>${d}</span></label>`).join('')}</div>
+        <p class="hint small" style="margin-top:6px">Seul le format choisi est enregistré : une galerie ou des mini-contenus remplis ailleurs ne sont pas gardés si tu passes à « Une info simple ».</p></div>
+      <section class="fi-card"><p class="fi-k" id="i-tlab">Texte</p><div class="grid2">
         <div class="field full"><label for="i-titre">Titre *</label><input id="i-titre" class="inp" required maxlength="120" value="${h(v.titre)}" placeholder="Court, lisible de loin"><span class="count" data-c="i-titre" data-max="70"></span></div>
         <div class="field full"><label for="i-acc">Accroche (affichée sur l’écran)</label><textarea id="i-acc" class="inp" rows="2" style="min-height:64px">${h(v.accroche)}</textarea><span class="count" data-c="i-acc" data-max="200"></span></div>
-        <div class="field"><label for="i-nat">Nature <span class="hint">(film, podcast, livre…)</span></label><input id="i-nat" class="inp" list="nat-l" maxlength="30" value="${h(v.nature)}" placeholder="Film, documentaire, podcast…"></div>
-        <div class="field"><label for="i-ou">Où le trouver</label><input id="i-ou" class="inp" maxlength="40" value="${h(v.ou_trouver)}" placeholder="Netflix, Spotify, médiathèque…"></div>
+        <div class="field"><label for="i-nat">Nature <span class="hint">(facultatif : film, podcast, livre…)</span></label><input id="i-nat" class="inp" list="nat-l" maxlength="30" value="${h(v.nature)}" placeholder="Film, documentaire, podcast…"></div>
+        <div class="field"><label for="i-ou">Où le trouver <span class="hint">(facultatif)</span></label><input id="i-ou" class="inp" maxlength="40" value="${h(v.ou_trouver)}" placeholder="Netflix, Spotify, médiathèque…"></div>
         <datalist id="nat-l">${NATURES.map(n => `<option value="${h(n)}">`).join('')}</datalist>
-        <div class="field full"><label for="i-res">Résumé court</label><input id="i-res" class="inp" value="${h(v.resume_court)}"></div>
-        <div class="field full"><label for="i-desc">Description <span class="hint">(pour l’horoscope : une ligne par signe « Bélier : texte »)</span></label><textarea id="i-desc" class="inp" rows="4">${h(v.description)}</textarea></div>
-        <div class="field full"><span class="lab">Catégorie</span><div class="catpick">${cats().filter(c => c.id !== 'horoscope' || catOf(v.categorie).id === 'horoscope').map(c => `<label><input type="radio" name="i-cat" value="${h(c.id)}" ${catOf(v.categorie).id === c.id ? 'checked' : ''}><span><b><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</b>${c.description ? `<small>${h(c.description)}</small>` : ''}</span></label>`).join('')}</div></div>
-        <div class="field"><label for="i-st">Statut</label><select id="i-st" class="inp" ${locked ? 'disabled' : ''}>${opt(locked ? [stOf(v.statut)] : stList, stOf(v.statut))}</select>${isContrib() && !locked ? '<span class="hint">Un·e éditeur·rice fera avancer le contenu.</span>' : ''}</div>
-        <div class="field"><label for="i-prio">Priorité</label><select id="i-prio" class="inp">${opt(PRIOS, v.priorite)}</select></div>
-        <div class="field"><label for="i-sup">Support</label><select id="i-sup" class="inp">${opt(SUPPORTS, SUPPORTS.find(s => norm(s) === norm(v.support)) || 'NEWS + TV')}</select></div>
-        <div class="field"><label for="i-resp">Responsable</label><input id="i-resp" class="inp" list="team-l" value="${h(v.responsable)}"><datalist id="team-l">${team.map(n => `<option value="${h(n)}">`).join('')}</datalist></div>
-        <div class="field"><label for="i-tags">Mots-clés</label><input id="i-tags" class="inp" value="${h(v.mots_cles)}" placeholder="séparés par des virgules"></div>
-      </div>
-      <fieldset><legend>Programmation</legend><div class="grid3">
+      </div></section>
+      <section class="fi-card"><p class="fi-k">Catégorie</p><div class="catpick">${cats().filter(c => c.id !== 'horoscope' || catOf(v.categorie).id === 'horoscope').map(c => `<label><input type="radio" name="i-cat" value="${h(c.id)}" ${catOf(v.categorie).id === c.id ? 'checked' : ''}><span><b><i style="background:${h(c.couleur)}"></i>${h(c.libelle)}</b>${c.description ? `<small>${h(c.description)}</small>` : ''}</span></label>`).join('')}</div></section>
+      <section class="fi-card" data-for="gal"><p class="fi-k">Galerie</p>
+        <p class="hint small">Photos et vidéos (MP4/WebM, 20 Mo max., lues sans le son) qui défilent avec leur légende : 5 s par photo, une vidéo jusqu’à sa fin. La galerie a toujours son propre écran.</p>
+        <ul class="gal" id="i-gal"></ul>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm alt">+ Photos<input type="file" id="i-gphoto" accept="image/*" multiple hidden></label><label class="btn sm alt">+ Vidéo<input type="file" id="i-gvideo" accept="video/mp4,video/webm" hidden></label></div>
+      </section>
+      <section class="fi-card" data-for="blocs"><p class="fi-k">Mini-contenus</p>
+        <p class="hint small">Le titre et l’accroche s’affichent en bandeau, les mini-contenus côte à côte en dessous, chacun avec sa photo et un QR code si tu mets un lien. Pour un film, un podcast ou un livre, précise sa nature et où le trouver : ils s’affichent au-dessus du nom.</p>
+        <ul class="blocs-ed" id="i-blocs"></ul>
+        <button type="button" class="fi-add" id="i-b3">+ Ajouter un 3e mini-contenu</button>
+      </section>
+      <details class="fi-card fi-fold" id="i-phsec"><summary class="fi-k" id="i-phlab">Photo</summary>
+        <div class="media-ed" style="margin-top:10px"><div id="i-img"></div><div style="display:grid;gap:6px"><label class="btn sm alt">Choisir une photo<input type="file" id="i-file" accept="image/*" hidden></label><button type="button" class="btn sm alt" id="i-noimg">Retirer</button><span class="hint">Réduite à 1600 px. Sans photo, une illustration aux couleurs de la catégorie est générée.</span></div></div>
+      </details>
+      <section class="fi-card" id="i-prog"><p class="fi-k">Programmation</p><div class="grid3">
         <div class="field"><label for="i-pub">Publication (à partir du)</label><input type="date" id="i-pub" class="inp" value="${h(v.date_publication)}"></div>
         <div class="field"><label for="i-exp">Expiration (jusqu’au)</label><input type="date" id="i-exp" class="inp" value="${h(v.date_expiration)}"></div>
         <div class="field"><label for="i-evt">Date de l’événement</label><input type="date" id="i-evt" class="inp" value="${h(v.date_evenement)}"><span class="hint">Affichée en bas de l’écran de l’info.</span></div>
-      </div><p class="hint small" style="margin-top:8px">L’écran affiche le contenu entre ces dates s’il est « Programmé » ou « Publié ». Pense à une date d’expiration pour un événement.</p></fieldset>
-      <fieldset><legend>Écran TV</legend><div class="grid2">
-        <div class="field full"><span class="lab">Mise en page sur l’écran</span>${radios('i-fmt', [['', 'Normale'], ['Plein écran', 'Photo plein écran']].concat(FICHE_LAYS), ['Plein écran'].concat(FICHE_LAYS.map(x => x[0])).includes(fmtv) ? fmtv : '')}<span class="hint">Normale : carte de couleur à gauche, photo à droite. Magazine : photo à gauche, page claire à droite. Plein écran dégradé : photo sur tout l’écran, titre en blanc. Bandeau : photo en haut, bande de couleur en bas. Affiche : fond de couleur, grand titre, photo ronde. Pour un contenu à 2 ou 3 mini-contenus : Normale (tuiles photo), Cartes (titre à gauche, une carte par mini-contenu) ou Affiche (fond de couleur, photos rondes) ; les autres choix ne s’y appliquent pas. Le bouton « Aperçu » montre le résultat. Pour mettre 2 ou 3 infos ensemble, va dans Diffusion TV, « Réunir avec… » (la mise en page ne s’applique qu’à une info seule). Une galerie a toujours son propre écran.</span></div>
-        <div class="field"><span class="lab">Filtre coloré ESP sur la photo</span>${radios('i-fil', [['NON', 'Non (couleurs d’origine)'], ['OUI', 'Oui']], yes(v.filtre_photo) ? 'OUI' : 'NON')}</div>
-        <div class="field"><span class="lab">Cadrage</span>${radios('i-fit', [['NON', 'Recadrée (remplit le cadre)'], ['OUI', 'Photo entière']], yes(v.photo_entiere) ? 'OUI' : 'NON')}</div>
-        <div class="field full"><span class="lab">Photo principale</span><div class="media-ed"><div id="i-img"></div><div style="display:grid;gap:6px"><label class="btn sm alt">Choisir une photo<input type="file" id="i-file" accept="image/*" hidden></label><button type="button" class="btn sm alt" id="i-noimg">Retirer</button><span class="hint">Réduite à 1600 px. Sans photo, une illustration aux couleurs de la catégorie est générée.</span></div></div></div>
-      </div></fieldset>
-      <fieldset><legend>QR code &amp; lien</legend><div class="grid2">
+      </div><p class="hint small" style="margin-top:8px">L’écran affiche le contenu entre ces dates s’il est « Programmé » ou « Publié ». Pense à une date d’expiration pour un événement.</p></section>
+      <details class="fi-card fi-fold" id="i-qrsec"><summary class="fi-k">Lien &amp; QR code <span class="fi-sum" id="i-qrsum"></span></summary><div class="grid2" style="margin-top:10px">
         <div class="field full"><label for="i-link">Lien (événement, projet, inscription)</label><input type="url" id="i-link" class="inp" value="${h(v.lien_externe)}" placeholder="https://"></div>
         <div class="field"><span class="lab">Afficher un QR code vers ce lien</span>${radios('i-qr', [['OUI', 'Oui'], ['NON', 'Non']], yes(v.qr_tv) ? 'OUI' : 'NON')}</div>
         <div class="field"><label for="i-qrl">Texte sous le QR code</label><input id="i-qrl" class="inp" maxlength="40" value="${h(v.legende_qr)}" placeholder="Inscription, Voir le projet…"></div>
-        <div class="field full"><label for="i-src">Source</label><input id="i-src" class="inp" value="${h(v.source)}"></div>
-      </div></fieldset>
-      <fieldset><legend>Galerie (projets étudiants)</legend>
-        <p class="hint small">Photos et vidéos (MP4/WebM, 20 Mo max., lues sans le son) qui défilent avec leur légende : 5 s par photo, une vidéo jusqu’à sa fin.</p>
-        <ul class="gal" id="i-gal"></ul>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn sm alt">+ Photos<input type="file" id="i-gphoto" accept="image/*" multiple hidden></label><label class="btn sm alt">+ Vidéo<input type="file" id="i-gvideo" accept="video/mp4,video/webm" hidden></label></div>
-      </fieldset>
-      <fieldset><legend>Mini-contenus (2 ou 3 sur le même écran)</legend>
-        <p class="hint small">Pour un écran du type « 3 comptes Instagram à suivre » : remplis 2 ou 3 blocs. Le titre et l’accroche du contenu s’affichent en bandeau, les blocs côte à côte en dessous, chacun avec sa photo et un QR code si tu mets un lien. Pour un film, un podcast ou un livre, précise sa nature et où le trouver : ils s’affichent au-dessus du nom. Laisse vide pour un contenu classique.</p>
-        <ul class="blocs-ed" id="i-blocs"></ul>
-      </fieldset>
-      <fieldset><legend>Notes internes</legend><textarea id="i-notes" class="inp" rows="3" placeholder="Jamais affichées à l’écran">${h(v.notes_internes)}</textarea></fieldset>
+      </div></details>
+      <details class="fi-card fi-fold"><summary class="fi-k">Texte pour le magazine <span class="fi-sum">résumé, description</span></summary><div class="grid2" style="margin-top:10px">
+        <div class="field full"><label for="i-res">Résumé court</label><input id="i-res" class="inp" value="${h(v.resume_court)}"></div>
+        <div class="field full"><label for="i-desc">Description <span class="hint">(pour l’horoscope : une ligne par signe « Bélier : texte »)</span></label><textarea id="i-desc" class="inp" rows="4">${h(v.description)}</textarea></div>
+      </div></details>
+      <details class="fi-card fi-fold"><summary class="fi-k">Notes internes, source, mots-clés</summary><div class="grid2" style="margin-top:10px">
+        <div class="field full"><label for="i-notes">Notes internes</label><textarea id="i-notes" class="inp" rows="3" placeholder="Jamais affichées à l’écran">${h(v.notes_internes)}</textarea></div>
+        <div class="field"><label for="i-src">Source</label><input id="i-src" class="inp" value="${h(v.source)}"></div>
+        <div class="field"><label for="i-tags">Mots-clés</label><input id="i-tags" class="inp" value="${h(v.mots_cles)}" placeholder="séparés par des virgules"></div>
+      </div></details>
       <div id="i-conflict"></div>
-      <div class="foot"><div>${locked ? '' : '<button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" id="i-draft" title="Contenu pas fini : statut Brouillon, rien n’est affiché à l’écran">Enregistrer en brouillon</button>'}<button class="btn alt" type="button" id="i-prev">Aperçu TV</button></div>
-        <div>${isNew ? '' : `<button class="btn alt" type="button" id="i-dup">Dupliquer</button><button class="btn alt ed-only" type="button" id="i-arc">${yes(v.archive) ? 'Désarchiver' : 'Archiver'}</button><button class="btn dgr ed-only" type="button" id="i-del">Supprimer</button>`}</div></div>
     </form>
-    ${isNew ? '' : `<section style="margin-top:26px"><h3 class="disp" style="font-size:20px">Commentaires</h3><ul class="coms" id="i-coms"></ul>
-      <form id="cform" style="display:grid;gap:8px;margin-top:10px"><textarea class="inp" id="c-txt" rows="2" style="min-height:60px" placeholder="Un retour, une question pour l’équipe…" required></textarea><div><button class="btn sm" type="submit">Commenter</button></div></form></section>
-      <section style="margin-top:26px"><h3 class="disp" style="font-size:20px">Historique</h3><p class="small muted">Chaque enregistrement est conservé dans l’onglet « Historique » du Google Sheet.</p><div id="i-hist"><button class="btn sm alt" type="button" id="i-hbtn" style="margin-top:8px">Voir les versions</button></div></section>`}
+    <aside class="fi-side">
+      <div class="fi-tabs" role="tablist"><button type="button" data-ftab="pv" aria-selected="true">Aperçu</button>${isNew ? '' : `<button type="button" data-ftab="coms" aria-selected="false">Échanges <span id="i-ncom"></span></button><button type="button" data-ftab="hist" aria-selected="false">Historique</button>`}</div>
+      <div data-fpane="pv">
+        <div class="fi-pvbar"><div class="seg" role="group" aria-label="Aperçu"><button type="button" data-fpv="tv" aria-pressed="true">TV</button><button type="button" data-fpv="pt" aria-pressed="false">Cafétéria</button><button type="button" data-fpv="mag" aria-pressed="false">Magazine</button></div><button type="button" class="fi-big" id="i-prev">Agrandir</button></div>
+        <div id="i-pv"></div>
+        <div class="fi-tvset">
+          <p class="fi-k" id="i-laylab">Mise en page</p><div id="i-lays"></div>
+          <div class="fi-two"><div><span class="lab">Filtre coloré ESP</span>${radios('i-fil', [['NON', 'Non'], ['OUI', 'Oui']], yes(v.filtre_photo) ? 'OUI' : 'NON')}</div>
+            <div><span class="lab">Cadrage des photos</span>${radios('i-fit', [['NON', 'Remplir'], ['OUI', 'Photo entière']], yes(v.photo_entiere) ? 'OUI' : 'NON')}</div></div>
+        </div>
+        <div class="fi-chk"><p class="fi-k">Prêt à passer à l’écran ?</p><ul id="i-chk"></ul></div>
+      </div>
+      ${isNew ? '' : `<div data-fpane="coms" hidden><ul class="coms" id="i-coms"></ul>
+        <form id="cform" style="display:grid;gap:8px;margin-top:10px"><textarea class="inp" id="c-txt" rows="2" style="min-height:60px" placeholder="Un retour, une question pour l’équipe…" required></textarea><div><button class="btn sm" type="submit">Commenter</button></div></form></div>
+      <div data-fpane="hist" hidden><p class="small">Chaque enregistrement est conservé dans l’onglet « Historique » du Google Sheet.</p><div id="i-hist"><button class="btn sm alt" type="button" id="i-hbtn" style="margin-top:8px">Voir les versions</button></div></div>`}
+    </aside>
+    </div>
   `);
   S.openForm = v.id;
-  const el = m.el;
-  const counts = () => $$('.count', el).forEach(c => { const f = $('#' + c.dataset.c, el); const n = f.value.length, max = +c.dataset.max; c.textContent = n + ' / ' + max; c.classList.toggle('over', n > max); });
+  const el = m.el; el.classList.add('fiche');
+  { const band = $('.fi-band', el); new ResizeObserver(() => el.style.setProperty('--fi-top', band.offsetHeight + 'px')).observe(band); }
+  const counts = () => $$('.count[data-c]', el).forEach(c => { const f = $('#' + c.dataset.c, el); const n = f.value.length, max = +c.dataset.max; c.textContent = n + ' / ' + max; c.classList.toggle('over', n > max); });
   $$('#i-titre,#i-acc', el).forEach(x => x.addEventListener('input', counts)); counts();
   $('#i-titre', el).addEventListener('input', e => $('#i-h', el).textContent = e.target.value || 'Nouveau contenu');
-  const drawImg = () => { $('#i-img', el).innerHTML = thumb(Object.assign({}, v, { galerie: '', filtre_photo: el.querySelector('[name=i-fil]:checked').value }), 400); };
-  drawImg(); $$('[name=i-fil]', el).forEach(r => r.onchange = drawImg);
-  $('#i-file', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { v.image_id = r.id; drawImg(); } };
-  $('#i-noimg', el).onclick = () => { v.image_id = ''; drawImg(); };
+  const filt = () => el.querySelector('[name=i-fil]:checked').value;
+  const drawImg = () => { $('#i-img', el).innerHTML = thumb(Object.assign({}, v, { galerie: '', filtre_photo: filt() }), 400); };
+  drawImg(); $$('[name=i-fil]', el).forEach(r => r.onchange = () => { drawImg(); drawBlocs(); refresh(); });
+  $('#i-file', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { v.image_id = r.id; drawImg(); refresh(); } };
+  $('#i-noimg', el).onclick = () => { v.image_id = ''; drawImg(); refresh(); };
   const drawGal = () => {
-    $('#i-gal', el).innerHTML = gal.map((g, k) => `<li><div class="th">${g.k === 'v' ? '<span class="ph">▶</span>' : `<img src="${h(mediaSrc(g.id, 200))}" alt="">`}</div><input class="inp" data-cap="${k}" value="${h(g.cap)}" placeholder="Légende : projet, nom, promo"><div class="ctl"><button type="button" data-up="${k}" aria-label="Monter">▲</button><button type="button" data-down="${k}" aria-label="Descendre">▼</button><button type="button" data-rm="${k}" aria-label="Retirer">✕</button></div></li>`).join('') || '<li class="small muted" style="display:block;padding:10px">Aucun média.</li>';
-    $$('[data-cap]', el).forEach(i => i.oninput = () => gal[+i.dataset.cap].cap = i.value);
-    $$('[data-up]', el).forEach(b => b.onclick = () => { const k = +b.dataset.up; if (k > 0) { [gal[k - 1], gal[k]] = [gal[k], gal[k - 1]]; drawGal(); } });
-    $$('[data-down]', el).forEach(b => b.onclick = () => { const k = +b.dataset.down; if (k < gal.length - 1) { [gal[k + 1], gal[k]] = [gal[k], gal[k + 1]]; drawGal(); } });
-    $$('[data-rm]', el).forEach(b => b.onclick = () => { gal.splice(+b.dataset.rm, 1); drawGal(); });
+    $('#i-gal', el).innerHTML = gal.map((g, k) => `<li><div class="th">${g.k === 'v' ? '<span class="ph">▶</span>' : `<img src="${h(mediaSrc(g.id, 200))}" alt="">`}</div><input class="inp" data-cap="${k}" value="${h(g.cap)}" placeholder="Légende : projet, nom, promo"><div class="ctl"><button type="button" data-up="${k}" aria-label="Monter">▲</button><button type="button" data-down="${k}" aria-label="Descendre">▼</button><button type="button" data-rm="${k}" aria-label="Retirer">✕</button></div></li>`).join('') || '<li class="small muted" style="display:block;padding:10px">Aucun média : ajoute des photos ou une vidéo.</li>';
+    $$('[data-cap]', el).forEach(i => i.oninput = () => { gal[+i.dataset.cap].cap = i.value; refresh(); });
+    $$('[data-up]', el).forEach(b => b.onclick = () => { const k = +b.dataset.up; if (k > 0) { [gal[k - 1], gal[k]] = [gal[k], gal[k - 1]]; drawGal(); refresh(); } });
+    $$('[data-down]', el).forEach(b => b.onclick = () => { const k = +b.dataset.down; if (k < gal.length - 1) { [gal[k + 1], gal[k]] = [gal[k], gal[k + 1]]; drawGal(); refresh(); } });
+    $$('[data-rm]', el).forEach(b => b.onclick = () => { gal.splice(+b.dataset.rm, 1); drawGal(); refresh(); });
   };
   drawGal();
   const BL_T = 40, BL_X = 120; // longueurs maximales d'un mini-contenu (titre, phrase)
-  const blocsTooLong = () => { const k = blocs.findIndex(b => b.t.trim().length > BL_T || b.x.trim().length > BL_X); return k < 0 ? null : 'Mini-contenus : le bloc ' + (k + 1) + ' dépasse (' + BL_T + ' caractères pour le titre, ' + BL_X + ' pour la phrase). Raccourcis-le avant d’enregistrer.'; };
+  const blocsTooLong = () => { if (mode !== 'blocs') return null; const k = blocs.findIndex(b => b.t.trim().length > BL_T || b.x.trim().length > BL_X); return k < 0 ? null : 'Mini-contenus : le bloc ' + (k + 1) + ' dépasse (' + BL_T + ' caractères pour le titre, ' + BL_X + ' pour la phrase). Raccourcis-le avant d’enregistrer.'; };
   const drawBlocs = () => {
-    $('#i-blocs', el).innerHTML = blocs.map((b, k) => `<li><div>${thumb({ categorie: v.categorie, image_id: b.img, filtre_photo: el.querySelector('[name=i-fil]:checked').value }, 200)}</div>
-      <div class="f"><input class="inp" data-bt="${k}" value="${h(b.t)}" placeholder="Bloc ${k + 1} · titre (ex. @compte)"><span class="count ${b.t.length > BL_T ? 'over' : ''}" data-ct="${k}">${b.t.length} / ${BL_T}</span>
+    $('#i-blocs', el).innerHTML = blocs.slice(0, nBl).map((b, k) => `<li><div>${thumb({ categorie: v.categorie, image_id: b.img, filtre_photo: filt() }, 200)}</div>
+      <div class="f"><input class="inp" data-bt="${k}" value="${h(b.t)}" placeholder="Mini-contenu ${k + 1} · nom (ex. @compte, titre du film)"><span class="count ${b.t.length > BL_T ? 'over' : ''}" data-ct="${k}">${b.t.length} / ${BL_T}</span>
       <input class="inp" data-bx="${k}" value="${h(b.x)}" placeholder="Texte court (une phrase)"><span class="count ${b.x.length > BL_X ? 'over' : ''}" data-cx="${k}">${b.x.length} / ${BL_X}</span>
-      <div class="b2"><input class="inp" data-bnat="${k}" list="nat-l" maxlength="30" value="${h(b.n)}" placeholder="Nature (film, podcast…)" aria-label="Bloc ${k + 1} · nature"><input class="inp" data-bou="${k}" maxlength="40" value="${h(b.o)}" placeholder="Où le trouver (Netflix…)" aria-label="Bloc ${k + 1} · où le trouver"></div>
+      <div class="b2"><input class="inp" data-bnat="${k}" list="nat-l" maxlength="30" value="${h(b.n)}" placeholder="Nature (film, podcast…)" aria-label="Mini-contenu ${k + 1} · nature"><input class="inp" data-bou="${k}" maxlength="40" value="${h(b.o)}" placeholder="Où le trouver (Netflix…)" aria-label="Mini-contenu ${k + 1} · où le trouver"></div>
       <input class="inp" type="url" data-bl="${k}" value="${h(b.l)}" placeholder="Lien pour le QR code (facultatif) https://">
-      <div class="b"><label class="btn sm alt">Photo<input type="file" data-bf="${k}" accept="image/*" hidden></label>${b.img ? `<button type="button" class="btn sm alt" data-bn="${k}">Retirer la photo</button>` : ''}${k ? `<button type="button" class="btn sm alt" data-bu="${k}" aria-label="Monter le bloc ${k + 1}">▲</button>` : ''}</div></div></li>`).join('');
+      <div class="b"><label class="btn sm alt">Photo<input type="file" data-bf="${k}" accept="image/*" hidden></label>${b.img ? `<button type="button" class="btn sm alt" data-bn="${k}">Retirer la photo</button>` : ''}${k ? `<button type="button" class="btn sm alt" data-bu="${k}" aria-label="Monter le mini-contenu ${k + 1}">▲</button>` : ''}${k === 2 ? '<button type="button" class="btn sm alt" data-brm="2">Retirer ce mini-contenu</button>' : ''}</div></div></li>`).join('');
+    $('#i-b3', el).hidden = nBl >= 3;
     // Compteurs : rouge quand ça dépasse ; l'enregistrement est alors refusé (le texte n'est jamais coupé en silence)
     const cnt = (sel, n, max) => { const c = $(sel, el); c.textContent = n + ' / ' + max; c.classList.toggle('over', n > max); };
-    $$('[data-bt]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bt].t = i.value; cnt('[data-ct="' + i.dataset.bt + '"]', i.value.length, BL_T); });
-    $$('[data-bx]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bx].x = i.value; cnt('[data-cx="' + i.dataset.bx + '"]', i.value.length, BL_X); });
-    $$('[data-bl]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bl].l = i.value);
-    $$('[data-bnat]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bnat].n = i.value);
-    $$('[data-bou]', el).forEach(i => i.oninput = () => blocs[+i.dataset.bou].o = i.value);
-    $$('[data-bf]', el).forEach(i => i.onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { blocs[+i.dataset.bf].img = r.id; drawBlocs(); } });
-    $$('[data-bn]', el).forEach(b => b.onclick = () => { blocs[+b.dataset.bn].img = ''; drawBlocs(); });
-    $$('[data-bu]', el).forEach(b => b.onclick = () => { const k = +b.dataset.bu; [blocs[k - 1], blocs[k]] = [blocs[k], blocs[k - 1]]; drawBlocs(); });
+    $$('[data-bt]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bt].t = i.value; cnt('[data-ct="' + i.dataset.bt + '"]', i.value.length, BL_T); refresh(); });
+    $$('[data-bx]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bx].x = i.value; cnt('[data-cx="' + i.dataset.bx + '"]', i.value.length, BL_X); refresh(); });
+    $$('[data-bl]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bl].l = i.value; refresh(); });
+    $$('[data-bnat]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bnat].n = i.value; refresh(); });
+    $$('[data-bou]', el).forEach(i => i.oninput = () => { blocs[+i.dataset.bou].o = i.value; refresh(); });
+    $$('[data-bf]', el).forEach(i => i.onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await uploadFile(f, 'image'); if (r) { blocs[+i.dataset.bf].img = r.id; drawBlocs(); refresh(); } });
+    $$('[data-bn]', el).forEach(b => b.onclick = () => { blocs[+b.dataset.bn].img = ''; drawBlocs(); refresh(); });
+    $$('[data-bu]', el).forEach(b => b.onclick = () => { const k = +b.dataset.bu; [blocs[k - 1], blocs[k]] = [blocs[k], blocs[k - 1]]; drawBlocs(); refresh(); });
+    $$('[data-brm]', el).forEach(b => b.onclick = () => { blocs[2] = { t: '', x: '', n: '', o: '', img: '', l: '' }; nBl = 2; drawBlocs(); refresh(); });
   };
-  drawBlocs(); $$('[name=i-fil]', el).forEach(r => r.addEventListener('change', drawBlocs));
-  const blocsCell = () => { const a = blocs.filter(b => b.t.trim()).map(b => { const o = { t: b.t.trim() }; if (b.x.trim()) o.x = b.x.trim(); if (b.n.trim()) o.n = b.n.trim(); if (b.o.trim()) o.o = b.o.trim(); if (b.img) o.img = b.img; if (b.l.trim()) o.l = b.l.trim(); return o; }); return a.length ? JSON.stringify(a) : ''; };
-  $('#i-gphoto', el).onchange = async e => { for (const f of e.target.files) { const r = await uploadFile(f, 'image'); if (r) { gal.push({ k: 'i', id: r.id, cap: '' }); drawGal(); } } e.target.value = ''; };
-  $('#i-gvideo', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20 * 1024 * 1024) return toast('Vidéo trop lourde (20 Mo maximum).', true); const r = await uploadFile(f, 'video'); if (r) { gal.push({ k: 'v', id: r.id, cap: '' }); drawGal(); } e.target.value = ''; };
+  drawBlocs();
+  $('#i-b3', el).onclick = () => { nBl = 3; drawBlocs(); refresh(); const f = $('[data-bt="2"]', el); if (f) f.focus(); };
+  const blocsCell = () => { const a = blocs.slice(0, nBl).filter(b => b.t.trim()).map(b => { const o = { t: b.t.trim() }; if (b.x.trim()) o.x = b.x.trim(); if (b.n.trim()) o.n = b.n.trim(); if (b.o.trim()) o.o = b.o.trim(); if (b.img) o.img = b.img; if (b.l.trim()) o.l = b.l.trim(); return o; }); return a.length ? JSON.stringify(a) : ''; };
+  $('#i-gphoto', el).onchange = async e => { for (const f of e.target.files) { const r = await uploadFile(f, 'image'); if (r) { gal.push({ k: 'i', id: r.id, cap: '' }); drawGal(); refresh(); } } e.target.value = ''; };
+  $('#i-gvideo', el).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 20 * 1024 * 1024) return toast('Vidéo trop lourde (20 Mo maximum).', true); const r = await uploadFile(f, 'video'); if (r) { gal.push({ k: 'v', id: r.id, cap: '' }); drawGal(); refresh(); } e.target.value = ''; };
+
+  // Format : la fiche n'affiche que ce qui sert, et le panneau ne propose que les mises en page possibles.
+  const drawLays = () => {
+    const L = FI_LAYS[mode];
+    $('#i-laylab', el).textContent = mode === 'gal' ? 'Mise en page · galerie' : mode === 'blocs' ? 'Mise en page · mini-contenus' : 'Mise en page · une info';
+    if (!L) { $('#i-lays', el).innerHTML = '<p class="small">Une galerie a toujours son propre écran : les photos défilent (5 s chacune), une vidéo joue en entier.</p>'; return; }
+    const keep = !L.some(([k]) => k === fmtSel); // « Seule », « Groupée » ou mise en page d'un autre format : Normale par défaut
+    const col = (catOf(el.querySelector('[name=i-cat]:checked') ? el.querySelector('[name=i-cat]:checked').value : v.categorie).couleur) || '#F0EB1E';
+    $('#i-lays', el).innerHTML = `<div class="fi-lays" style="--cat:${h(col)}">${L.map(([k, t]) => `<button type="button" data-flay="${h(k)}" aria-pressed="${k === fmtSel || (keep && !k)}"><svg viewBox="0 0 64 36" aria-hidden="true">${FI_SVG[mode][k]}</svg>${h(t)}</button>`).join('')}</div>${mode === 'simple' ? '<p class="small" style="margin-top:6px;opacity:.7">Pour mettre 2 ou 3 infos sur le même écran : Diffusion TV, « Réunir avec… ».</p>' : ''}`;
+    $$('[data-flay]', el).forEach(b => b.onclick = () => { fmtSel = b.dataset.flay; drawLays(); refresh(); });
+  };
+  const setMode = (k, first) => {
+    mode = k;
+    $$('[data-for]', el).forEach(s => s.hidden = !s.dataset.for.split(' ').includes(mode));
+    $('#i-tlab', el).textContent = mode === 'blocs' ? 'Texte du bandeau' : 'Texte';
+    $('#i-phlab', el).innerHTML = mode === 'simple' ? 'Photo' : 'Photo principale <span class="fi-sum">pour le magazine, facultative</span>';
+    if (mode === 'simple') $('#i-phsec', el).open = true; else if (!first) $('#i-phsec', el).open = false;
+    if (first) $('#i-qrsec', el).open = mode === 'simple' || !!v.lien_externe;
+    if (mode !== 'gal' && !FI_LAYS[mode].some(([x]) => x === fmtSel) && !/^(seule|group)/.test(norm(fmtSel))) fmtSel = '';
+    drawLays(); refresh();
+  };
+  $$('[name=i-mode]', el).forEach(r => r.onchange = () => setMode(r.value));
+  $$('[name=i-cat]', el).forEach(r => r.addEventListener('change', () => { drawLays(); drawBlocs(); refresh(); }));
+
+  // Statut en frise et bandeau de résumé
+  $$('[data-fst]', el).forEach(b => b.onclick = () => { $('#i-st', el).value = b.dataset.fst; $$('[data-fst]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); refresh(); });
+  const drawChip = () => {
+    const p = $('#i-pub', el).value, x = $('#i-exp', el).value;
+    $('#i-dchip', el).textContent = p || x ? 'Dates : ' + (p ? fmtD(p) : '…') + ' → ' + (x ? fmtD(x) : 'sans fin') : 'Dates : à fixer';
+    const l = $('#i-link', el).value.trim(), q = el.querySelector('[name=i-qr]:checked').value === 'OUI';
+    $('#i-qrsum', el).textContent = l ? (q ? 'lien + QR code' : 'lien, sans QR code') : 'aucun lien';
+  };
+  $('#i-dchip', el).onclick = () => { $('#i-prog', el).scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#i-pub', el).focus({ preventScroll: true }), 300); };
+
+  // Panneau : onglets, aperçu en direct (TV, écran cafétéria, magazine) et check-list
+  $$('[data-ftab]', el).forEach(b => b.onclick = () => { $$('[data-ftab]', el).forEach(x => x.setAttribute('aria-selected', x === b)); $$('[data-fpane]', el).forEach(p => p.hidden = p.dataset.fpane !== b.dataset.ftab); });
+  let tv = null, magPv = null, tmr = 0;
+  const dbWith = o => Object.assign({}, S.db, { items: S.db.items.filter(x => x.id !== o.id).concat([o]) });
+  const drawPv = () => {
+    const box = $('#i-pv', el), o = collect();
+    if (pvMode === 'tv') {
+      if (!tv) { box.innerHTML = '<div class="fi-tv"></div>'; magPv = null; tv = mountTv($('.fi-tv', box), () => previewPayload({ db: dbWith(collect()), onlyIds: [v.id], anyStatus: true }), true); }
+      else tv.send();
+    } else if (pvMode === 'pt') {
+      tv = null; magPv = null;
+      box.innerHTML = `<div class="fi-ptw"><div class="pt-fr">${ptSlide(ptArticle(o))}</div></div>`;
+      const s = $('.pt', box); if (s) ptFit(s);
+    } else {
+      tv = null;
+      if (!magPv) { box.innerHTML = '<div class="mz-frame fi-mag"><iframe title="Aperçu du magazine"></iframe></div>'; magPv = magPreview($('.fi-mag', box)); }
+      const d = o.date_publication || today();
+      magPv({ a: d, b: d, title: 'Aperçu', edito: '', cols: 1 }, [Object.assign(magArticle(o), { on: true, pic: true })], '');
+    }
+  };
+  $$('[data-fpv]', el).forEach(b => b.onclick = () => { pvMode = b.dataset.fpv; $$('[data-fpv]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); tv = null; magPv = null; drawPv(); });
+  const drawChk = () => {
+    const o = collect(), L = [], ok = t => L.push(['ok', t]), ko = t => L.push(['ko', t]), info = t => L.push(['info', t]);
+    const n = o.titre.length;
+    if (!n) ko('Titre à écrire'); else if (n > 70) ko(`Titre long (${n} car.) : raccourcis-le pour qu’il se lise de loin`); else ok(`Titre lisible de loin (${n} car.)`);
+    if (mode === 'simple') {
+      if (o.image_id) ok('Photo choisie'); else if (norm(o.format_tv).startsWith('plein')) ko('« Plein écran » demande une photo'); else info('Pas de photo : une illustration aux couleurs de la catégorie sera utilisée');
+    } else if (mode === 'gal') {
+      const nv = gal.filter(g => g.k === 'v').length;
+      if (!gal.length) ko('Galerie vide : ajoute des photos ou une vidéo'); else ok(`${gal.length} élément${gal.length > 1 ? 's' : ''}${nv ? ', dont ' + nv + ' vidéo' + (nv > 1 ? 's' : '') : ''}`);
+      const k = gal.findIndex(g => !String(g.cap || '').trim()); if (k >= 0) ko(`Élément ${k + 1} sans légende`);
+    } else {
+      const bl = blocs.slice(0, nBl), f = bl.filter(b => b.t.trim());
+      if (f.length < 2) ko('Remplis au moins 2 mini-contenus (nom)'); else ok(`${f.length} mini-contenus`);
+      if (blocsTooLong()) ko('Un mini-contenu est trop long (40 car. pour le nom, 120 pour la phrase)');
+      bl.forEach((b, k) => { if (b.t.trim() && !b.l.trim()) info(`« ${b.t.trim()} » sans lien : pas de QR code`); });
+      if (f.length && f.every(b => b.n.trim() || b.o.trim())) ok('Nature et où le trouver renseignés');
+    }
+    if (yes(o.qr_tv) && !/^https?:\/\//.test(o.lien_externe)) ko('QR code demandé : le lien doit commencer par https://');
+    else if (mode === 'simple' && yes(o.qr_tv)) ok('QR code vers le lien');
+    if (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication) ko('L’expiration est avant la publication');
+    else if (!o.date_expiration) ko('Pas de date d’expiration : il restera à l’écran');
+    else if (o.date_evenement && o.date_expiration < o.date_evenement) ko('Expire avant l’événement');
+    else ok('Dates de diffusion');
+    if (!isTV(o)) info('Support « NEWS » : n’apparaît pas sur l’écran TV');
+    if (!['Programmé', 'Publié'].includes(o.statut)) info(`Statut « ${o.statut} » : pas encore à l’écran`);
+    $('#i-chk', el).innerHTML = L.map(([c, t]) => `<li class="${c}"><i aria-hidden="true">${c === 'ok' ? '✓' : c === 'ko' ? '!' : 'i'}</i>${h(t)}</li>`).join('');
+  };
+  function refresh() { drawChip(); drawChk(); clearTimeout(tmr); tmr = setTimeout(drawPv, 400); }
+  el.addEventListener('input', e => { if (!e.target.closest('#cform, .gen')) refresh(); });
+  el.addEventListener('change', e => { if (!e.target.closest('#cform, .gen')) refresh(); });
 
   // Générer un contenu depuis un lien : le serveur lit la page (titre, texte, photo, dates) et préremplit la fiche.
   if ($('#g-go', el)) $('#g-go', el).onclick = async () => {
@@ -1168,7 +1393,7 @@ function openItem(id, preset) {
     const b = $('#g-go', el); b.disabled = true; b.textContent = 'Lecture de la page…';
     try {
       const s = await API.suggest(url, tit);
-      const fill = (sel, val, force) => { const f = $(sel, el); if (f && val && (force || !f.value.trim())) { f.value = val; f.dispatchEvent(new Event('input')); } };
+      const fill = (sel, val, force) => { const f = $(sel, el); if (f && val && (force || !f.value.trim())) { f.value = val; f.dispatchEvent(new Event('input', { bubbles: true })); } };
       fill('#i-titre', s.titre, !!tit || !$('#i-titre', el).value.trim());
       fill('#i-acc', s.accroche); fill('#i-res', s.resume_court); fill('#i-desc', s.description);
       fill('#i-link', s.lien_externe, true); fill('#i-src', s.source); fill('#i-qrl', s.legende_qr);
@@ -1179,34 +1404,34 @@ function openItem(id, preset) {
       if (s.lieu && !/ – /.test($('#i-acc', el).value) && $('#i-acc', el).value.length + s.lieu.length < 150) $('#i-acc', el).value += ' – ' + s.lieu;
       if (s.image_id && !v.image_id) { v.image_id = s.image_id; drawImg(); }
       if (s.notes) $('#i-notes', el).value = ($('#i-notes', el).value ? $('#i-notes', el).value + '\n' : '') + s.notes;
-      counts();
+      counts(); drawLays(); refresh();
       toast('Contenu prérempli' + (s.image_id ? ' avec la photo de la page' : '') + ' : relis et ajuste avant d’enregistrer.');
       $('#i-titre', el).focus();
     } catch (e) { toast('Génération impossible : ' + (e.message || e), true); }
     b.disabled = false; b.textContent = 'Générer le contenu';
   };
-  const collect = () => {
+  function collect() {
     const val = s => $(s, el).value.trim(), rad = n => el.querySelector(`[name=${n}]:checked`).value;
     return Object.assign({}, v, {
       titre: val('#i-titre'), accroche: val('#i-acc'), resume_court: val('#i-res'), description: $('#i-desc', el).value,
       categorie: rad('i-cat'), statut: val('#i-st'), priorite: val('#i-prio'), support: val('#i-sup'), responsable: val('#i-resp'), mots_cles: val('#i-tags'),
       date_publication: val('#i-pub'), date_expiration: val('#i-exp'), date_evenement: val('#i-evt'),
-      format_tv: rad('i-fmt'), filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'), nature: val('#i-nat'), ou_trouver: val('#i-ou'),
-      lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value, galerie: galCell(gal), blocs: blocsCell(),
+      format_tv: mode === 'gal' ? (v.format_tv || '') : fmtSel, filtre_photo: rad('i-fil'), photo_entiere: rad('i-fit'), qr_tv: rad('i-qr'), legende_qr: val('#i-qrl'), nature: val('#i-nat'), ou_trouver: val('#i-ou'),
+      lien_externe: val('#i-link'), source: val('#i-src'), notes_internes: $('#i-notes', el).value,
+      galerie: mode === 'gal' ? galCell(gal) : '', blocs: mode === 'blocs' ? blocsCell() : '',
       semaine: val('#i-pub') ? val('#i-pub').slice(0, 4) + '-S' + pad(weekNum(val('#i-pub'))) : (v.semaine || '')
     });
-  };
+  }
   const check = o => {
     if (!o.titre) return 'Le titre est obligatoire.';
     if (o.date_expiration && o.date_publication && o.date_expiration < o.date_publication) return 'La date d’expiration est avant la date de publication.';
     if (yes(o.qr_tv) && !/^https?:\/\//.test(o.lien_externe)) return 'Pour afficher un QR code, indique un lien qui commence par https://';
-    { const bl = o.blocs ? JSON.parse(o.blocs) : [];
+    if (mode === 'gal' && !gal.length) return 'Galerie vide : ajoute des photos ou une vidéo, ou choisis « Une info simple ».';
+    if (mode === 'blocs') { const bl = o.blocs ? JSON.parse(o.blocs) : [];
       const tl = blocsTooLong(); if (tl) return tl;
-      if (bl.length === 1) return 'Mini-contenus : remplis au moins 2 blocs (titre), ou vide le bloc pour un contenu classique.';
-      if (bl.some(b => b.l && !/^https?:\/\//.test(b.l))) return 'Mini-contenus : chaque lien doit commencer par https://';
-      if (bl.length >= 2 && gal.length) return 'Choisis entre la galerie et les mini-contenus : les deux ne tiennent pas sur le même écran.'; }
-    if (norm(o.format_tv).startsWith('plein') && !o.image_id) return 'Le format « Photo plein écran » demande une photo principale.';
-    if (['Programmé', 'Publié'].includes(o.statut) && isTV(o) && !o.date_expiration) return null; // simple conseil, pas bloquant
+      if (bl.length < 2) return 'Mini-contenus : remplis au moins 2 mini-contenus (nom), ou choisis « Une info simple ».';
+      if (bl.some(b => b.l && !/^https?:\/\//.test(b.l))) return 'Mini-contenus : chaque lien doit commencer par https://'; }
+    if (mode === 'simple' && norm(o.format_tv).startsWith('plein') && !o.image_id) return 'Le format « Plein écran » demande une photo principale.';
     return null;
   };
   const doSave = async (force, draft) => {
@@ -1217,6 +1442,7 @@ function openItem(id, preset) {
     const r = await save('items', o, { expected, force });
     if (r.conflict) {
       $('#i-conflict', el).innerHTML = `<div class="conflict"><b>Ce contenu a été modifié par ${h(r.current.modifie_par || 'un·e collègue')} (${h(fmtDT(r.current.modifie_le))}) pendant que tu l’éditais.</b><span class="small">Recharge pour voir sa version (tes saisies seront perdues), ou écrase-la avec la tienne.</span><div style="display:flex;gap:8px"><button type="button" class="btn sm alt" id="cf-reload">Recharger sa version</button><button type="button" class="btn sm dgr" id="cf-force">Écraser avec ma version</button></div></div>`;
+      $('#i-conflict', el).scrollIntoView({ behavior: 'smooth', block: 'center' });
       $('#cf-reload').onclick = async () => { m.close(); await loadAll(true); openItem(o.id); };
       $('#cf-force').onclick = () => doSave(true, draft);
       return;
@@ -1230,11 +1456,13 @@ function openItem(id, preset) {
     $('#i-dup', el).onclick = () => { m.close(); duplicate(v.id); };
     $('#i-arc', el).onclick = async () => { const o = Object.assign({}, base, { archive: yes(base.archive) ? 'NON' : 'OUI' }); if ((await save('items', o)).ok) { m.close(); render(); toast(yes(o.archive) ? 'Archivé : retiré de l’écran, conservé dans la base.' : 'Désarchivé.'); } };
     $('#i-del', el).onclick = () => confirmBox(`Supprimer définitivement « ${h(v.titre)} » et ses commentaires ? Préfère « Archiver » pour garder une trace.`, 'Supprimer', async () => { if (await removeRow('items', v.id)) { m.close(); render(); toast('Contenu supprimé.'); } });
-    const drawComs = () => { $('#i-coms', el).innerHTML = coms().map(c => `<li><header><span class="av">${h(initials(c.auteur))}</span><b>${h(c.auteur)}</b><span>${h(fmtDT(c.date))}</span></header><p style="margin-top:4px;white-space:pre-wrap">${h(c.texte)}</p></li>`).join('') || '<li class="muted small">Pas encore de commentaire.</li>'; };
+    const drawComs = () => { const L = coms(); $('#i-ncom', el).textContent = L.length ? '· ' + L.length : ''; $('#i-coms', el).innerHTML = L.map(c => `<li><header><span class="av">${h(initials(c.auteur))}</span><b>${h(c.auteur)}</b><span>${h(fmtDT(c.date))}</span></header><p style="margin-top:4px;white-space:pre-wrap">${h(c.texte)}</p></li>`).join('') || '<li class="muted small">Pas encore de commentaire.</li>'; };
     drawComs();
     $('#i-hbtn', el).onclick = () => showHistory($('#i-hist', el), 'items', v.id, () => { m.close(); render(); openItem(v.id); }, locked);
     $('#cform', el).onsubmit = async e => { e.preventDefault(); const t = $('#c-txt', el).value.trim(); if (!t) return; const c = { id: uid('k'), contenu_id: v.id, auteur: myName(), texte: t, date: isoMin(new Date()) }; if ((await save('comments', c)).ok) { $('#c-txt', el).value = ''; drawComs(); } };
   }
+  setMode(mode, true);
+  drawPv();
   setTimeout(() => $('#i-titre', el).focus(), 50);
 }
 /* Historique des versions d'un élément (lu dans l'onglet « Historique ») */
