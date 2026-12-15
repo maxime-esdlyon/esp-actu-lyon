@@ -283,5 +283,5 @@ body.mouse .ctl{opacity:1;pointer-events:auto}
 @keyframes tick{to{transform:translateX(-100%)}}
 
 /* Nature et où le trouver (film · Netflix), au-dessus du titre */
-.kw{display:block;font-family:var(--f-display);font-weight:600;font-size:30px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;opacity:.85}
-.bl .kw,.br .kw,.multi .row .kw{font-size:22px}
+.kw{display:block;font-family:var(--f-display);font-weight:600;font-size:30px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;opacity:.85;margin-bottom:14px}
+.bl .kw,.br .kw,.multi .row .kw{font-size:22px;margin-bottom:8px}
