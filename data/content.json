@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-13T23:02:43.319Z",
+ "generatedAt": "2026-12-15T09:04:19.185Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -43,6 +43,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/14jKHuPyiUxTlbi_uALYmhSXYcpV94nNx.jpg",
    "gallery": [],
    "blocks": [],
@@ -65,6 +67,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": true,
+   "kind": "",
+   "where": "",
    "image": "../media/19vuVCjHugvLxUNlL-rIj8DNT2c758KSi.jpg",
    "gallery": [],
    "blocks": [
@@ -72,19 +76,25 @@
      "title": "Happiness Therapy (2012)",
      "text": "Un homme qui sort d'un établissement psychiatrique tente de reconstruire sa vie.krperngperngnzgpnzrpgnzprngpizrngipnrgip",
      "image": "../media/1mY2BZy2-dn9YWTgjCAKRhuCKW3fClwio.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Le monde de Charlie (2012)",
      "text": "Dépression, traumatisme, solitude, amitié et adolescence. Un film très humain.",
      "image": "../media/1k9KNGHrYsOTkkbGNSaAbYabmjMPee-O5.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Un homme d'exception (2001)",
      "text": "Un mathématicien confronté à la schizophrénie.",
      "image": "../media/1t6fiXlrLlS5oqVRUVBqM6VpXT96rRn1C.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     }
    ],
    "pub": "2026-12-03",
@@ -106,6 +116,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/1WRRXrUf-rWhOdd9reSYv67_k51VPD5QM.jpg",
    "gallery": [],
    "blocks": [
@@ -113,19 +125,25 @@
      "title": "Je vais bien",
      "text": "Un documentaire qui donne la parole à des jeunes adultes atteints de bipolarité.et explore leur quotidien.",
      "image": "../media/1HvqCYH2hA--us2Lf5Yd6vz0ARirAoSgv.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Soeurs",
      "text": "Un documentaire intime qui suit le parcours de deux sœurs confrontées à la dépression et raconte leur combat.",
      "image": "../media/16KNHkd1Aj1q7_qtpoIjmLtAoNAIp9PbV.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Dans mon ventre",
      "text": "Docu sur le trouble dysphorique prémenstruel, qui met en lumière les souffrances psy liées à leur cycle menstruel.",
      "image": "../media/10pSHow7uuJfOs1SrRzL6pCm9KltwKZ2D.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     }
    ],
    "pub": "2026-12-11",
@@ -147,6 +165,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/1_twCCmpi0hgdHI2VntVNdD1HesaqRnwC.jpg",
    "gallery": [],
    "blocks": [],
@@ -169,6 +189,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": true,
+   "kind": "",
+   "where": "",
    "image": "../media/1-xV4mPLBHckje4t9cG2BxVZw_9FVp9Mh.jpg",
    "gallery": [],
    "blocks": [],
@@ -191,6 +213,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/1_DznTf3x5e4_S-RkVKMnhYzIg-c__KYn.jpg",
    "gallery": [],
    "blocks": [],
@@ -213,6 +237,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/14ondhPfAStXNzCPhZcgz76puy3FHLf7P.webp",
    "gallery": [],
    "blocks": [],
@@ -235,6 +261,8 @@
    "qrLabel": "",
    "filter": true,
    "fit": true,
+   "kind": "",
+   "where": "",
    "image": "../media/1eeFSRBXAmRFmP-HnXalxVAPOmsyRWIhx.jpg",
    "gallery": [],
    "blocks": [],
@@ -242,28 +270,6 @@
    "exp": "2026-12-28",
    "evt": "",
    "order": "1",
-   "group": ""
-  },
-  {
-   "id": "c-tf-lyon-3",
-   "title": "Semaine de partiels pour les B2 COM : Bon courage !",
-   "chapo": "Dernière ligne droite avant les vacances pour les B2 COM.",
-   "resume": "",
-   "cat": "campus",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "image": "../media/17VAsUjLzizguQ1EfW-Ee7aDbSJg6r-Su.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-14",
-   "exp": "2026-12-18",
-   "evt": "2026-12-14",
-   "order": "",
    "group": ""
   },
   {
@@ -279,6 +285,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/1txeZNf8vyi9IbWG7w001qYF2ytdf1epz.jpg",
    "gallery": [],
    "blocks": [
@@ -286,13 +294,17 @@
      "title": "Le Collimateur",
      "text": "Pour apprendre à analyser les discours, les récits et les enjeux de l'information.",
      "image": "../media/1t5C5vvqMYxvg0dZtPIt53xjaWYIX_MMz.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Mécaniques du journalisme",
      "text": "Pour comprendre comment les journalistes enquêtent, vérifient et construisent une information fiable.",
      "image": "../media/1HjMQ8_2Z0bRb9vrzn6IbR0ow5OgpSmOh.jpg",
-     "link": ""
+     "link": "",
+     "kind": "",
+     "where": ""
     }
    ],
    "pub": "2026-12-11",
@@ -314,6 +326,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "",
    "gallery": [],
    "blocks": [
@@ -321,13 +335,17 @@
      "title": "AFP Factuel",
      "text": "Déconstruction des fausses informations, images sorties de leur contexte et manipulations.",
      "image": "../media/19fDfZ4MmtbPDA0MTRJcBY6yVz0tmel60.jpg",
-     "link": "https://www.instagram.com/afpfactuel/"
+     "link": "https://www.instagram.com/afpfactuel/",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "Hugodecrypte",
      "text": "Vulgarisation de l'actualité et compréhension des enjeux médiatiques.",
      "image": "../media/1yLm-Q8Qitd9z2ILAUB4M63NrK5jp1CWQ.jpg",
-     "link": "https://www.instagram.com/hugodecrypte/"
+     "link": "https://www.instagram.com/hugodecrypte/",
+     "kind": "",
+     "where": ""
     }
    ],
    "pub": "2026-12-11",
@@ -349,6 +367,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "../media/18hfiTmpQ3sdksBwPb204DvHDhT6nxdgu.jpg",
    "gallery": [],
    "blocks": [
@@ -356,19 +376,25 @@
      "title": "@buck.u.back — BUCK",
      "text": "Un studio incontournable. Identités animées, publicité, animation 2D et 3D, storytelling.",
      "image": "../media/1OtJL0DkGWWUNxv0eOAPCWnRVBwwM_Xfz.jpg",
-     "link": "https://www.instagram.com/buck.u.back/"
+     "link": "https://www.instagram.com/buck.u.back/",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "@giantant — Giant Ant",
      "text": "Très intéressant pour le storytelling, l'illustration et les animations sensibles.",
      "image": "../media/1faOTjh5owphlv0bzqCdpG6zwtR1ZELxE.jpg",
-     "link": "https://www.instagram.com/giantantstagram/"
+     "link": "https://www.instagram.com/giantantstagram/",
+     "kind": "",
+     "where": ""
     },
     {
      "title": "@illotv — ILLO",
      "text": "Un univers coloré, ludique et très créatif.",
      "image": "../media/1NLndk3Uf2YEF6yI9poMLOhWQpEF8RMWq.jpg",
-     "link": "https://www.instagram.com/illotv/"
+     "link": "https://www.instagram.com/illotv/",
+     "kind": "",
+     "where": ""
     }
    ],
    "pub": "2026-12-11",
@@ -390,6 +416,8 @@
    "qrLabel": "",
    "filter": false,
    "fit": false,
+   "kind": "",
+   "where": "",
    "image": "",
    "gallery": [],
    "blocks": [],
