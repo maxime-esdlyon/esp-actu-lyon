@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-15T09:04:19.185Z",
+ "generatedAt": "2026-12-15T13:22:26.928Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -427,6 +427,30 @@
    "order": "",
    "group": "",
    "text": "Bélier : Les étoiles t’adorent. Ton prof aussi, presque.\nTaureau : Les étoiles valident une sieste stratégique vendredi.\nGémeaux : Le brief change mercredi. Ton idée reste la bonne.\nCancer : Ton export sera fini lundi. Enfin, presque.\nLion : Une playlist parfaite va booster ton rendu.\nVierge : Une pause s’impose mardi. Les astres insistent.\nBalance : Un croissant offert vendredi va changer ta journée.\nScorpion : Respire : le wifi revient dans 2 minutes.\nSagittaire : Ta reco fait l’unanimité. Même toi, tu n’y croyais pas.\nCapricorne : Ton avenir est brillant. Ta to-do list, moins.\nVerseau : Ton rendu va briller, même envoyé à 23 h 59.\nPoissons : Tu vas tout donner… dès la semaine prochaine."
+  },
+  {
+   "id": "c-mxoidj1k47ex",
+   "title": "VOUS SOUHAITEZ VOUS AUSSI PARTAGER QUELQUE CHOSE ?",
+   "chapo": "Vous faites de la vidéo, de la photo, de la musique ou autre et vous souhaitez le partager ici ? \nEnvoyez un message Teams à Marine BOUQUET et Violaine CHIAPELLO, nous vous répondrons rapidement !",
+   "resume": "",
+   "cat": "campus",
+   "prio": "Normale",
+   "format": "magazine",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "kind": "",
+   "where": "",
+   "image": "../media/1MFQKWD25fTk_S_cZTtpBA9iVlI9QB73g.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-15",
+   "exp": "",
+   "evt": "",
+   "order": "",
+   "group": ""
   }
  ],
  "tempsForts": [],
