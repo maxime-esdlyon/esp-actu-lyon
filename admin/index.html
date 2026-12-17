@@ -626,7 +626,25 @@ function buildPublic(db, opt) {
     });
   const tempsForts = (db.tempsForts || []).filter(t => t.id && Y(t.afficher_tv) && t.date_debut && (t.date_fin || t.date_debut) >= td)
     .map(t => ({ id: t.id, title: t.titre || '', start: t.date_debut, end: t.date_fin || '', color: t.couleur || 'Rouge' }));
-  const flashes = (db.flashes || []).filter(f => f.id && N(f.statut) === 'programme' && (!f.fin || f.fin > nowDT))
+  // Flash répété chaque mois (colonne repetition = « Mensuel ») : mêmes jours et heures que son début et sa fin,
+  // à partir du mois de son début (le 31 devient le dernier jour du mois). Dans le titre et le message,
+  // {mois} = mois de l'affichage, {mois_precedent} = mois d'avant. On publie l'occurrence en cours et la suivante.
+  const MO = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const occ = f => {
+    const re = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/, m = String(f.debut || '').match(re), mb = String(f.fin || '').match(re);
+    if (!m || !mb) return [];
+    const k0 = +m[1] * 12 + (+m[2] - 1), kb = +mb[1] * 12 + (+mb[2] - 1), gap = Math.max(0, kb - k0), cur = now.getFullYear() * 12 + now.getMonth();
+    const day = (k, d) => { const y = Math.floor(k / 12), mo = k % 12; return y + '-' + p2(mo + 1) + '-' + p2(Math.min(d, new Date(y, mo + 1, 0).getDate())); };
+    const sub = (s, k) => String(s || '').replace(/\{mois\}/g, MO[k % 12]).replace(/\{mois_precedent\}/g, MO[(k + 11) % 12]);
+    const out = [];
+    for (let k = Math.max(k0, cur - 1); k <= cur + 1 && out.length < 2; k++) {
+      const st = day(k, +m[3]) + 'T' + (m[4] || '00:00') + ':00', en = day(k + gap, +mb[3]) + 'T' + (mb[4] || '23:59') + ':00';
+      if (en > nowDT) out.push(Object.assign({}, f, { id: f.id + '-' + day(k, 1).slice(0, 7), titre: sub(f.titre, k), message: sub(f.message, k), debut: st, fin: en }));
+    }
+    return out;
+  };
+  const flashes = (db.flashes || []).reduce((l, f) => l.concat(N(f.repetition) === 'mensuel' && N(f.statut) === 'programme' ? occ(f) : [f]), [])
+    .filter(f => f.id && N(f.statut) === 'programme' && (!f.fin || f.fin > nowDT))
     .map(f => ({ id: f.id, title: f.titre || '', message: f.message || '', level: f.niveau || 'Info', duration: parseInt(f.duree_secondes, 10) || 30, start: f.debut || '', end: f.fin || '' }));
   const stamp = new Date().toISOString();
   return {
@@ -968,8 +986,14 @@ function onScreenNow(it) {
   const t = today();
   return !yes(it.archive) && ['Programmé', 'Publié'].includes(stOf(it.statut)) && (!it.date_publication || it.date_publication <= t) && (!it.date_expiration || it.date_expiration >= t);
 }
+// Occurrences publiées d'un flash (une seule pour un flash simple, en cours et suivante pour un flash mensuel).
+const flashRep = f => norm(f.repetition) === 'mensuel';
+const flashOccs = f => buildPublic({ flashes: [Object.assign({}, f, { statut: 'Programmé' })] }, {}).flash.flashes;
+// Pour l'aperçu : le flash tel qu'il s'affichera (mois remplacé pour un flash mensuel), sans horaire.
+const flashPv = f => { const o = flashRep(f) ? flashOccs(f)[0] : null; return Object.assign({}, f, o ? { titre: o.title, message: o.message } : {}, { repetition: '', statut: 'Programmé', debut: '', fin: '' }); };
 function flashActive(f) {
   const n = isoMin(new Date()) + ':00';
+  if (flashRep(f)) return norm(f.statut) === 'programme' && flashOccs(f).some(o => o.start <= n && o.end > n);
   return norm(f.statut) === 'programme' && (!f.debut || f.debut <= n) && (!f.fin || f.fin > n);
 }
 
@@ -2231,9 +2255,10 @@ function vFlash() {
   const fl = S.db.flashes.slice().sort((a, b) => String(b.debut || b.cree_le).localeCompare(String(a.debut || a.cree_le)));
   const groups = [
     ['En cours', fl.filter(flashActive)],
-    ['Programmés', fl.filter(f => norm(f.statut) === 'programme' && f.debut > n)],
+    ['Chaque mois', fl.filter(f => flashRep(f) && norm(f.statut) === 'programme' && !flashActive(f))],
+    ['Programmés', fl.filter(f => !flashRep(f) && norm(f.statut) === 'programme' && f.debut > n)],
     ['Brouillons', fl.filter(f => norm(f.statut) === 'brouillon')],
-    ['Terminés', fl.filter(f => norm(f.statut) === 'archive' || (norm(f.statut) === 'programme' && f.fin && f.fin <= n))]
+    ['Terminés', fl.filter(f => norm(f.statut) === 'archive' || (!flashRep(f) && norm(f.statut) === 'programme' && f.fin && f.fin <= n))]
   ];
   const lv = f => norm(f.niveau) === 'urgent' ? 'urg' : norm(f.niveau) === 'important' ? 'imp' : 'info';
   $('#app').innerHTML = `<div class="wrap">
@@ -2242,14 +2267,14 @@ function vFlash() {
       <section class="panel y"><h2 class="disp" style="font-size:22px">Comment ça marche</h2>
         <ul style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px"><li>Tant qu’il est actif, un flash défile en continu dans un bandeau fin en bas de l’écran, sans interrompre les contenus.</li><li>Le niveau donne la couleur de l’étiquette (<b>Urgent</b> rouge, <b>Important</b> ocre, <b>Info</b> jaune). Si plusieurs flashs sont actifs, ils se suivent, le plus urgent en premier.</li><li>L’écran relit les flashs <b>toutes les 30 secondes</b> : compte jusqu’à une minute après l’enregistrement.</li><li>« Arrêter » le retire immédiatement (il est archivé et peut être rediffusé).</li></ul></section>
       <section>${groups.map(([t, l]) => l.length ? `<h2 class="disp" style="font-size:20px;margin:0 0 10px">${t}</h2><ul class="fl-list" style="margin-bottom:22px">${l.map(f => `
-        <li class="${flashActive(f) ? 'on' : 'lvl-' + lv(f)}"><span class="small">${h(f.niveau || 'Info')} · ${f.debut ? 'dès ' + h(fmtDT(f.debut)) : 'sans date'}${f.fin ? ' → ' + h(fmtDT(f.fin)) : ''}</span><b>${h(f.titre)}</b><span>${h(f.message)}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${flashActive(f) || (norm(f.statut) === 'programme' && f.debut > n) ? `<button class="btn sm alt" data-stop="${h(f.id)}">Arrêter</button>` : `<button class="btn sm alt" data-go-fl="${h(f.id)}">Diffuser maintenant</button>`}<button class="btn sm alt" data-edit="${h(f.id)}">Modifier</button><button class="btn sm alt" data-pv="${h(f.id)}">Aperçu</button></div></li>`).join('')}</ul>` : '').join('') || '<div class="empty"><p>Aucun flash pour l’instant.</p></div>'}</section>
+        <li class="${flashActive(f) ? 'on' : 'lvl-' + lv(f)}">${(() => { const o = flashRep(f) && norm(f.statut) === 'programme' ? flashOccs(f)[0] : null; return o ? `<span class="small">${h(f.niveau || 'Info')} · chaque mois · ${flashActive(f) ? 'en ce moment' : 'prochain'} : ${h(fmtDT(o.start))} → ${h(fmtDT(o.end))}</span><b>${h(o.title)}</b><span>${h(o.message)}</span>` : `<span class="small">${h(f.niveau || 'Info')}${flashRep(f) ? ' · chaque mois' : ''} · ${f.debut ? 'dès ' + h(fmtDT(f.debut)) : 'sans date'}${f.fin ? ' → ' + h(fmtDT(f.fin)) : ''}</span><b>${h(f.titre)}</b><span>${h(f.message)}</span>`; })()}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${flashActive(f) || (norm(f.statut) === 'programme' && (f.debut > n || flashRep(f))) ? `<button class="btn sm alt" data-stop="${h(f.id)}">Arrêter</button>` : `<button class="btn sm alt" data-go-fl="${h(f.id)}">Diffuser maintenant</button>`}<button class="btn sm alt" data-edit="${h(f.id)}">Modifier</button><button class="btn sm alt" data-pv="${h(f.id)}">Aperçu</button></div></li>`).join('')}</ul>` : '').join('') || '<div class="empty"><p>Aucun flash pour l’instant.</p></div>'}</section>
     </div></div>`;
   $('#fl-new').onclick = () => openFlashForm();
   $$('[data-edit]').forEach(b => b.onclick = () => openFlashForm(b.dataset.edit));
   $$('[data-stop]').forEach(b => b.onclick = async () => { const f = S.db.flashes.find(x => x.id === b.dataset.stop); if ((await save('flashes', Object.assign({}, f, { statut: 'Archivé' }))).ok) { vFlash(); renderNav(); toast('Flash arrêté.'); } });
   $$('[data-go-fl]').forEach(b => b.onclick = async () => { const f = S.db.flashes.find(x => x.id === b.dataset.goFl); const now = new Date(); const o = Object.assign({}, f, { statut: 'Programmé', debut: isoMin(now) + ':00', fin: isoMin(new Date(now.getTime() + 2 * 3600e3)) + ':00' }); if ((await save('flashes', o)).ok) { vFlash(); renderNav(); } });
-  $$('[data-pv]').forEach(b => b.onclick = () => { const f = S.db.flashes.find(x => x.id === b.dataset.pv); previewModal(null, { flashOnly: Object.assign({}, f, { statut: 'Programmé', debut: '', fin: '' }) }); });
+  $$('[data-pv]').forEach(b => b.onclick = () => { const f = S.db.flashes.find(x => x.id === b.dataset.pv); previewModal(null, { flashOnly: flashPv(f) }); });
 }
 function openFlashForm(id) {
   const base = id ? S.db.flashes.find(x => x.id === id) : null;
@@ -2265,23 +2290,26 @@ function openFlashForm(id) {
       <div class="field"><span class="lab">Départ</span>${radios('f-mode', [['now', 'Immédiat'], ['sched', 'Programmé'], ['draft', 'Brouillon']], mode)}</div>
       <div class="grid2" id="f-when"><div class="field"><label for="f-a">Début</label><input type="datetime-local" id="f-a" class="inp" value="${h(String(v.debut || isoMin(now)).slice(0, 16))}"></div>
         <div class="field"><label for="f-b">Fin</label><input type="datetime-local" id="f-b" class="inp" value="${h(String(v.fin || isoMin(new Date(now.getTime() + 2 * 3600e3))).slice(0, 16))}"><span class="hint">Vide = jusqu’à « Arrêter ».</span></div></div>
+      <div class="field"><label class="small" style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="f-rep" ${flashRep(v) ? 'checked' : ''}> Répéter chaque mois aux mêmes dates</label><span class="hint" id="f-rh">Les jours et heures de début et de fin sont repris chaque mois, à partir du mois du début (le 31 devient le dernier jour du mois). Dans le titre et le message, écris <b>{mois}</b> pour le mois de l’affichage ou <b>{mois_precedent}</b> pour le mois d’avant : ils changent tout seuls (ex. « justificatifs du mois de {mois_precedent} »). « Arrêter » met fin à la répétition.</span></div>
       <div class="foot"><div><button class="btn red" type="submit">Enregistrer et diffuser</button><button class="btn alt" type="button" id="f-pv">Aperçu</button></div>${base ? '<div><button class="btn dgr" type="button" id="f-del">Supprimer</button></div>' : ''}</div>
     </form>`, true);
   const counts = () => $$('#fform .count').forEach(c => { const n = $('#' + c.dataset.c).value.length; c.textContent = n + ' / ' + c.dataset.max; });
   $$('#f-t,#f-m').forEach(x => x.addEventListener('input', counts)); counts();
-  const sync = () => { const md = $('[name=f-mode]:checked').value; $('#f-a').disabled = md === 'now'; $('#fform [type=submit]').textContent = md === 'draft' ? 'Enregistrer le brouillon' : md === 'now' ? 'Diffuser maintenant' : 'Programmer'; };
-  $$('[name=f-mode]').forEach(r => r.onchange = sync); sync();
+  const sync = () => { if ($('#f-rep').checked && $('[name=f-mode]:checked').value !== 'sched') { const r = $('[name=f-mode][value=sched]'); r.checked = true; } const md = $('[name=f-mode]:checked').value; $('#f-a').disabled = md === 'now'; $('#fform [type=submit]').textContent = md === 'draft' ? 'Enregistrer le brouillon' : md === 'now' ? 'Diffuser maintenant' : 'Programmer'; };
+  $$('[name=f-mode]').forEach(r => r.onchange = () => { if (r.value !== 'sched') $('#f-rep').checked = false; sync(); }); $('#f-rep').onchange = sync; sync();
   const collect = () => {
     const md = $('[name=f-mode]:checked').value;
     const start = md === 'now' ? isoMin(new Date()) + ':00' : ($('#f-a').value ? $('#f-a').value + ':00' : '');
-    return Object.assign({}, v, { titre: $('#f-t').value.trim(), message: $('#f-m').value.trim(), niveau: $('[name=f-l]:checked').value, duree_secondes: $('#f-d').value, statut: md === 'draft' ? 'Brouillon' : 'Programmé', debut: start, fin: $('#f-b').value ? $('#f-b').value + ':00' : '' });
+    return Object.assign({}, v, { titre: $('#f-t').value.trim(), message: $('#f-m').value.trim(), niveau: $('[name=f-l]:checked').value, duree_secondes: $('#f-d').value, statut: md === 'draft' ? 'Brouillon' : 'Programmé', debut: start, fin: $('#f-b').value ? $('#f-b').value + ':00' : '', repetition: $('#f-rep').checked ? 'Mensuel' : '' });
   };
   $('#fform').onsubmit = async e => {
     e.preventDefault(); const o = collect();
     if (o.fin && o.debut && o.fin <= o.debut) return toast('La fin doit être après le début.', true);
+    if (flashRep(o) && (!o.debut || !o.fin)) return toast('Pour répéter chaque mois, indique un début et une fin.', true);
+    if (flashRep(o) && new Date(o.fin) - new Date(o.debut) > 27 * 86400e3) return toast('Un flash mensuel doit durer moins de 4 semaines.', true);
     if ((await save('flashes', o, { expected: base && base.modifie_le })).ok) { m.close(); render(); if (!LIVE && o.statut !== 'Brouillon') toast('Flash enregistré. En mode démo, publie flash.json depuis « Diffusion TV ».'); }
   };
-  $('#f-pv').onclick = () => previewModal(null, { flashOnly: Object.assign(collect(), { statut: 'Programmé', debut: '', fin: '' }) });
+  $('#f-pv').onclick = () => previewModal(null, { flashOnly: flashPv(collect()) });
   if (base) $('#f-del').onclick = () => confirmBox('Supprimer ce flash ?', 'Supprimer', async () => { if (await removeRow('flashes', v.id)) { m.close(); render(); } });
 }
 
