@@ -51,7 +51,7 @@ const COLUMNS = {
   editions: ['id', 'titre', 'numero_semaine', 'date_debut', 'date_fin', 'texte_editorial', 'contenu_une_id', 'statut', 'contenus_ordonnes', 'cree_le', 'publie_le', 'modifie_le', 'modifie_par', 'magazine'],
   comments: ['id', 'contenu_id', 'auteur', 'texte', 'date'],
   tempsForts: ['id', 'titre', 'date_debut', 'date_fin', 'couleur', 'note', 'modifie_par', 'afficher_tv', 'modifie_le'],
-  flashes: ['id', 'titre', 'message', 'niveau', 'duree_secondes', 'statut', 'debut', 'cree_le', 'modifie_par', 'fin', 'modifie_le'],
+  flashes: ['id', 'titre', 'message', 'niveau', 'duree_secondes', 'statut', 'debut', 'cree_le', 'modifie_par', 'fin', 'modifie_le', 'repetition'],
   categories: ['id', 'libelle', 'couleur', 'description'],
   team: ['initiales', 'nom', 'email', 'role'],
   history: ['date', 'par', 'email', 'onglet', 'id', 'action', 'titre', 'avant', 'apres']
@@ -1089,7 +1089,25 @@ function buildPublic(db, opt) {
     });
   const tempsForts = (db.tempsForts || []).filter(t => t.id && Y(t.afficher_tv) && t.date_debut && (t.date_fin || t.date_debut) >= td)
     .map(t => ({ id: t.id, title: t.titre || '', start: t.date_debut, end: t.date_fin || '', color: t.couleur || 'Rouge' }));
-  const flashes = (db.flashes || []).filter(f => f.id && N(f.statut) === 'programme' && (!f.fin || f.fin > nowDT))
+  // Flash répété chaque mois (colonne repetition = « Mensuel ») : mêmes jours et heures que son début et sa fin,
+  // à partir du mois de son début (le 31 devient le dernier jour du mois). Dans le titre et le message,
+  // {mois} = mois de l'affichage, {mois_precedent} = mois d'avant. On publie l'occurrence en cours et la suivante.
+  const MO = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+  const occ = f => {
+    const re = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/, m = String(f.debut || '').match(re), mb = String(f.fin || '').match(re);
+    if (!m || !mb) return [];
+    const k0 = +m[1] * 12 + (+m[2] - 1), kb = +mb[1] * 12 + (+mb[2] - 1), gap = Math.max(0, kb - k0), cur = now.getFullYear() * 12 + now.getMonth();
+    const day = (k, d) => { const y = Math.floor(k / 12), mo = k % 12; return y + '-' + p2(mo + 1) + '-' + p2(Math.min(d, new Date(y, mo + 1, 0).getDate())); };
+    const sub = (s, k) => String(s || '').replace(/\{mois\}/g, MO[k % 12]).replace(/\{mois_precedent\}/g, MO[(k + 11) % 12]);
+    const out = [];
+    for (let k = Math.max(k0, cur - 1); k <= cur + 1 && out.length < 2; k++) {
+      const st = day(k, +m[3]) + 'T' + (m[4] || '00:00') + ':00', en = day(k + gap, +mb[3]) + 'T' + (mb[4] || '23:59') + ':00';
+      if (en > nowDT) out.push(Object.assign({}, f, { id: f.id + '-' + day(k, 1).slice(0, 7), titre: sub(f.titre, k), message: sub(f.message, k), debut: st, fin: en }));
+    }
+    return out;
+  };
+  const flashes = (db.flashes || []).reduce((l, f) => l.concat(N(f.repetition) === 'mensuel' && N(f.statut) === 'programme' ? occ(f) : [f]), [])
+    .filter(f => f.id && N(f.statut) === 'programme' && (!f.fin || f.fin > nowDT))
     .map(f => ({ id: f.id, title: f.titre || '', message: f.message || '', level: f.niveau || 'Info', duration: parseInt(f.duree_secondes, 10) || 30, start: f.debut || '', end: f.fin || '' }));
   const stamp = new Date().toISOString();
   return {
