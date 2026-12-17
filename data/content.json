@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-15T13:22:26.928Z",
+ "generatedAt": "2026-12-17T10:03:05.924Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -174,30 +174,6 @@
    "exp": "2026-12-18",
    "evt": "2026-12-17",
    "order": "8",
-   "group": ""
-  },
-  {
-   "id": "p-20261207-6",
-   "title": "À suivre en newsletter : La Quotidienne d'INfluencia",
-   "chapo": "Tendances pub, médias et marketing dans ta boîte mail, chaque jour.",
-   "resume": "Le média INfluencia propose une newsletter quotidienne sur les tendances, innovations et signaux de la publicité, des médias, du marketing et du retail.",
-   "cat": "culture",
-   "prio": "Normale",
-   "format": "",
-   "qr": true,
-   "link": "https://www.influencia.net/les-newsletters-influencia",
-   "qrLabel": "",
-   "filter": false,
-   "fit": true,
-   "kind": "",
-   "where": "",
-   "image": "../media/1-xV4mPLBHckje4t9cG2BxVZw_9FVp9Mh.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-07",
-   "exp": "2026-12-18",
-   "evt": "",
-   "order": "5",
    "group": ""
   },
   {
@@ -427,6 +403,30 @@
    "order": "",
    "group": "",
    "text": "Bélier : Les étoiles t’adorent. Ton prof aussi, presque.\nTaureau : Les étoiles valident une sieste stratégique vendredi.\nGémeaux : Le brief change mercredi. Ton idée reste la bonne.\nCancer : Ton export sera fini lundi. Enfin, presque.\nLion : Une playlist parfaite va booster ton rendu.\nVierge : Une pause s’impose mardi. Les astres insistent.\nBalance : Un croissant offert vendredi va changer ta journée.\nScorpion : Respire : le wifi revient dans 2 minutes.\nSagittaire : Ta reco fait l’unanimité. Même toi, tu n’y croyais pas.\nCapricorne : Ton avenir est brillant. Ta to-do list, moins.\nVerseau : Ton rendu va briller, même envoyé à 23 h 59.\nPoissons : Tu vas tout donner… dès la semaine prochaine."
+  },
+  {
+   "id": "p-20261214-2",
+   "title": "IA : Meta étend son agent Muse aux outils de community management",
+   "chapo": "Réponses aux commentaires, plan de contenu, analyse des pubs : l’agent IA de Meta gagne de nouveaux outils.",
+   "resume": "Selon le Blog du Modérateur (11 décembre 2026), Meta ajoute sept intégrations à son agent IA Muse, dont Adobe, HubSpot et Hootsuite, avec des suggestions à valider avant publication.",
+   "cat": "culture",
+   "prio": "Normale",
+   "format": "degrade",
+   "qr": false,
+   "link": "https://www.blogdumoderateur.com/meta-branche-agent-ia-muse-hubspot-adobe-zendesk/",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "kind": "",
+   "where": "",
+   "image": "../media/13xdqVqJDJTfvUjFSAidgZ_P-n5h6TrZc.jpg",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-17",
+   "exp": "2027-01-01",
+   "evt": "",
+   "order": "",
+   "group": ""
   },
   {
    "id": "c-mxoidj1k47ex",
