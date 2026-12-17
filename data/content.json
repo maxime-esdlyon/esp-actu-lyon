@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-17T10:03:05.924Z",
+ "generatedAt": "2026-12-17T10:42:32.341Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -403,6 +403,30 @@
    "order": "",
    "group": "",
    "text": "Bélier : Les étoiles t’adorent. Ton prof aussi, presque.\nTaureau : Les étoiles valident une sieste stratégique vendredi.\nGémeaux : Le brief change mercredi. Ton idée reste la bonne.\nCancer : Ton export sera fini lundi. Enfin, presque.\nLion : Une playlist parfaite va booster ton rendu.\nVierge : Une pause s’impose mardi. Les astres insistent.\nBalance : Un croissant offert vendredi va changer ta journée.\nScorpion : Respire : le wifi revient dans 2 minutes.\nSagittaire : Ta reco fait l’unanimité. Même toi, tu n’y croyais pas.\nCapricorne : Ton avenir est brillant. Ta to-do list, moins.\nVerseau : Ton rendu va briller, même envoyé à 23 h 59.\nPoissons : Tu vas tout donner… dès la semaine prochaine."
+  },
+  {
+   "id": "radar-2026-12-14",
+   "title": "Pub 2026 : les 10 campagnes qui ont tout changé, et les leçons à retenir pour 2027",
+   "chapo": "Chaque fin d'année, on cherche « les meilleures pubs ». Nous, on préfère se demander “lesquelles ont le plus marqué”.",
+   "resume": "Chaque fin d'année, on cherche « les meilleures pubs ». Nous, on préfère se demander “lesquelles ont le plus marqué”. Voici 10 campagnes de 2026, chacune avec sa leçon et sa tendance pour 2027.",
+   "cat": "radar",
+   "prio": "Normale",
+   "format": "magazine",
+   "qr": true,
+   "link": "https://espub.org/actualites/meilleures-campagnes-publicitaires-2026-bilan-lecons-2027",
+   "qrLabel": "Lire l’article sur espub.org",
+   "filter": false,
+   "fit": false,
+   "kind": "",
+   "where": "",
+   "image": "../media/1T-ycsL6H6K-rYyXQ1rHHkohhrDI45xIk.png",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-17",
+   "exp": "2026-12-20",
+   "evt": "",
+   "order": "",
+   "group": ""
   },
   {
    "id": "p-20261214-2",
