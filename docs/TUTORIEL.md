@@ -125,6 +125,7 @@ Archiver retire un contenu de l'écran en le gardant ; Supprimer est définitif.
 3. Départ : **Immédiat**, **Programmé** (début et fin) ou **Brouillon**.
 4. L'écran relit les flashs toutes les 30 secondes : compte jusqu'à une minute.
 5. **Arrêter** retire le flash tout de suite ; **Diffuser maintenant** le relance.
+6. **Répéter chaque mois aux mêmes dates** (flash programmé) : les jours et heures du début et de la fin sont repris chaque mois, à partir du mois du début ; le 31 devient le dernier jour du mois. Dans le titre ou le message, **{mois}** s'écrit à la place du mois de l'affichage et **{mois_precedent}** à la place du mois d'avant (ex. « justificatifs d'absence du mois de {mois_precedent} » affiche « Novembre » en décembre). Ces flashs sont rangés dans « Chaque mois », avec leur prochaine date. **Arrêter** met fin à la répétition.
 
 Tant qu'un flash est actif, son titre et son message défilent en continu dans un bandeau fin en bas de l'écran. Il n'interrompt pas les contenus. Les flashs ne vont pas dans le magazine.
 
