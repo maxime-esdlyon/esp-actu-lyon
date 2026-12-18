@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-17T10:52:49.758Z",
+ "generatedAt": "2026-12-18T23:02:27.951Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -150,30 +150,6 @@
    "exp": "2027-01-15",
    "evt": "",
    "order": "9",
-   "group": ""
-  },
-  {
-   "id": "p-20261207-4",
-   "title": "« Ça cartoon ! » : une soirée Tex Avery à l'Institut Lumière",
-   "chapo": "Jeudi 17 décembre, plongée dans l'univers d'un maître du cartoon. Courts métrages emblématiques accompagné par Philippe Dana, ancien présentateur de l’émission culte « Ça cartoon ! »",
-   "resume": "L'Institut Lumière propose le jeudi 17 décembre 2026 à 18 h 30 une séance « Ça cartoon ! » consacrée à Tex Avery, présentée par Philippe Dana.",
-   "cat": "evenements",
-   "prio": "Normale",
-   "format": "plein",
-   "qr": true,
-   "link": "https://www.institut-lumiere.org/programmation",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "kind": "",
-   "where": "",
-   "image": "../media/1_twCCmpi0hgdHI2VntVNdD1HesaqRnwC.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-11",
-   "exp": "2026-12-18",
-   "evt": "2026-12-17",
-   "order": "8",
    "group": ""
   },
   {
