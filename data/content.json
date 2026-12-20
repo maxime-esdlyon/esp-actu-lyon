@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-18T23:02:27.951Z",
+ "generatedAt": "2026-12-20T23:02:35.625Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -356,31 +356,6 @@
    "group": ""
   },
   {
-   "id": "h-2026-12-14",
-   "title": "Horoscope · 14 au 20 déc",
-   "chapo": "Ton avenir en 12 signes, sans spoiler les partiels.",
-   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 14 décembre au dimanche 20 décembre.",
-   "cat": "horoscope",
-   "prio": "Normale",
-   "format": "",
-   "qr": false,
-   "link": "",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "kind": "",
-   "where": "",
-   "image": "",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-14",
-   "exp": "2026-12-20",
-   "evt": "",
-   "order": "",
-   "group": "",
-   "text": "Bélier : Les étoiles t’adorent. Ton prof aussi, presque.\nTaureau : Les étoiles valident une sieste stratégique vendredi.\nGémeaux : Le brief change mercredi. Ton idée reste la bonne.\nCancer : Ton export sera fini lundi. Enfin, presque.\nLion : Une playlist parfaite va booster ton rendu.\nVierge : Une pause s’impose mardi. Les astres insistent.\nBalance : Un croissant offert vendredi va changer ta journée.\nScorpion : Respire : le wifi revient dans 2 minutes.\nSagittaire : Ta reco fait l’unanimité. Même toi, tu n’y croyais pas.\nCapricorne : Ton avenir est brillant. Ta to-do list, moins.\nVerseau : Ton rendu va briller, même envoyé à 23 h 59.\nPoissons : Tu vas tout donner… dès la semaine prochaine."
-  },
-  {
    "id": "radar-2026-12-14",
    "title": "Pub 2026 : les 10 campagnes qui ont tout changé, et les leçons à retenir pour 2027",
    "chapo": "Chaque fin d'année, on cherche « les meilleures pubs ». Nous, on préfère se demander “lesquelles ont le plus marqué”.",
@@ -451,6 +426,31 @@
    "evt": "",
    "order": "",
    "group": ""
+  },
+  {
+   "id": "h-2026-12-21",
+   "title": "Horoscope · 21 au 27 déc",
+   "chapo": "Horoscope garanti 100 % sans fondement scientifique.",
+   "resume": "L’horoscope des stagiaires et alternant·es, du lundi 21 décembre au dimanche 27 décembre.",
+   "cat": "horoscope",
+   "prio": "Normale",
+   "format": "",
+   "qr": false,
+   "link": "",
+   "qrLabel": "",
+   "filter": false,
+   "fit": false,
+   "kind": "",
+   "where": "",
+   "image": "",
+   "gallery": [],
+   "blocks": [],
+   "pub": "2026-12-21",
+   "exp": "2026-12-27",
+   "evt": "",
+   "order": "",
+   "group": "",
+   "text": "Bélier : Le tram sera à l’heure mercredi. Profite, c’est rare.\nTaureau : Ton A/B test a tranché : ton intuition gagne.\nGémeaux : Ton idée « nulle » de jeudi est en fait géniale.\nCancer : Il pleut mardi ? Parfait pour boucler ce projet.\nLion : Ton crush va te répondre… après la réunion.\nVierge : Ta palette de couleurs va faire des jaloux.\nBalance : Vendredi soir, canapé. Tu l’as bien mérité.\nScorpion : Ta meilleure idée viendra devant une pizza.\nSagittaire : Ta prez sera parfaite… à la 4e répétition.\nCapricorne : Ton post LinkedIn décolle. Ton tuteur like.\nVerseau : Ton moodboard plaît à tout le monde, même au client.\nPoissons : Tu vas tout réussir, à commencer par le déjeuner."
   }
  ],
  "tempsForts": [],
