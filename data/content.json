@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": "2026-12-20T23:02:35.625Z",
+ "generatedAt": "2026-12-25T23:02:28.005Z",
  "generatedBy": "Publication automatique",
  "categories": [
   {
@@ -150,30 +150,6 @@
    "exp": "2027-01-15",
    "evt": "",
    "order": "9",
-   "group": ""
-  },
-  {
-   "id": "p-20261207-7",
-   "title": "Actu : le DOOH, média publicitaire préféré des Français",
-   "chapo": "Une étude Kantar place l'affichage digital en tête des médias les plus appréciés.",
-   "resume": "Selon une étude Kantar pour CB News publiée le 4 décembre 2026, 92 % des Français connaissent le DOOH et 74 % d'entre eux en ont une image positive ou neutre.",
-   "cat": "culture",
-   "prio": "Normale",
-   "format": "",
-   "qr": true,
-   "link": "https://www.cbnews.fr/medias/dooh-media-publicitaire-plus-apprecie-francais-kantar",
-   "qrLabel": "",
-   "filter": false,
-   "fit": false,
-   "kind": "",
-   "where": "",
-   "image": "../media/1_DznTf3x5e4_S-RkVKMnhYzIg-c__KYn.jpg",
-   "gallery": [],
-   "blocks": [],
-   "pub": "2026-12-04",
-   "exp": "2026-12-25",
-   "evt": "",
-   "order": "7",
    "group": ""
   },
   {
